@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>受激拉曼散射与受激布里渊散射（SRS / SBS）动力学 - 光子学学习</title>
+<style>
+.sc-sim { display: flex; flex-direction: column; gap: 0.68rem; margin-bottom: 1.35rem; overflow: hidden; }
+.sc-sec-banner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 0.55rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-teal-600);
+}
+.sc-sec-banner.cav { border-left-color: var(--c-purple-600); }
+.sc-sec-title { font-size: 13.5px; font-weight: 700; color: var(--c-teal-600); line-height: 1.4; }
+.sc-sec-banner.cav .sc-sec-title { color: var(--c-purple-800); }
+
+.sc-verdict {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 0.6rem 0.82rem; border-radius: var(--radius);
+  background: var(--c-teal-50); border: 1px solid var(--c-teal-100); border-left: 4px solid var(--c-teal-600);
+}
+.sc-verdict.sbs { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+.sc-verdict.srs { background: var(--c-purple-50); border-color: var(--c-purple-100); border-left-color: var(--c-purple-600); }
+.sc-verdict.both { background: var(--c-amber-50); border-color: var(--c-amber-100); border-left-color: var(--c-amber-400); }
+.sc-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.sc-lamp {
+  width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+  background: var(--c-teal-400); box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.22);
+}
+.sc-verdict.sbs .sc-lamp { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); }
+.sc-verdict.srs .sc-lamp { background: var(--c-purple-600); box-shadow: 0 0 0 4px rgba(83, 74, 183, 0.22); }
+.sc-verdict.both .sc-lamp { background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.25); }
+.sc-vtitle { font-size: 13.2px; font-weight: 700; color: var(--c-teal-600); line-height: 1.35; }
+.sc-verdict.sbs .sc-vtitle { color: #dc2626; }
+.sc-verdict.srs .sc-vtitle { color: var(--c-purple-800); }
+.sc-verdict.both .sc-vtitle { color: var(--c-amber-600); }
+.sc-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
+.sc-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.sc-chip {
+  font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+  padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+  border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
+}
+
+.sc-diag-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.45rem; }
+.sc-diag {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.44rem 0.56rem;
+  display: flex; flex-direction: column; gap: 2px; border-top: 2.5px solid var(--c-purple-400);
+}
+.sc-diag.sbs-hi { border-top-color: #dc2626; background: #fff9f9; }
+.sc-diag.srs-hi { border-top-color: var(--c-teal-400); background: #f4fbf8; }
+.sc-diag-lbl { font-size: 10.2px; color: var(--c-text-sec); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-diag-val { font-family: "SF Mono", monospace; font-size: 12.2px; font-weight: 700; color: var(--c-purple-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-diag-hint { font-size: 9.5px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sc-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 0.75rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .sc-layout { grid-template-columns: minmax(0, 1fr); } }
+.sc-sidebar {
+  min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.66rem; display: flex; flex-direction: column; gap: 0.45rem;
+}
+.sc-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.sc-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.sc-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.sc-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.28rem; display: flex; justify-content: space-between; align-items: center; }
+.sc-preset-grid, .sc-fiber-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.sc-preset-btn {
+  min-width: 0; padding: 4.5px 5.5px; font-size: 9.9px; border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.sc-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.sc-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.sc-fiber-btn {
+  min-width: 0; padding: 4px 5px; font-size: 9.8px; border: 0.5px solid var(--c-border-2);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.28;
+}
+.sc-fiber-btn:hover { background: var(--c-teal-50); border-color: var(--c-teal-400); color: var(--c-teal-600); }
+.sc-fiber-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.sc-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.sc-slider-grp:last-child { margin-bottom: 0; }
+.sc-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.3px; color: var(--c-text-sec); }
+.sc-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+
+.sc-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.54rem; }
+.sc-eq-bar {
+  width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+  border-radius: var(--radius); padding: 0.42rem 0.65rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 10.1px; color: var(--c-purple-800); line-height: 1.52; word-break: break-word;
+}
+.sc-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.56rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .sc-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.sc-chart-card {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.sc-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 35px; justify-content: space-between; }
+.sc-chart-title { font-size: 11.2px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.6px; color: var(--c-text-hint); min-height: 18px; }
+.sc-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-chart-sub .btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.sc-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.sc-mini-btn { font-size: 9.4px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; }
+.sc-mini-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); font-weight: 600; }
+.sc-cv-wrap { width: 100%; height: 215px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.sc-cv-wrap.clickable { cursor: crosshair; }
+.sc-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="main">
+
+  <div class="section">
+    <div class="section-title"><span class="section-icon">14</span>受激拉曼散射与受激布里渊散射（SRS / SBS）动力学</div>
+    <p class="section-desc">行波光纤非弹性散射（光学声子 SRS vs 声学声子 SBS）→ 泵浦线宽展宽与阈值竞争 → 谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）→ RK4 扫频仿真三模场强与不同参数下前向光谐振峰畸变过程</p>
+  </div>
+
+  <div class="tab-switch">
+    <button class="active" data-panel="principle">原理阐述</button>
+    <button data-panel="derivation">理论推导</button>
+    <button data-panel="simulation">交互仿真</button>
+  </div>
+
+  <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+  <div class="tab-panel active" id="panel-principle">
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>行波光纤中的非弹性散射：光学声子（SRS）vs 声学声子（SBS）</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">两种受激散射的声子分支差异与泵浦线宽竞争规律</div><span class="topic-badge badge-theory">物理图像</span></div>
+        <div class="topic-body">
+          <p>与弹性参量过程（如第 11 章的 Kerr SPM、SHG/THG，介质原子态保持不变）不同，<strong>受激拉曼散射（Stimulated Raman Scattering, SRS）</strong>与<strong>受激布里渊散射（Stimulated Brillouin Scattering, SBS）</strong>属于<strong>非弹性三阶非线性过程</strong>：入射泵浦光子 $\hbar\omega_p$ 将一部分能量转移给晶格振动（激发能量为 $\hbar\Omega$ 的声子），同时辐射出一个频移后的低频斯托克斯光子 $\hbar\omega_s = \hbar(\omega_p - \Omega)$：</p>
+          <ul>
+            <li><strong>受激拉曼散射（SRS — 光学声子 / 分子振动）</strong>：泵浦光与分子键伸缩/弯曲振动（光学声子）耦合。非晶石英的振动能级展宽成连续谱带，因此 SRS 具有<strong>超大频移（$\sim 13.2\,\text{THz}$，1550 nm 处约 $100\,\text{nm}$）</strong>、<strong>超宽增益带宽（$5\text{--}15\,\text{THz}$）</strong>与<strong>飞秒级超快响应（$\sim 50\,\text{fs}$）</strong>，且在光纤中<strong>前向与后向均可发生</strong>。</li>
+            <li><strong>受激布里渊散射（SBS — 声学声子 / 电致伸缩声波光栅）</strong>：强泵浦光与微弱后向斯托克斯光拍频产生的周期性光强调制，通过<strong>电致伸缩效应</strong>驱动介质密度周期性起伏，形成以声速 $v_A \approx 5.96\,\text{km/s}$ 向前行进的<strong>行波布拉格光栅</strong>，进而强烈背向布拉格反射泵浦光。单模光纤中 SBS <strong>仅沿严格后向发生</strong>，具有<strong>极小频移（$\sim 10.85\,\text{GHz}$）</strong>、<strong>极窄本征线宽（$20\text{--}40\,\text{MHz}$，声子寿命 $T_B \approx 5\text{--}10\,\text{ns}$）</strong>与<strong>比拉曼高 $300\text{--}500$ 倍的峰值增益</strong>。</li>
+          </ul>
+
+          <table class="data-table">
+            <thead><tr><th>对比维度</th><th>受激拉曼散射（SRS）</th><th>受激布里渊散射（SBS）</th></tr></thead>
+            <tbody>
+              <tr><td><strong>参与声子类型</strong></td><td>光学声子（$\text{Si-O-Si}$ 分子键振动）</td><td>声学声子（电致伸缩密度行波光栅）</td></tr>
+              <tr><td><strong>典型斯托克斯频移</strong></td><td><strong>$\sim 13.2\,\text{THz}$</strong>（1550 nm $\to$ 1665 nm）</td><td><strong>$\sim 10.85\,\text{GHz}$</strong>（$\Delta\lambda \approx 0.087\,\text{nm}$）</td></tr>
+              <tr><td><strong>增益谱带宽</strong></td><td>超宽带 <strong>$5\text{--}15\,\text{THz}$</strong>（多峰非晶谱）</td><td>超窄带 <strong>$20\text{--}40\,\text{MHz}$</strong>（洛伦兹线型）</td></tr>
+              <tr><td><strong>峰值增益系数（1550 nm）</strong></td><td>$g_R \approx 6.5\times 10^{-14}\,\text{m/W}$</td><td><strong>$g_B \approx 3\text{--}5\times 10^{-11}\,\text{m/W}$</strong>（约 $400\text{--}600\times g_R$）</td></tr>
+              <tr><td><strong>散射传播方向</strong></td><td><strong>前向与后向均可</strong>（各向同性）</td><td><strong>单模光纤中严格后向</strong>（布拉格相匹配）</td></tr>
+              <tr><td><strong>泵浦线宽 $\Delta\nu_p$ 敏感度</strong></td><td>几乎不敏感（只要 $\Delta\nu_p \ll 10\,\text{THz}$）</td><td><strong>极度敏感</strong>：$g_{B,\text{eff}} = g_B \dfrac{\Delta\nu_B}{\Delta\nu_B + \Delta\nu_p}$</td></tr>
+            </tbody>
+          </table>
+
+          <p><strong>实际商用光纤实测参数对照（$\lambda_p = 1550\,\text{nm}$，非保偏 $K_p = 1.5$）</strong>：</p>
+          <table class="data-table">
+            <thead><tr><th>商用光纤类型（1550 nm）</th><th>$A_{\text{eff}}$ [μm²]</th><th>$\alpha$ [dB/km]</th><th>$\nu_B$ [GHz]</th><th>$\Delta\nu_B$ [MHz]</th><th>$g_B$ [m/W]</th><th>$g_R$ [m/W]</th><th>典型 $L$ 下 CW $P_{\text{th}}^{\text{SBS}}$</th><th>典型 $L$ 下 $P_{\text{th}}^{\text{SRS}}$</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SMF-28 (G.652.D)</strong></td><td>$80$</td><td>$0.20$</td><td>$10.85$</td><td>$30$</td><td>$4.0\times 10^{-11}$</td><td>$6.5\times 10^{-14}$</td><td><strong>$5.0\,\text{mW}$</strong> ($20\,\text{km}$)</td><td><strong>$2.26\,\text{W}$</strong> ($20\,\text{km}$)</td></tr>
+              <tr><td><strong>C 波段 DCF</strong></td><td>$20$</td><td>$0.50$</td><td>$9.90$</td><td>$40$</td><td>$3.2\times 10^{-11}$</td><td>$9.0\times 10^{-14}$</td><td><strong>$5.2\,\text{mW}$</strong> ($5\,\text{km}$)</td><td><strong>$1.40\,\text{W}$</strong> ($5\,\text{km}$)</td></tr>
+              <tr><td><strong>高非线性光纤 HNLF</strong></td><td>$11$</td><td>$0.70$</td><td>$9.60$</td><td>$45$</td><td>$3.5\times 10^{-11}$</td><td>$1.0\times 10^{-13}$</td><td><strong>$10.7\,\text{mW}$</strong> ($1\,\text{km}$)</td><td><strong>$2.86\,\text{W}$</strong> ($1\,\text{km}$)</td></tr>
+              <tr><td><strong>硫系 $\text{As}_2\text{S}_3$ 光纤</strong></td><td>$5.0$</td><td>$150$</td><td>$7.90$</td><td>$34$</td><td><strong>$6.0\times 10^{-9}$</strong></td><td><strong>$4.3\times 10^{-12}$</strong></td><td><strong>$1.1\,\text{mW}$</strong> ($50\,\text{m}$)</td><td><strong>$1.17\,\text{W}$</strong> ($50\,\text{m}$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>谐振腔增强布里渊效应：光-声-光三模场耦合与谐振峰畸变过程</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">三模共振激发、扫频谐振峰削平与等效频移畸变演化</div><span class="topic-badge badge-theory">腔增强 SBS</span></div>
+        <div class="topic-body">
+          <p>当高 $Q$ 光学谐振腔同时支持<strong>前向泵浦光模 $a_p$</strong>、<strong>后向斯托克斯光模 $a_s$</strong> 与<strong>腔局域声学模 $b$</strong> 时，三者在腔内形成三重共振增强，使布里渊阈值降至微瓦量级。当外部泵浦激光频率 $\omega_L$ 扫过前向谐振峰（即扫描失谐量 $\delta_p$）时，前向光场、后向光场与声场按如下过程动态演化：</p>
+          <ol style="padding-left:1.3rem; margin:4px 0;">
+            <li><strong>阈下纯光学谐振阶段</strong>：当 $\delta_p$ 远离谐振中心或驱动幅 $F_{\text{in}}$ 较弱时，前向光强 $|a_p|^2$ 尚不足以激发声学模，后向光强 $|a_s|^2 \approx 0$、声场 $|b|^2 \approx 0$，前向光强沿标准洛伦兹峰上升。</li>
+            <li><strong>声场与后向光场起振及前向峰削平阶段</strong>：当 $|a_p|^2$ 越过布里渊阈值后，电致伸缩声波 $b$ 与后向斯托克斯光 $a_s$ 快速建立，消耗前向泵浦能量；在前向光强扫频曲线上表现为<strong>峰顶被削平钳位</strong>，当耦合强度 $g_0$ 或驱动 $F_{\text{in}}$ 足够大时，峰顶甚至出现<strong>凹陷双峰畸变</strong>。</li>
+            <li><strong>失配诱导等效相移/频移与非对称畸变阶段</strong>：若冷腔纵模间隔与声学本征频率存在失配 $\Delta_{\text{mis}} \neq 0$，声学模失谐 $\delta_b \neq 0$ 会在前向光模上诱发<strong>等效频移/相移 $\Delta\delta_{\text{eff}} = -\delta_b \frac{g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}$</strong>，使前向谐振峰向一侧发生<strong>非对称倾斜与峰位偏移</strong>；而增大声学衰变率 $r_b$ 会抬高阈值并弱化布里渊畸变。</li>
+          </ol>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+              <defs>
+                <marker id="arrCb-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+                <marker id="arrCb-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+                <marker id="arrCb-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+              </defs>
+              <text x="410" y="19" text-anchor="middle" font-size="13.5" font-weight="600" fill="#3C3489">谐振腔光-声-光三模耦合（a_p, a_s, b）及扫频谐振峰畸变过程</text>
+
+              <rect x="18" y="34" width="380" height="202" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="208" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">① 三模耦合结构：前向光模 · 后向光模 · 局域声模</text>
+              <line x1="34" y1="76" x2="380" y2="76" stroke="#5f5e5a" stroke-width="2.4"/>
+              <line x1="42" y1="66" x2="112" y2="66" stroke="#534AB7" stroke-width="2" marker-end="url(#arrCb-p)"/>
+              <text x="77" y="60" text-anchor="middle" font-size="9.2" font-weight="600" fill="#534AB7">泵浦 F (δ_p)</text>
+              <line x1="295" y1="66" x2="368" y2="66" stroke="#185FA5" stroke-width="1.8" marker-end="url(#arrCb-p)"/>
+              <text x="332" y="60" text-anchor="middle" font-size="9" fill="#185FA5">透射 s_out</text>
+              <line x1="115" y1="88" x2="42" y2="88" stroke="#dc2626" stroke-width="2" marker-end="url(#arrCb-r)"/>
+              <text x="78" y="100" text-anchor="middle" font-size="9.2" font-weight="600" fill="#dc2626">后向反射 a_s</text>
+
+              <circle cx="208" cy="152" r="58" fill="#EEEDFE" fill-opacity="0.45" stroke="#534AB7" stroke-width="2.4"/>
+              <circle cx="208" cy="152" r="49" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3"/>
+              <circle cx="208" cy="152" r="40" fill="none" stroke="#EF9F27" stroke-width="2.2" stroke-dasharray="2,3"/>
+              <text x="208" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3C3489">前向光模 a_p</text>
+              <text x="208" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">后向光模 a_s</text>
+              <text x="208" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#854F0B">局域声模 b</text>
+              <text x="208" y="224" text-anchor="middle" font-size="9" fill="#5f5e5a">RK4 逐失谐步演化：da_p/dτ, da_s/dτ, db/dτ</text>
+
+              <rect x="412" y="34" width="390" height="202" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="607" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">② 不同参数下前向光扫频谐振峰畸变示意</text>
+              <line x1="432" y1="158" x2="782" y2="158" stroke="#888780" stroke-width="1.1"/>
+              <!-- Bare Lorentzian -->
+              <path d="M 465 158 Q 515 158 538 68 Q 561 158 611 158" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+              <text x="538" y="62" text-anchor="middle" font-size="9" fill="#64748b">冷腔洛伦兹</text>
+              <!-- Clamped / dipped peak -->
+              <path d="M 465 158 Q 505 158 522 104 L 554 108 Q 570 158 611 158" fill="none" stroke="#534AB7" stroke-width="2.2"/>
+              <text x="538" y="98" text-anchor="middle" font-size="8.8" font-weight="700" fill="#534AB7">削平/凹陷</text>
+              <!-- Tilted / frequency-shifted peak -->
+              <path d="M 625 158 Q 672 158 704 86 Q 730 152 768 158" fill="none" stroke="#0F6E56" stroke-width="2.0"/>
+              <text x="712" y="78" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F6E56">失配倾斜+频移</text>
+              <rect x="428" y="172" width="358" height="54" rx="5" fill="#faf9f7" stroke="#e4e1d8"/>
+              <text x="438" y="190" font-size="9.1" fill="#3C3489">• 增大 F_in 或 g₀：越过阈值更早，前向峰顶削平/凹陷更显著，|a_s|² 与 |b|² 升高</text>
+              <text x="438" y="208" font-size="9.1" fill="#0F6E56">• 调节 Δ_mis 或 r_b：改变模式牵引与等效频移 Δδ_eff，重塑谐振峰对称性与线宽</text>
+            </svg>
+            <div class="diagram-caption">图 2. 谐振腔光-声-光三模耦合动力学及不同参数下扫描前向光失谐 $\delta_p$ 时的谐振峰畸变特征</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: DERIVATION ===================== -->
+  <div class="tab-panel" id="panel-derivation">
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>行波光纤 SRS + SBS 耦合功率方程与阈值竞争推导</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">声光相位匹配、线宽展宽衰减与双向耦合 ODE</div><span class="topic-badge badge-formula">行波理论</span></div>
+        <div class="topic-body">
+          <p>由能量守恒 $\Omega_B = \omega_p - \omega_s$ 与声光动量守恒 $\vec{k}_A = \vec{k}_p - \vec{k}_s$（声波色散 $\Omega_B = v_A|\vec{k}_A|$），单模光纤中仅严格后向散射（$\theta = \pi$）满足布拉格匹配，且受激布里渊增益呈洛伦兹线型；当泵浦激光线宽为 $\Delta\nu_p$ 时，有效峰值增益按线宽比衰减：</p>
+          <div class="formula-box">
+            $$\nu_B = \frac{2 n v_A}{\lambda_p} \approx 10.85\,\text{GHz}, \qquad g_B(\nu) = \frac{g_{B,0}}{1 + \left[\dfrac{2(\nu - \nu_B)}{\Delta\nu_B}\right]^2}, \qquad g_{B,\text{eff}}(\Delta\nu_p) = g_{B,0}\,\frac{\Delta\nu_B}{\Delta\nu_B + \Delta\nu_p}$$
+          </div>
+          <div class="formula-box">
+            $$\frac{\mathrm{d}P_p}{\mathrm{d}z} = -\alpha_p P_p - \frac{\omega_p}{\omega_{s,B}}\,\gamma_B P_p P_{s,B} - \frac{\omega_p}{\omega_{s,R}}\,\gamma_R P_p P_{s,R}$$
+            $$-\frac{\mathrm{d}P_{s,B}}{\mathrm{d}z} = -\alpha_s P_{s,B} + \gamma_B P_p P_{s,B}, \qquad \frac{\mathrm{d}P_{s,R}}{\mathrm{d}z} = -\alpha_R P_{s,R} + \gamma_R P_p P_{s,R}$$
+            $$P_{\text{th}}^{\text{SBS}}(\Delta\nu_p) \approx \frac{21\,K_p A_{\text{eff}}}{g_{B,0}\,L_{\text{eff}}}\!\left(1 + \frac{\Delta\nu_p}{\Delta\nu_B}\right), \qquad P_{\text{th}}^{\text{SRS}} \approx \frac{16\,K_p A_{\text{eff}}}{g_{R,0}\,L_{\text{eff}}}, \qquad \Delta\nu_{p,\text{crit}} = \Delta\nu_B\!\left(\frac{16\,g_{B,0}}{21\,g_{R,0}} - 1\right)$$
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）推导</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">三模耦合常微分方程组、模式牵引与等效频移/相移机理</div><span class="topic-badge badge-formula">腔增强 LLEs</span></div>
+        <div class="topic-body">
+          <p>将时间归一化至前向泵浦光模半线宽 $\tau = \frac{\kappa_p}{2} t$，令 $r_s = \kappa_s/\kappa_p$、$r_b = 2\Gamma_b/\kappa_p$、$g_0 = 2g_{\text{om}}/\kappa_p$，前向光模 $a_p$、后向斯托克斯光模 $a_s$ 与局域声学模 $b$ 满足耦合谐振方程（LLEs）：</p>
+          <div class="formula-box">
+            $$\frac{\mathrm{d}a_p}{\mathrm{d}\tau} = -(1 + i\delta_p)\,a_p - i g_0\,a_s b + F_{\text{in}}$$
+            $$\frac{\mathrm{d}a_s}{\mathrm{d}\tau} = -(r_s + i\delta_s)\,a_s - i g_0\,a_p b^*$$
+            $$\frac{\mathrm{d}b}{\mathrm{d}\tau} = -(r_b + i\delta_b)\,b - i g_0\,a_p a_s^*$$
+            <div class="formula-label">失谐关系满足 $\delta_s + \delta_b = \delta_p - \Delta_{\text{mis}}$；稳态声光起振时模式牵引给出 $\delta_s = \frac{r_s}{r_s+r_b}(\delta_p - \Delta_{\text{mis}})$、$\delta_b = \frac{r_b}{r_s+r_b}(\delta_p - \Delta_{\text{mis}})$</div>
+          </div>
+          <p>代回前向光模方程可见，布里渊三模耦合在 $a_p$ 上引入复数自能修正，实部表现为<strong>非线性布里渊损耗</strong>（导致峰顶削平与功率钳位），虚部表现为<strong>等效相移/频移</strong>（导致谐振峰非对称倾斜偏移）：</p>
+          <div class="formula-box">
+            $$\Delta\kappa_{\text{SBS}} = \frac{r_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}, \qquad \Delta\delta_{\text{eff}} = -\frac{\delta_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}$$
+            <div class="formula-label">当 $\Delta_{\text{mis}} = 0$ 且扫描中心对称时 $\delta_b = 0 \Rightarrow \Delta\delta_{\text{eff}} = 0$（对称削平）；当 $\Delta_{\text{mis}} \neq 0$ 时 $\delta_b \neq 0$，产生非零等效相移/频移与峰形非对称畸变</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">3</span>数值仿真算法：RK4 逐失谐步直接积分三模耦合方程组</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">基于四阶 Runge-Kutta 的扫频动力学与多参数谐振峰对比求解</div><span class="topic-badge badge-sim">RK4 算法</span></div>
+        <div class="topic-body">
+          <ol>
+            <li><strong>RK4 逐失谐步积分 $(a_p, a_s, b)$</strong>：在扫描失谐网格 $\delta_p \in [-3.8, +3.8]$ 上，对每个失谐点以自适应小步长 $h \le \min(0.04, 0.25/\text{rate})$ 推进四阶 Runge-Kutta 积分（$\Delta\tau_{\text{scan}}$ 充分松弛至准稳态，并保留微小热涨落种子以触发阈值起振），直接获取前向光强 $|a_p(\delta_p)|^2$、后向光强 $|a_s(\delta_p)|^2$、声场强度 $|b(\delta_p)|^2$、总线透射率 $T_{\text{bus}}(\delta_p)$ 与等效频移 $\Delta\delta_{\text{eff}}(\delta_p)$。</li>
+            <li><strong>多参数前向光谐振峰过程对比</strong>：实时计算三组对比参数下的 RK4 扫频前向光强曲线（例如对比高驱动/强耦合/失配倾斜与弱驱动/高声阻尼），直观呈现参数变化如何改变前向光扫描谐振峰的高度、削平宽度、凹陷深度与非对称偏移。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 3: SIMULATION ===================== -->
+  <div class="tab-panel" id="panel-simulation">
+    <div class="sim-container sc-sim" id="sec-fiber">
+      <div class="sc-sec-banner">
+        <div class="sc-sec-title">板块一：行波光纤 SRS 与 SBS 耦合动力学及线宽竞争仿真器</div>
+        <div style="font-size:10.5px;font-family:'SF Mono',monospace;color:var(--c-teal-600);">Logit 二分打靶 + 自适应 RK4 BVP</div>
+      </div>
+
+      <div class="sc-verdict sbs" id="sc-verdict">
+        <div class="sc-verdict-left">
+          <div class="sc-lamp"></div>
+          <div style="min-width:0;">
+            <div class="sc-vtitle" id="sc-vtitle">正在初始化 SRS / SBS 耦合边值求解器...</div>
+            <div class="sc-vsub" id="sc-vsub">正在计算泵浦消耗、后向布里渊反射率与前向拉曼转换效率...</div>
+          </div>
+        </div>
+        <div class="sc-scores">
+          <span class="sc-chip" id="sc-chip-sbs">R_SBS: —</span>
+          <span class="sc-chip" id="sc-chip-srs">η_SRS: —</span>
+          <span class="sc-chip" id="sc-chip-tr">透射 T_p: —</span>
+        </div>
+      </div>
+
+      <div class="sc-diag-strip">
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">有效相互作用长度 L_eff</div>
+          <div class="sc-diag-val" id="sc-dv-leff">13.07 km</div>
+          <div class="sc-diag-hint" id="sc-dh-leff">物理长度 L = 20.0 km</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">SBS 临界阈值 P_th^SBS</div>
+          <div class="sc-diag-val" id="sc-dv-pthb">5.0 mW</div>
+          <div class="sc-diag-hint" id="sc-dh-pthb">g_B,eff 随线宽展宽衰减</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">SRS 临界阈值 P_th^SRS</div>
+          <div class="sc-diag-val" id="sc-dv-pthr">2.26 W</div>
+          <div class="sc-diag-hint" id="sc-dh-pthr">交叉线宽 Δν_crit ≈ 14 GHz</div>
+        </div>
+        <div class="sc-diag" id="sc-dc-rsbs">
+          <div class="sc-diag-lbl">后向 SBS 反射功率</div>
+          <div class="sc-diag-val" id="sc-dv-rsbs">45.3 mW</div>
+          <div class="sc-diag-hint" id="sc-dh-rsbs">频移 −10.85 GHz (后向)</div>
+        </div>
+        <div class="sc-diag" id="sc-dc-etasrs">
+          <div class="sc-diag-lbl">前向 SRS 斯托克斯</div>
+          <div class="sc-diag-val" id="sc-dv-etasrs">0.00 mW</div>
+          <div class="sc-diag-hint" id="sc-dh-etasrs">频移 −13.2 THz (~1664 nm)</div>
+        </div>
+      </div>
+
+      <div class="sc-layout">
+        <aside class="sc-sidebar">
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">六大行波散射典型预设</div>
+            <div class="sc-preset-grid">
+              <button class="sc-preset-btn active" id="sc-pre-sbs" onclick="scPreset('sbs')">① SMF-28 强 SBS 反射<br><span style="font-size:8.5px;opacity:0.75;">20km · 50mW · 1MHz 钳位</span></button>
+              <button class="sc-preset-btn" id="sc-pre-lin" onclick="scPreset('lin')">② 线性低功率透射<br><span style="font-size:8.5px;opacity:0.75;">20km · 2mW · 低于双阈值</span></button>
+              <button class="sc-preset-btn" id="sc-pre-srs" onclick="scPreset('srs')">③ 宽线宽抑制 SBS→SRS<br><span style="font-size:8.5px;opacity:0.75;">20km · 3.5W · 50GHz</span></button>
+              <button class="sc-preset-btn" id="sc-pre-comp" onclick="scPreset('comp')">④ HNLF 双散射竞争<br><span style="font-size:8.5px;opacity:0.75;">1km · 5W · 10GHz 交锋</span></button>
+              <button class="sc-preset-btn" id="sc-pre-dcf" onclick="scPreset('dcf')">⑤ DCF 高效拉曼转换<br><span style="font-size:8.5px;opacity:0.75;">5km · 2.5W · 20GHz</span></button>
+              <button class="sc-preset-btn" id="sc-pre-as2s3" onclick="scPreset('as2s3')">⑥ 硫系 As₂S₃ 超低阈值<br><span style="font-size:8.5px;opacity:0.75;">50m · 15mW · 1.1mW 阈值</span></button>
+            </div>
+          </div>
+
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">实际商用光纤一键选型（1550 nm）</div>
+            <div class="sc-fiber-grid">
+              <button class="sc-fiber-btn active" id="sc-fb-smf28" onclick="scSetFiber('smf28')">SMF-28 (20 km)<br><span style="font-size:8.4px;opacity:0.75;">A_eff=80 · α=0.20</span></button>
+              <button class="sc-fiber-btn" id="sc-fb-dcf" onclick="scSetFiber('dcf')">C-DCF (5 km)<br><span style="font-size:8.4px;opacity:0.75;">A_eff=20 · 高拉曼</span></button>
+              <button class="sc-fiber-btn" id="sc-fb-hnlf" onclick="scSetFiber('hnlf')">HNLF (1 km)<br><span style="font-size:8.4px;opacity:0.75;">A_eff=11 · 强非线性</span></button>
+              <button class="sc-fiber-btn" id="sc-fb-as2s3" onclick="scSetFiber('as2s3')">As₂S₃ 硫系 (50 m)<br><span style="font-size:8.4px;opacity:0.75;">A_eff=5 · 150× g_B</span></button>
+            </div>
+          </div>
+
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">泵浦激光参数（λ_p = 1550 nm）</div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>输入泵浦功率 P₀ (对数)</span><span class="val" id="sc-vl-p0" style="color:#e11d48;">50.0 mW</span></div>
+              <input type="range" id="sc-sl-p0" min="-3.3" max="1.3" step="0.02" value="-1.301">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>泵浦激光线宽 Δν_p (对数)</span><span class="val" id="sc-vl-dnup" style="color:var(--c-teal-600);">1.0 MHz</span></div>
+              <input type="range" id="sc-sl-dnup" min="-1.0" max="5.3" step="0.02" value="0.00">
+            </div>
+          </div>
+
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">光纤结构与散射增益参数</div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>光纤长度 L (0.02 ~ 50 km)</span><span class="val" id="sc-vl-L" style="color:#185FA5;">20.0 km</span></div>
+              <input type="range" id="sc-sl-L" min="-1.70" max="1.70" step="0.02" value="1.301">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>有效模场面积 A_eff (μm²)</span><span class="val" id="sc-vl-aeff">80.0 μm²</span></div>
+              <input type="range" id="sc-sl-aeff" min="2" max="120" step="1" value="80">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>传输损耗 α (对数 dB/km)</span><span class="val" id="sc-vl-alpha" style="color:var(--c-amber-600);">0.20 dB/km</span></div>
+              <input type="range" id="sc-sl-alpha" min="-1.0" max="2.3" step="0.02" value="-0.699">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>偏振因子 K_p (1=保偏, 1.5=常规)</span><span class="val" id="sc-vl-kp">1.50</span></div>
+              <input type="range" id="sc-sl-kp" min="1.0" max="2.0" step="0.05" value="1.50">
+            </div>
+          </div>
+        </aside>
+
+        <div class="sc-main-col">
+          <div class="sc-eq-bar" id="sc-eq-bar">正在计算两波段有效增益与耦合边值解...</div>
+
+          <div class="sc-charts-grid">
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge">14A</span>沿光纤距离 z 的空间功率分布</div>
+                <div class="sc-chart-sub">
+                  <span class="leg">紫：泵浦 P_p · 红：后向 SBS · 青：前向 SRS</span>
+                  <span class="btns">
+                    <button class="sc-mini-btn active" id="sc-btn-zlin" onclick="scSetLogZ(false)">线性</button>
+                    <button class="sc-mini-btn" id="sc-btn-zlog" onclick="scSetLogZ(true)">dBm</button>
+                  </span>
+                </div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="sc-cv-z"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:#fef2f2;color:#dc2626;">14B</span>输入-输出功率转移曲线（泵浦钳位与转换）</div>
+                <div class="sc-chart-sub"><span class="leg">紫：透射 P_p(L) · 红：后向 P_s,B(0) · 青：前向 P_s,R(L)</span></div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="sc-cv-io"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">14C</span>SRS 宽带谱 vs SBS 窄带增益谱</div>
+                <div class="sc-chart-sub">
+                  <span class="leg" id="sc-spec-leg">灰虚：本征 Δν_B · 红实：线宽展宽后 g_B,eff</span>
+                  <span class="btns">
+                    <button class="sc-mini-btn active" id="sc-btn-gsbs" onclick="scSetGainView('sbs')">SBS (GHz)</button>
+                    <button class="sc-mini-btn" id="sc-btn-gsrs" onclick="scSetGainView('srs')">SRS (THz)</button>
+                  </span>
+                </div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="sc-cv-gain"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14D</span>2D 阈值竞争相图 (Δν_p vs P₀ · 点击调参)</div>
+                <div class="sc-chart-sub"><span class="leg">红区：SBS 主导 · 紫区：SRS 主导 · 绿区：线性透射</span></div>
+              </div>
+              <div class="sc-cv-wrap clickable"><canvas id="sc-cv-phase"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: RK4 CAVITY TRIPLY-RESONANT BRILLOUIN SCAN SIMULATOR     -->
+    <!-- =================================================================== -->
+    <div class="sim-container sc-sim" id="sec-cavity" style="margin-bottom:0;">
+      <div class="sc-sec-banner cav">
+        <div class="sc-sec-title">板块二：RK4 仿真谐振腔光-声-光三模（a_p, a_s, b）及不同参数下前向光扫频谐振峰过程</div>
+        <div style="font-size:10.5px;font-family:'SF Mono',monospace;color:var(--c-purple-800);">四阶 Runge-Kutta 逐失谐步直接积分</div>
+      </div>
+
+      <div class="sc-diag-strip">
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">RK4 扫频前向峰值 |a_p|²_max</div>
+          <div class="sc-diag-val" id="cv-dv-pk">2.63 (冷腔 4.84)</div>
+          <div class="sc-diag-hint" id="cv-dh-pk">阈上削平钳位比例 54.3%</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">RK4 后向光模峰值 |a_s|²_max</div>
+          <div class="sc-diag-val" id="cv-dv-as">1.21</div>
+          <div class="sc-diag-hint" id="cv-dh-as">反向腔模受激激发强度</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">RK4 声学模峰值 |b|²_max</div>
+          <div class="sc-diag-val" id="cv-dv-ab">4.84</div>
+          <div class="sc-diag-hint" id="cv-dh-ab">局域声场振幅模平方</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">峰值处等效频移 Δδ_eff</div>
+          <div class="sc-diag-val" id="cv-dv-sh">-0.396</div>
+          <div class="sc-diag-hint" id="cv-dh-sh">Δ_mis ≠ 0 触发谐振峰倾斜</div>
+        </div>
+      </div>
+
+      <div class="sc-layout">
+        <aside class="sc-sidebar">
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">谐振峰畸变过程典型预设（RK4 扫频）</div>
+            <div class="sc-preset-grid">
+              <button class="sc-preset-btn active" id="cv-pre-match" onclick="cvPreset('match')">① 基准对称削平<br><span style="font-size:8.5px;opacity:0.75;">F_in=2.2 · g₀=0.45 · Δ_mis=0</span></button>
+              <button class="sc-preset-btn" id="cv-pre-mis" onclick="cvPreset('mis')">② 失配倾斜与频移<br><span style="font-size:8.5px;opacity:0.75;">Δ_mis=+0.9 · 非对称峰形</span></button>
+              <button class="sc-preset-btn" id="cv-pre-strong" onclick="cvPreset('strong')">③ 强耦合深度凹陷<br><span style="font-size:8.5px;opacity:0.75;">F_in=2.5 · g₀=0.75 · 强钳位</span></button>
+              <button class="sc-preset-btn" id="cv-pre-sub" onclick="cvPreset('sub')">④ 阈下纯洛伦兹峰<br><span style="font-size:8.5px;opacity:0.75;">F_in=0.8 · 无声波激发</span></button>
+            </div>
+          </div>
+
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">三模耦合参数（即时重算 RK4 扫频）</div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>泵浦驱动幅 F_in</span><span class="val" id="cv-vl-fin" style="color:#e11d48;">2.20</span></div>
+              <input type="range" id="cv-sl-fin" min="0.5" max="4.0" step="0.05" value="2.20">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>光-声-光耦合 g₀</span><span class="val" id="cv-vl-g0" style="color:var(--c-purple-600);">0.45</span></div>
+              <input type="range" id="cv-sl-g0" min="0.15" max="0.90" step="0.02" value="0.45">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>冷腔-声频失配 Δ_mis</span><span class="val" id="cv-vl-dmis" style="color:var(--c-amber-600);">0.00</span></div>
+              <input type="range" id="cv-sl-dmis" min="-2.0" max="2.0" step="0.05" value="0.00">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>声学衰变比 r_b = 2Γ_b/κ_p</span><span class="val" id="cv-vl-rb" style="color:var(--c-teal-600);">0.25</span></div>
+              <input type="range" id="cv-sl-rb" min="0.10" max="1.20" step="0.05" value="0.25">
+            </div>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>总线耦合比 η_ex = κ_ex/κ_p</span><span class="val" id="cv-vl-eta">0.50</span></div>
+              <input type="range" id="cv-sl-eta" min="0.10" max="0.90" step="0.05" value="0.50">
+            </div>
+          </div>
+        </aside>
+
+        <div class="sc-main-col">
+          <div class="sc-eq-bar" id="cv-eq-bar">正在通过 RK4 积分前向光 a_p、后向光 a_s 与声场 b 扫频过程...</div>
+
+          <div class="sc-charts-grid">
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge">14E</span>RK4 扫频前向光强 |a_p(δ_p)|² 与谐振峰畸变</div>
+                <div class="sc-chart-sub"><span class="leg">紫实：RK4 含 SBS · 灰虚：无 SBS 冷腔洛伦兹</span></div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="cv-cv-pump"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:#fef2f2;color:#dc2626;">14F</span>RK4 扫频三模场强：前向 |a_p|²、后向 |a_s|²、声场 |b|²</div>
+                <div class="sc-chart-sub"><span class="leg">紫：前向 |a_p|² · 红：后向 |a_s|² · 橙：声场 |b|²</span></div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="cv-cv-modes"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">14G</span>不同参数下前向光扫描谐振峰过程对比</div>
+                <div class="sc-chart-sub"><span class="leg">紫：当前参数 · 橙虚：强耦合(g₀=0.75) · 青点：失配(Δ_mis=+0.9)</span></div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="cv-cv-cmp"></canvas></div>
+            </div>
+
+            <div class="sc-chart-card">
+              <div class="sc-chart-head">
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14H</span>RK4 扫频等效频移 Δδ_eff(δ_p) 与总线透射谱</div>
+                <div class="sc-chart-sub"><span class="leg">蓝实：含 SBS 透射 T_bus · 灰虚：冷腔透射 T₀ · 青：Δδ_eff</span></div>
+              </div>
+              <div class="sc-cv-wrap"><canvas id="cv-cv-shift"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ref-section">
+    <div class="ref-title">参考文献</div>
+    <ol class="ref-list">
+      <li><span class="ref-num">[1]</span>Agrawal, G. P. <em>Nonlinear Fiber Optics</em>, 6th ed., Ch. 8 (Stimulated Raman Scattering) &amp; Ch. 9 (Stimulated Brillouin Scattering) (Academic Press, 2019).</li>
+      <li><span class="ref-num">[2]</span>Smith, R. G. Optical power handling capacity of low loss optical fibers as determined by stimulated Raman and Brillouin scattering. <em>Appl. Opt.</em> <strong>11</strong>, 2489–2494 (1972).</li>
+      <li><span class="ref-num">[3]</span>Boyd, R. W. <em>Nonlinear Optics</em>, 4th ed., Ch. 9 &amp; Ch. 10: Stimulated Brillouin and Raman Scattering (Academic Press, 2020).</li>
+      <li><span class="ref-num">[4]</span>Eggleton, B. J., Poulton, C. G., Rakich, P. T., Steel, M. J. &amp; Bahl, G. Brillouin integrated photonics. <em>Nat. Photonics</em> <strong>13</strong>, 664–677 (2019).</li>
+      <li><span class="ref-num">[5]</span>Tomes, M. &amp; Carmon, T. Photonic micro-electromechanical systems vibrating at X-band (11-GHz) rates. <em>Phys. Rev. Lett.</em> <strong>102</strong>, 113601 (2009).</li>
+      <li><span class="ref-num">[6]</span>Grudinin, I. S., Matsko, A. B. &amp; Maleki, L. Brillouin lasing with a CaF₂ whispering gallery mode resonator. <em>Phys. Rev. Lett.</em> <strong>102</strong>, 043902 (2009).</li>
+      <li><span class="ref-num">[7]</span>Gundavarapu, S. et al. Sub-hertz fundamental linewidth photonic integrated Brillouin laser. <em>Nat. Photonics</em> <strong>13</strong>, 60–67 (2019).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+  'use strict';
+
+  var H_PLANCK = 6.62607015e-34;
+  var KB = 1.380649e-23;
+  var C_LIGHT = 2.99792458e8;
+  var LAM_P = 1550e-9;
+  var NU_P = C_LIGHT / LAM_P;
+  var T_K = 296.0;
+
+  var FIBERS = {
+    smf28: { name: 'SMF-28', L: 20.0, Aeff: 80.0, alpha: 0.20, gB0: 4.0e-11, dnuB: 30.0, nuB: 10.85, gR0: 6.5e-14, nuR: 13.2, isChalc: false },
+    dcf:   { name: 'C-DCF',  L: 5.0,  Aeff: 20.0, alpha: 0.50, gB0: 3.2e-11, dnuB: 40.0, nuB: 9.90,  gR0: 9.0e-14, nuR: 13.2, isChalc: false },
+    hnlf:  { name: 'HNLF',   L: 1.0,  Aeff: 11.0, alpha: 0.70, gB0: 3.5e-11, dnuB: 45.0, nuB: 9.60,  gR0: 1.0e-13, nuR: 13.2, isChalc: false },
+    as2s3: { name: 'As₂S₃',  L: 0.05, Aeff: 5.0,  alpha: 150., gB0: 6.0e-9,  dnuB: 34.0, nuB: 7.90,  gR0: 4.3e-12, nuR: 10.3, isChalc: true  }
+  };
+
+  var S = {
+    fiberId: 'smf28', P0: 0.05, dnuP: 1.0, L: 20.0, Aeff: 80.0, alpha: 0.20, Kp: 1.50,
+    gB0: 4.0e-11, dnuB: 30.0, nuB: 10.85, gR0: 6.5e-14, nuR: 13.2, isChalc: false,
+    logZ: false, gainView: 'sbs'
+  };
+
+  var CAV = { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, rs: 1.0, etaEx: 0.50 };
+
+  var RES = null, IO_CURVE = null, PHASE_GEOM = null, CAV_RK4 = null, isSimTabActive = false;
+
+  // ===================== SECTION 1: FIBER BVP SOLVER =====================
+  function solveBVP(P0_W, nOut, nIter) {
+    var L = S.L * 1e3, Aeff = S.Aeff * 1e-12;
+    var alpha = (S.alpha * Math.LN10 / 10.0) / 1e3, alphaR = alpha * 1.08;
+    var gBeff = S.gB0 * (S.dnuB / (S.dnuB + S.dnuP));
+    var gamB = gBeff / (S.Kp * Aeff), gamR = S.gR0 / (S.Kp * Aeff);
+    var rB = NU_P / (NU_P - S.nuB * 1e9), rR = NU_P / (NU_P - S.nuR * 1e12);
+    var Leff = (alpha * L > 1e-6) ? ((1.0 - Math.exp(-alpha * L)) / alpha) : L;
+    var PthB = (gamB * Leff > 0) ? (21.0 / (gamB * Leff)) : 1e12;
+    var PthR = (gamR * Leff > 0) ? (16.0 / (gamR * Leff)) : 1e12;
+    var PseedB = Math.max(1e-12, KB * T_K * (NU_P / (S.nuB * 1e9)) * (S.dnuB * 1e6) * 0.25);
+    var PseedR = Math.max(1e-10, H_PLANCK * (NU_P - S.nuR * 1e12) * 1.2e12);
+    var PmaxB = P0_W / rB, dzOut = L / nOut;
+
+    function integrate(PsB0, record) {
+      var p = P0_W, b = PsB0, r = PseedR, z = 0.0;
+      var zArr = null, pArr = null, bArr = null, rArr = null;
+      if (record) {
+        zArr = new Float64Array(nOut + 1); pArr = new Float64Array(nOut + 1);
+        bArr = new Float64Array(nOut + 1); rArr = new Float64Array(nOut + 1);
+        pArr[0] = p; bArr[0] = b; rArr[0] = r;
+      }
+      for (var seg = 0; seg < nOut; seg++) {
+        var zTarget = (seg + 1) * dzOut, subGuard = 0;
+        while (z < zTarget - 1e-9 && subGuard < 80) {
+          var rate = Math.max(gamB * (p + b), gamR * (p + r), alpha);
+          var dz = Math.min(zTarget - z, Math.max(dzOut * 0.005, 0.28 / (rate + 1e-12)));
+          var k1p = -alpha * p - rB * gamB * p * b - rR * gamR * p * r, k1b = alpha * b - gamB * p * b, k1r = -alphaR * r + gamR * p * r;
+          var p2 = Math.max(0, p + 0.5 * dz * k1p), b2 = Math.max(0, b + 0.5 * dz * k1b), r2 = Math.max(0, r + 0.5 * dz * k1r);
+          var k2p = -alpha * p2 - rB * gamB * p2 * b2 - rR * gamR * p2 * r2, k2b = alpha * b2 - gamB * p2 * b2, k2r = -alphaR * r2 + gamR * p2 * r2;
+          var p3 = Math.max(0, p + 0.5 * dz * k2p), b3 = Math.max(0, b + 0.5 * dz * k2b), r3 = Math.max(0, r + 0.5 * dz * k2r);
+          var k3p = -alpha * p3 - rB * gamB * p3 * b3 - rR * gamR * p3 * r3, k3b = alpha * b3 - gamB * p3 * b3, k3r = -alphaR * r3 + gamR * p3 * r3;
+          var p4 = Math.max(0, p + dz * k3p), b4 = Math.max(0, b + dz * k3b), r4 = Math.max(0, r + dz * k3r);
+          var k4p = -alpha * p4 - rB * gamB * p4 * b4 - rR * gamR * p4 * r4, k4b = alpha * b4 - gamB * p4 * b4, k4r = -alphaR * r4 + gamR * p4 * r4;
+          p = Math.max(0, p + (dz / 6.0) * (k1p + 2 * k2p + 2 * k3p + k4p));
+          b = Math.max(0, b + (dz / 6.0) * (k1b + 2 * k2b + 2 * k3b + k4b));
+          r = Math.max(0, r + (dz / 6.0) * (k1r + 2 * k2r + 2 * k3r + k4r));
+          z += dz; subGuard++;
+          if (b > 1e5 * Math.max(P0_W, 1.0)) return record ? { zArr: zArr, pArr: pArr, bArr: bArr, rArr: rArr, endB: 1e30 } : 1e30;
+        }
+        if (record) { zArr[seg + 1] = zTarget / 1e3; pArr[seg + 1] = p; bArr[seg + 1] = b; rArr[seg + 1] = r; }
+      }
+      return record ? { zArr: zArr, pArr: pArr, bArr: bArr, rArr: rArr, endB: b } : b;
+    }
+
+    var lo = -45.0, hi = 20.0;
+    for (var it = 0; it < nIter; it++) {
+      var mid = 0.5 * (lo + hi);
+      var PsB0 = (mid >= 0) ? (PmaxB / (1.0 + Math.exp(-mid))) : (PmaxB * (Math.exp(mid) / (1.0 + Math.exp(mid))));
+      var endB = integrate(PsB0, false);
+      if (endB < PseedB) lo = mid; else hi = mid;
+    }
+    var midF = 0.5 * (lo + hi);
+    var PsB0F = (midF >= 0) ? (PmaxB / (1.0 + Math.exp(-midF))) : (PmaxB * (Math.exp(midF) / (1.0 + Math.exp(midF))));
+    var out = integrate(PsB0F, true);
+    var PpOut = out.pArr[nOut], PsBOut = out.bArr[0], PsROut = out.rArr[nOut];
+    return {
+      LeffKm: Leff / 1e3, gBeff: gBeff, PthB: PthB, PthR: PthR,
+      zArr: out.zArr, pArr: out.pArr, bArr: out.bArr, rArr: out.rArr,
+      PpOut: PpOut, PsBOut: PsBOut, PsROut: PsROut,
+      R_SBS: PsBOut / P0_W, eta_SRS: PsROut / P0_W, T_p: PpOut / P0_W,
+      dnuCritMHz: S.dnuB * Math.max(0.1, (16.0 * S.gB0) / (21.0 * S.gR0) - 1.0)
+    };
+  }
+
+  // ===================== SECTION 2: RK4 CAVITY 3-MODE DETUNING SCAN =====================
+  function rk4ScanCavity(Fin, g0, dMis, rb, rs, etaEx, nScan, tauPerPt) {
+    var dpMin = -3.8, dpMax = 3.8, seedAmp = 2e-4;
+    var dpArr = new Float64Array(nScan);
+    var ip0Arr = new Float64Array(nScan), ipArr = new Float64Array(nScan);
+    var isArr = new Float64Array(nScan), ibArr = new Float64Array(nScan);
+    var t0Arr = new Float64Array(nScan), tBusArr = new Float64Array(nScan), dphiArr = new Float64Array(nScan);
+
+    var apr = 0.0, api = 0.0, asr = seedAmp, asi = 0.0, br = seedAmp, bi = 0.0;
+    var maxIp = 0, maxIs = 0, maxIb = 0, minDphi = 0, maxDphi = 0;
+
+    for (var idx = 0; idx < nScan; idx++) {
+      var dp = dpMin + (idx / (nScan - 1)) * (dpMax - dpMin);
+      dpArr[idx] = dp;
+      var ds = (rs / (rs + rb)) * (dp - dMis);
+      var db = (rb / (rs + rb)) * (dp - dMis);
+
+      var ip0 = (Fin * Fin) / (1.0 + dp * dp);
+      ip0Arr[idx] = ip0;
+      var ap0r = Fin / (1.0 + dp * dp), ap0i = -Fin * dp / (1.0 + dp * dp);
+      var tb0r = 1.0 - 2.0 * etaEx * (ap0r / Fin), tb0i = -2.0 * etaEx * (ap0i / Fin);
+      t0Arr[idx] = tb0r * tb0r + tb0i * tb0i;
+
+      var ampSum = Math.hypot(apr, api) + Math.hypot(asr, asi) + Math.hypot(br, bi) + 1.0;
+      var maxRate = Math.max(1.0, Math.abs(dp), rs, Math.abs(ds), rb, Math.abs(db), g0 * ampSum);
+      var h = Math.min(0.04, 0.25 / maxRate);
+      var nSub = Math.max(1, Math.ceil(tauPerPt / h));
+      var dt = tauPerPt / nSub;
+
+      for (var s = 0; s < nSub; s++) {
+        function f1(pr, pi, sr, si, b_r, b_i) {
+          var sbR = sr * b_r - si * b_i, sbI = sr * b_i + si * b_r;
+          return [-pr + dp * pi + g0 * sbI + Fin, -pi - dp * pr - g0 * sbR];
+        }
+        function f2(pr, pi, sr, si, b_r, b_i) {
+          var pbR = pr * b_r + pi * b_i, pbI = pi * b_r - pr * b_i;
+          return [-rs * sr + ds * si + g0 * pbI, -rs * si - ds * sr - g0 * pbR];
+        }
+        function f3(pr, pi, sr, si, b_r, b_i) {
+          var psR = pr * sr + pi * si, psI = pi * sr - pr * si;
+          return [-rb * b_r + db * b_i + g0 * psI, -rb * b_i - db * b_r - g0 * psR];
+        }
+
+        var a1 = f1(apr, api, asr, asi, br, bi), s1 = f2(apr, api, asr, asi, br, bi), b1 = f3(apr, api, asr, asi, br, bi);
+        var a2 = f1(apr+0.5*dt*a1[0], api+0.5*dt*a1[1], asr+0.5*dt*s1[0], asi+0.5*dt*s1[1], br+0.5*dt*b1[0], bi+0.5*dt*b1[1]);
+        var s2 = f2(apr+0.5*dt*a1[0], api+0.5*dt*a1[1], asr+0.5*dt*s1[0], asi+0.5*dt*s1[1], br+0.5*dt*b1[0], bi+0.5*dt*b1[1]);
+        var b2 = f3(apr+0.5*dt*a1[0], api+0.5*dt*a1[1], asr+0.5*dt*s1[0], asi+0.5*dt*s1[1], br+0.5*dt*b1[0], bi+0.5*dt*b1[1]);
+
+        var a3 = f1(apr+0.5*dt*a2[0], api+0.5*dt*a2[1], asr+0.5*dt*s2[0], asi+0.5*dt*s2[1], br+0.5*dt*b2[0], bi+0.5*dt*b2[1]);
+        var s3 = f2(apr+0.5*dt*a2[0], api+0.5*dt*a2[1], asr+0.5*dt*s2[0], asi+0.5*dt*s2[1], br+0.5*dt*b2[0], bi+0.5*dt*b2[1]);
+        var b3 = f3(apr+0.5*dt*a2[0], api+0.5*dt*a2[1], asr+0.5*dt*s2[0], asi+0.5*dt*s2[1], br+0.5*dt*b2[0], bi+0.5*dt*b2[1]);
+
+        var a4 = f1(apr+dt*a3[0], api+dt*a3[1], asr+dt*s3[0], asi+dt*s3[1], br+dt*b3[0], bi+dt*b3[1]);
+        var s4 = f2(apr+dt*a3[0], api+dt*a3[1], asr+dt*s3[0], asi+dt*s3[1], br+dt*b3[0], bi+dt*b3[1]);
+        var b4 = f3(apr+dt*a3[0], api+dt*a3[1], asr+dt*s3[0], asi+dt*s3[1], br+dt*b3[0], bi+dt*b3[1]);
+
+        apr += (dt / 6.0) * (a1[0] + 2*a2[0] + 2*a3[0] + a4[0]);
+        api += (dt / 6.0) * (a1[1] + 2*a2[1] + 2*a3[1] + a4[1]);
+        asr += (dt / 6.0) * (s1[0] + 2*s2[0] + 2*s3[0] + s4[0]);
+        asi += (dt / 6.0) * (s1[1] + 2*s2[1] + 2*s3[1] + s4[1]);
+        br  += (dt / 6.0) * (b1[0] + 2*b2[0] + 2*b3[0] + b4[0]);
+        bi  += (dt / 6.0) * (b1[1] + 2*b2[1] + 2*b3[1] + b4[1]);
+
+        if (asr * asr + asi * asi < seedAmp * seedAmp) { asr = seedAmp; asi = 0; }
+        if (br * br + bi * bi < seedAmp * seedAmp) { br = seedAmp; bi = 0; }
+      }
+
+      var ipV = apr * apr + api * api;
+      var isV = asr * asr + asi * asi;
+      var ibV = br * br + bi * bi;
+      ipArr[idx] = ipV; isArr[idx] = isV; ibArr[idx] = ibV;
+      if (ipV > maxIp) maxIp = ipV;
+      if (isV > maxIs) maxIs = isV;
+      if (ibV > maxIb) maxIb = ibV;
+
+      var tbr = 1.0 - 2.0 * etaEx * (apr / Math.max(1e-9, Fin));
+      var tbi = -2.0 * etaEx * (api / Math.max(1e-9, Fin));
+      tBusArr[idx] = tbr * tbr + tbi * tbi;
+
+      var uEff = (g0 * g0 * isV) / (rb * rb + db * db);
+      var dphi = -db * uEff;
+      dphiArr[idx] = dphi;
+      if (dphi < minDphi) minDphi = dphi;
+      if (dphi > maxDphi) maxDphi = dphi;
+    }
+
+    return {
+      dpArr: dpArr, ip0Arr: ip0Arr, ipArr: ipArr, isArr: isArr, ibArr: ibArr,
+      t0Arr: t0Arr, tBusArr: tBusArr, dphiArr: dphiArr,
+      maxIp: maxIp, maxIs: maxIs, maxIb: maxIb, minDphi: minDphi, maxDphi: maxDphi
+    };
+  }
+
+  function runAll() {
+    RES = solveBVP(S.P0, 110, 48);
+    var nIO = 36, pInLog = new Float64Array(nIO), pTr = new Float64Array(nIO), pSB = new Float64Array(nIO), pSR = new Float64Array(nIO);
+    for (var i = 0; i < nIO; i++) {
+      var lp = -3.3 + (i / (nIO - 1)) * 4.6;
+      var r = solveBVP(Math.pow(10, lp), 32, 32);
+      pInLog[i] = lp;
+      pTr[i] = Math.log10(Math.max(1e-7, r.PpOut));
+      pSB[i] = Math.log10(Math.max(1e-7, r.PsBOut));
+      pSR[i] = Math.log10(Math.max(1e-7, r.PsROut));
+    }
+    IO_CURVE = { pInLog: pInLog, pTr: pTr, pSB: pSB, pSR: pSR };
+
+    // RK4 detuning scan for current parameters + 2 comparison parameter sets
+    var curScan = rk4ScanCavity(CAV.Fin, CAV.g0, CAV.dMis, CAV.rb, CAV.rs, CAV.etaEx, 200, 22.0);
+    var cmpStrong = rk4ScanCavity(2.50, 0.75, 0.00, 0.30, CAV.rs, CAV.etaEx, 140, 20.0);
+    var cmpMis = rk4ScanCavity(2.40, 0.45, 0.90, 0.25, CAV.rs, CAV.etaEx, 140, 20.0);
+    CAV_RK4 = { cur: curScan, cmpStrong: cmpStrong, cmpMis: cmpMis };
+  }
+
+  function fmtPwr(w) {
+    if (w >= 1.0) return w.toFixed(2) + ' W';
+    if (w >= 1e-3) return (w * 1e3).toFixed(1) + ' mW';
+    return (w * 1e6).toFixed(1) + ' μW';
+  }
+  function fmtFreqMHz(m) {
+    if (m >= 1e3) return (m / 1e3).toFixed(1) + ' GHz';
+    return m.toFixed(1) + ' MHz';
+  }
+
+  function setupCV(id) {
+    var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec) {
+    var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+    var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+    ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+    for (var i = 0; i <= 4; i++) {
+      var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(1), pad.l - 5, py + 3);
+      var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 10 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+    }
+    ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+    return { toX: toX, toY: toY, pw: pw, ph: ph };
+  }
+
+  function evalRamanNorm(fTHz) {
+    if (S.isChalc) { var u0 = (fTHz - 10.3) / 1.1; return 1.0 / (1.0 + u0 * u0); }
+    var peaks = [[13.2, 2.6, 0.88], [14.7, 1.5, 0.28], [8.5, 4.5, 0.22], [18.5, 3.0, 0.14], [24.0, 3.2, 0.11]];
+    var val = 0;
+    for (var i = 0; i < peaks.length; i++) { var u = (fTHz - peaks[i][0]) / peaks[i][1]; val += peaks[i][2] / (1.0 + u * u); }
+    var taper = fTHz > 0 ? Math.min(1.0, fTHz / 2.2) : 0;
+    return Math.min(1.05, val * taper);
+  }
+
+  function renderAll() {
+    if (!RES || !CAV_RK4 || !isSimTabActive) return;
+    var R = RES, pad = { l: 43, r: 13, t: 10, b: 27 };
+
+    // Section 1 verdict & diagnostics
+    var vb = document.getElementById('sc-verdict');
+    vb.classList.remove('sbs', 'srs', 'both');
+    var hasSBS = R.R_SBS >= 0.05, hasSRS = R.eta_SRS >= 0.05;
+    if (hasSBS && hasSRS) {
+      vb.classList.add('both');
+      document.getElementById('sc-vtitle').textContent = '🟠 SBS + SRS 双向竞争区 — 后向布里渊反射与前向拉曼散射同时显著';
+      document.getElementById('sc-vsub').textContent = '泵浦线宽 Δν_p = ' + fmtFreqMHz(S.dnuP) + ' 接近交叉线宽（' + fmtFreqMHz(R.dnuCritMHz) + '），两类散射共同消耗泵浦。';
+    } else if (hasSBS) {
+      vb.classList.add('sbs');
+      document.getElementById('sc-vtitle').textContent = '🔴 SBS 主导区 — 窄线宽触发强后向布里渊反射与透射功率钳位';
+      document.getElementById('sc-vsub').textContent = '超过阈值 P_th^SBS = ' + fmtPwr(R.PthB) + '，' + (R.R_SBS * 100).toFixed(1) + '% 能量后向反射，透射钳位于 ' + fmtPwr(R.PpOut) + '。';
+    } else if (hasSRS) {
+      vb.classList.add('srs');
+      document.getElementById('sc-vtitle').textContent = '🟣 SRS 主导区 — 宽线宽抑制 SBS，前向宽带拉曼转换接管';
+      document.getElementById('sc-vsub').textContent = 'Δν_p = ' + fmtFreqMHz(S.dnuP) + ' 将 SBS 阈值抬高至 ' + fmtPwr(R.PthB) + '，前向拉曼转换效率 ' + (R.eta_SRS * 100).toFixed(1) + '%。';
+    } else {
+      document.getElementById('sc-vtitle').textContent = '🟢 线性低损耗透射区 — 低于 SBS 与 SRS 双阈值';
+      document.getElementById('sc-vsub').textContent = 'P₀ = ' + fmtPwr(S.P0) + ' 低于双阈值，按线性损耗 exp(−αL) 传输。';
+    }
+    document.getElementById('sc-chip-sbs').textContent = 'R_SBS: ' + (R.R_SBS * 100).toFixed(1) + '%';
+    document.getElementById('sc-chip-srs').textContent = 'η_SRS: ' + (R.eta_SRS * 100).toFixed(1) + '%';
+    document.getElementById('sc-chip-tr').textContent = '透射 T_p: ' + (R.T_p * 100).toFixed(1) + '%';
+    document.getElementById('sc-dv-leff').textContent = R.LeffKm < 0.2 ? (R.LeffKm * 1e3).toFixed(1) + ' m' : R.LeffKm.toFixed(2) + ' km';
+    document.getElementById('sc-dh-leff').textContent = '物理长度 L = ' + (S.L < 0.2 ? (S.L * 1e3).toFixed(0) + ' m' : S.L.toFixed(1) + ' km');
+    document.getElementById('sc-dv-pthb').textContent = fmtPwr(R.PthB);
+    document.getElementById('sc-dh-pthb').textContent = 'g_B,eff = ' + R.gBeff.toExponential(2) + ' m/W';
+    document.getElementById('sc-dv-pthr').textContent = fmtPwr(R.PthR);
+    document.getElementById('sc-dh-pthr').textContent = '交叉线宽 Δν_crit = ' + fmtFreqMHz(R.dnuCritMHz);
+    document.getElementById('sc-dv-rsbs').textContent = fmtPwr(R.PsBOut);
+    document.getElementById('sc-dv-etasrs').textContent = fmtPwr(R.PsROut);
+    document.getElementById('sc-dc-rsbs').classList.toggle('sbs-hi', hasSBS);
+    document.getElementById('sc-dc-etasrs').classList.toggle('srs-hi', hasSRS);
+    document.getElementById('sc-eq-bar').textContent = '行波光纤 BVP · g_B,eff/g_B,0 = ' + (S.dnuB / (S.dnuB + S.dnuP)).toExponential(2) + ' · P₀/P_th^SBS = ' + (S.P0 / R.PthB).toFixed(2) + ' · P₀/P_th^SRS = ' + (S.P0 / R.PthR).toFixed(2);
+
+    // 14A-14D
+    var rA = setupCV('sc-cv-z'), cA = rA.ctx;
+    var yMinA = S.logZ ? -50 : 0, yMaxA = S.logZ ? (10 * Math.log10(S.P0 * 1e3) + 5) : (S.P0 * 1.12);
+    var axA = drawGrid(cA, rA.w, rA.h, pad, 0, S.L, yMinA, yMaxA, '光纤位置 z (km)', S.logZ ? '功率 (dBm)' : '功率 (W)', S.L < 0.5 ? 2 : 1);
+    cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+    function stZ(arr, col, lw, dash) {
+      cA.strokeStyle = col; cA.lineWidth = lw; cA.setLineDash(dash || []); cA.beginPath();
+      for (var i = 0; i < arr.length; i++) { var v = S.logZ ? Math.max(-55, 10 * Math.log10(arr[i] * 1e3 + 1e-12)) : arr[i]; var px = axA.toX(R.zArr[i]), py = axA.toY(v); if (i === 0) cA.moveTo(px, py); else cA.lineTo(px, py); }
+      cA.stroke(); cA.setLineDash([]);
+    }
+    stZ(R.pArr, '#534AB7', 2.2, []); stZ(R.bArr, '#dc2626', 2.0, []); stZ(R.rArr, '#0F6E56', 2.0, [6, 3]);
+    cA.restore();
+
+    var rB = setupCV('sc-cv-io'), cB = rB.ctx;
+    var axB = drawGrid(cB, rB.w, rB.h, pad, -3.3, 1.3, -4.5, 1.3, 'log₁₀(输入泵浦 P₀ / W)', 'log₁₀(输出功率 / W)', 1);
+    cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+    var xThB = axB.toX(Math.log10(Math.max(1e-5, R.PthB))), xThR = axB.toX(Math.log10(Math.max(1e-5, R.PthR)));
+    cB.lineWidth = 1.1; cB.setLineDash([4, 3]);
+    cB.strokeStyle = 'rgba(220,38,38,0.6)'; cB.beginPath(); cB.moveTo(xThB, pad.t); cB.lineTo(xThB, pad.t + axB.ph); cB.stroke();
+    cB.strokeStyle = 'rgba(15,110,86,0.6)'; cB.beginPath(); cB.moveTo(xThR, pad.t); cB.lineTo(xThR, pad.t + axB.ph); cB.stroke();
+    cB.setLineDash([]);
+    function stIO(yArr, col, lw) {
+      cB.strokeStyle = col; cB.lineWidth = lw; cB.beginPath();
+      for (var i = 0; i < IO_CURVE.pInLog.length; i++) { var px = axB.toX(IO_CURVE.pInLog[i]), py = axB.toY(Math.max(-5.0, yArr[i])); if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py); }
+      cB.stroke();
+    }
+    stIO(IO_CURVE.pTr, '#534AB7', 2.1); stIO(IO_CURVE.pSB, '#dc2626', 1.9); stIO(IO_CURVE.pSR, '#0F6E56', 1.9);
+    var xCur = axB.toX(Math.log10(S.P0));
+    cB.strokeStyle = 'rgba(44,44,42,0.45)'; cB.lineWidth = 1.1; cB.setLineDash([2, 2]);
+    cB.beginPath(); cB.moveTo(xCur, pad.t); cB.lineTo(xCur, pad.t + axB.ph); cB.stroke(); cB.setLineDash([]);
+    cB.fillStyle = '#534AB7'; cB.beginPath(); cB.arc(xCur, axB.toY(Math.max(-4.5, Math.log10(Math.max(1e-7, R.PpOut)))), 4.0, 0, Math.PI * 2); cB.fill();
+    cB.restore();
+
+    var rC = setupCV('sc-cv-gain'), cC = rC.ctx;
+    if (S.gainView === 'sbs') {
+      document.getElementById('sc-spec-leg').textContent = '灰虚：本征 Δν_B=' + S.dnuB + ' MHz · 红实：展宽后 g_B,eff';
+      var spanMHz = Math.max(150, Math.min(2000, (S.dnuB + S.dnuP) * 2.5));
+      var axC = drawGrid(cC, rC.w, rC.h, pad, -spanMHz, spanMHz, 0, 1.15, '相对布里渊频偏 ν − ν_B (MHz)', '归一化增益', 0);
+      cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+      cC.strokeStyle = '#94a3b8'; cC.lineWidth = 1.4; cC.setLineDash([4, 3]); cC.beginPath();
+      for (var i = 0; i <= 240; i++) { var df = -spanMHz + (i / 240) * (2 * spanMHz), u0 = (2 * df) / S.dnuB, val0 = 1.0 / (1.0 + u0 * u0); if (i === 0) cC.moveTo(axC.toX(df), axC.toY(val0)); else cC.lineTo(axC.toX(df), axC.toY(val0)); }
+      cC.stroke(); cC.setLineDash([]);
+      var effW = S.dnuB + S.dnuP, pkRat = S.dnuB / effW;
+      cC.fillStyle = 'rgba(220,38,38,0.14)'; cC.beginPath(); cC.moveTo(axC.toX(-spanMHz), axC.toY(0));
+      for (var i2 = 0; i2 <= 240; i2++) { var df2 = -spanMHz + (i2 / 240) * (2 * spanMHz), u2 = (2 * df2) / effW; cC.lineTo(axC.toX(df2), axC.toY(pkRat / (1.0 + u2 * u2))); }
+      cC.lineTo(axC.toX(spanMHz), axC.toY(0)); cC.closePath(); cC.fill();
+      cC.strokeStyle = '#dc2626'; cC.lineWidth = 2.0; cC.beginPath();
+      for (var i3 = 0; i3 <= 240; i3++) { var df3 = -spanMHz + (i3 / 240) * (2 * spanMHz), u3 = (2 * df3) / effW, val3 = pkRat / (1.0 + u3 * u3); if (i3 === 0) cC.moveTo(axC.toX(df3), axC.toY(val3)); else cC.lineTo(axC.toX(df3), axC.toY(val3)); }
+      cC.stroke(); cC.restore();
+    } else {
+      document.getElementById('sc-spec-leg').textContent = (S.isChalc ? 'As₂S₃ 硫系' : '非晶 SiO₂') + ' 宽带拉曼增益谱（主峰 ' + S.nuR + ' THz）';
+      var axC2 = drawGrid(cC, rC.w, rC.h, pad, 0, 35, 0, 1.15, '斯托克斯频移 Δν (THz)', '归一化拉曼增益', 0);
+      cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC2.pw, axC2.ph); cC.clip();
+      cC.fillStyle = 'rgba(15,110,86,0.15)'; cC.beginPath(); cC.moveTo(axC2.toX(0), axC2.toY(0));
+      for (var k = 0; k <= 240; k++) { var f = (k / 240) * 35; cC.lineTo(axC2.toX(f), axC2.toY(evalRamanNorm(f))); }
+      cC.lineTo(axC2.toX(35), axC2.toY(0)); cC.closePath(); cC.fill();
+      cC.strokeStyle = '#0F6E56'; cC.lineWidth = 2.0; cC.beginPath();
+      for (var k2 = 0; k2 <= 240; k2++) { var f2 = (k2 / 240) * 35; if (k2 === 0) cC.moveTo(axC2.toX(f2), axC2.toY(evalRamanNorm(f2))); else cC.lineTo(axC2.toX(f2), axC2.toY(evalRamanNorm(f2))); }
+      cC.stroke(); cC.restore();
+    }
+
+    var rD = setupCV('sc-cv-phase'), cD = rD.ctx, padD = { l: 43, r: 13, t: 11, b: 27 };
+    var xMinD = -1.0, xMaxD = 5.3, yMinD = -3.3, yMaxD = 1.3;
+    var axD = drawGrid(cD, rD.w, rD.h, padD, xMinD, xMaxD, yMinD, yMaxD, 'log₁₀(泵浦线宽 Δν_p / MHz)', 'log₁₀(P₀ / W)', 1);
+    PHASE_GEOM = { pad: padD, pw: axD.pw, ph: axD.ph, xMin: xMinD, xMax: xMaxD, yMin: yMinD, yMax: yMaxD };
+    cD.save(); cD.beginPath(); cD.rect(padD.l, padD.t, axD.pw, axD.ph); cD.clip();
+    var pThB0 = R.PthB / (1.0 + S.dnuP / S.dnuB), lPthR = Math.log10(Math.max(1e-5, R.PthR));
+    var nCols = 140, colW = axD.pw / nCols + 0.8;
+    for (var ic = 0; ic < nCols; ic++) {
+      var lx = xMinD + ((ic + 0.5) / nCols) * (xMaxD - xMinD), dnuMHz = Math.pow(10, lx);
+      var lPthB = Math.log10(Math.max(1e-5, pThB0 * (1.0 + dnuMHz / S.dnuB)));
+      var lMin = Math.min(lPthB, lPthR), xCol = axD.toX(lx) - colW * 0.5;
+      var yLim = axD.toY(Math.max(yMinD, Math.min(yMaxD, lMin)));
+      cD.fillStyle = 'rgba(29, 158, 117, 0.16)'; cD.fillRect(xCol, yLim, colW, padD.t + axD.ph - yLim);
+      cD.fillStyle = (lPthB < lPthR) ? 'rgba(220, 38, 38, 0.15)' : 'rgba(83, 74, 183, 0.16)';
+      cD.fillRect(xCol, padD.t, colW, Math.max(0, yLim - padD.t));
+    }
+    cD.strokeStyle = '#dc2626'; cD.lineWidth = 1.8; cD.beginPath();
+    for (var ic2 = 0; ic2 <= nCols; ic2++) { var lx2 = xMinD + (ic2 / nCols) * (xMaxD - xMinD); var yB = axD.toY(Math.log10(Math.max(1e-5, pThB0 * (1.0 + Math.pow(10, lx2) / S.dnuB)))); if (ic2 === 0) cD.moveTo(axD.toX(lx2), yB); else cD.lineTo(axD.toX(lx2), yB); }
+    cD.stroke();
+    cD.strokeStyle = '#534AB7'; cD.lineWidth = 1.8; cD.setLineDash([5, 3]); cD.beginPath();
+    cD.moveTo(padD.l, axD.toY(lPthR)); cD.lineTo(padD.l + axD.pw, axD.toY(lPthR)); cD.stroke(); cD.setLineDash([]);
+    var curX = axD.toX(Math.log10(S.dnuP)), curY = axD.toY(Math.log10(S.P0));
+    var ptCol = (hasSBS && hasSRS) ? '#EF9F27' : (hasSBS ? '#dc2626' : (hasSRS ? '#534AB7' : '#0F6E56'));
+    cD.fillStyle = ptCol; cD.beginPath(); cD.arc(curX, curY, 5.4, 0, Math.PI * 2); cD.fill();
+    cD.strokeStyle = '#ffffff'; cD.lineWidth = 1.8; cD.stroke();
+    cD.restore();
+
+    // ===== Render Section 2: RK4 Cavity Scan =====
+    var M = CAV_RK4.cur, barePeak = CAV.Fin * CAV.Fin;
+    var clampRatio = barePeak > 1e-6 ? (M.maxIp / barePeak * 100) : 100;
+    document.getElementById('cv-dv-pk').textContent = M.maxIp.toFixed(2) + ' (冷腔 ' + barePeak.toFixed(2) + ')';
+    document.getElementById('cv-dh-pk').textContent = M.maxIs > 0.02 ? ('扫频峰值保留 ' + clampRatio.toFixed(1) + '%') : '未达布里渊阈值，无削平';
+    document.getElementById('cv-dv-as').textContent = M.maxIs.toFixed(2);
+    document.getElementById('cv-dv-ab').textContent = M.maxIb.toFixed(2);
+    document.getElementById('cv-dv-sh').textContent = (M.minDphi < -0.02 ? M.minDphi.toFixed(3) : '0.000');
+    document.getElementById('cv-dh-sh').textContent = Math.abs(CAV.dMis) > 0.05 ? ('Δ_mis=' + CAV.dMis.toFixed(2) + ' 引发非对称峰形') : 'Δ_mis=0 对称模式匹配';
+    document.getElementById('cv-eq-bar').textContent =
+      'RK4 扫频完成 · F_in=' + CAV.Fin.toFixed(2) + ' · g₀=' + CAV.g0.toFixed(2) + ' · Δ_mis=' + CAV.dMis.toFixed(2) +
+      ' · r_b=' + CAV.rb.toFixed(2) + ' → 前向峰值 ' + M.maxIp.toFixed(2) + '，后向光峰值 ' + M.maxIs.toFixed(2) + '，声场峰值 ' + M.maxIb.toFixed(2);
+
+    // 14E: RK4 Forward Pump Scan Peak Distortion
+    var rE = setupCV('cv-cv-pump'), cE = rE.ctx;
+    var yMaxE = Math.max(1.2, barePeak * 1.12);
+    var axE = drawGrid(cE, rE.w, rE.h, pad, -3.8, 3.8, 0, yMaxE, '前向泵浦扫频失谐 δ_p', 'RK4 前向光强 |a_p|²', 1);
+    cE.save(); cE.beginPath(); cE.rect(pad.l, pad.t, axE.pw, axE.ph); cE.clip();
+    function stE(yArr, col, lw, dash) {
+      cE.strokeStyle = col; cE.lineWidth = lw; cE.setLineDash(dash || []); cE.beginPath();
+      for (var i = 0; i < M.dpArr.length; i++) { var px = axE.toX(M.dpArr[i]), py = axE.toY(yArr[i]); if (i === 0) cE.moveTo(px, py); else cE.lineTo(px, py); }
+      cE.stroke(); cE.setLineDash([]);
+    }
+    stE(M.ip0Arr, '#94a3b8', 1.5, [4, 3]);
+    stE(M.ipArr, '#534AB7', 2.2, []);
+    cE.restore();
+
+    // 14F: RK4 Three-Mode Intensities during detuning scan
+    var rF = setupCV('cv-cv-modes'), cF = rF.ctx;
+    var yMaxF = Math.max(1.2, M.maxIp, M.maxIs, M.maxIb) * 1.12;
+    var axF = drawGrid(cF, rF.w, rF.h, pad, -3.8, 3.8, 0, yMaxF, '前向泵浦扫频失谐 δ_p', 'RK4 三模场强', 1);
+    cF.save(); cF.beginPath(); cF.rect(pad.l, pad.t, axF.pw, axF.ph); cF.clip();
+    function stF(yArr, col, lw, dash) {
+      cF.strokeStyle = col; cF.lineWidth = lw; cF.setLineDash(dash || []); cF.beginPath();
+      for (var i = 0; i < M.dpArr.length; i++) { var px = axF.toX(M.dpArr[i]), py = axF.toY(yArr[i]); if (i === 0) cF.moveTo(px, py); else cF.lineTo(px, py); }
+      cF.stroke(); cF.setLineDash([]);
+    }
+    stF(M.ipArr, '#534AB7', 2.0, []);
+    stF(M.isArr, '#dc2626', 2.0, []);
+    stF(M.ibArr, '#EF9F27', 1.8, [5, 3]);
+    cF.restore();
+
+    // 14G: Forward Pump Resonance Peak Process across Different Parameters
+    var rG = setupCV('cv-cv-cmp'), cG = rG.ctx;
+    var yMaxG = Math.max(1.5, barePeak * 1.1, 6.5);
+    var axG = drawGrid(cG, rG.w, rG.h, pad, -3.8, 3.8, 0, yMaxG, '前向泵浦扫频失谐 δ_p', '不同参数 |a_p|²', 1);
+    cG.save(); cG.beginPath(); cG.rect(pad.l, pad.t, axG.pw, axG.ph); cG.clip();
+    function stScan(scObj, col, lw, dash) {
+      cG.strokeStyle = col; cG.lineWidth = lw; cG.setLineDash(dash || []); cG.beginPath();
+      for (var i = 0; i < scObj.dpArr.length; i++) { var px = axG.toX(scObj.dpArr[i]), py = axG.toY(Math.min(yMaxG * 1.1, scObj.ipArr[i])); if (i === 0) cG.moveTo(px, py); else cG.lineTo(px, py); }
+      cG.stroke(); cG.setLineDash([]);
+    }
+    stScan(CAV_RK4.cmpStrong, '#EF9F27', 1.6, [5, 3]);
+    stScan(CAV_RK4.cmpMis, '#0F6E56', 1.7, [2, 2]);
+    stScan(M, '#534AB7', 2.2, []);
+    cG.restore();
+
+    // 14H: RK4 Bus Transmission Distortion & Equivalent Frequency Shift
+    var rH = setupCV('cv-cv-shift'), cH = rH.ctx;
+    var axH = drawGrid(cH, rH.w, rH.h, pad, -3.8, 3.8, -1.6, 1.15, '前向泵浦扫频失谐 δ_p', 'T_bus / 等效频移', 1);
+    cH.save(); cH.beginPath(); cH.rect(pad.l, pad.t, axH.pw, axH.ph); cH.clip();
+    cH.strokeStyle = '#cbd5e1'; cH.lineWidth = 0.8;
+    cH.beginPath(); cH.moveTo(pad.l, axH.toY(0)); cH.lineTo(rH.w - pad.r, axH.toY(0)); cH.stroke();
+    function stH(yArr, col, lw, dash) {
+      cH.strokeStyle = col; cH.lineWidth = lw; cH.setLineDash(dash || []); cH.beginPath();
+      for (var i = 0; i < M.dpArr.length; i++) { var px = axH.toX(M.dpArr[i]), py = axH.toY(Math.max(-1.6, Math.min(1.15, yArr[i]))); if (i === 0) cH.moveTo(px, py); else cH.lineTo(px, py); }
+      cH.stroke(); cH.setLineDash([]);
+    }
+    stH(M.t0Arr, '#94a3b8', 1.4, [4, 3]);
+    stH(M.tBusArr, '#185FA5', 2.0, []);
+    stH(M.dphiArr, '#0F6E56', 1.8, []);
+    cH.restore();
+  }
+
+  function syncSliders() {
+    document.getElementById('sc-sl-p0').value = Math.max(-3.3, Math.min(1.3, Math.log10(Math.max(5e-4, S.P0))));
+    document.getElementById('sc-vl-p0').textContent = fmtPwr(S.P0);
+    document.getElementById('sc-sl-dnup').value = Math.max(-1.0, Math.min(5.3, Math.log10(Math.max(0.1, S.dnuP))));
+    document.getElementById('sc-vl-dnup').textContent = fmtFreqMHz(S.dnuP);
+    document.getElementById('sc-sl-L').value = Math.max(-1.70, Math.min(1.70, Math.log10(Math.max(0.02, S.L))));
+    document.getElementById('sc-vl-L').textContent = S.L < 0.2 ? (S.L * 1e3).toFixed(0) + ' m' : (S.L >= 10 ? S.L.toFixed(1) + ' km' : S.L.toFixed(2) + ' km');
+    document.getElementById('sc-sl-aeff').value = S.Aeff; document.getElementById('sc-vl-aeff').textContent = S.Aeff.toFixed(1) + ' μm²';
+    document.getElementById('sc-sl-alpha').value = Math.max(-1.0, Math.min(2.3, Math.log10(Math.max(0.1, S.alpha))));
+    document.getElementById('sc-vl-alpha').textContent = (S.alpha >= 10 ? S.alpha.toFixed(0) : S.alpha.toFixed(2)) + ' dB/km';
+    document.getElementById('sc-sl-kp').value = S.Kp; document.getElementById('sc-vl-kp').textContent = S.Kp.toFixed(2);
+
+    document.getElementById('cv-sl-fin').value = CAV.Fin; document.getElementById('cv-vl-fin').textContent = CAV.Fin.toFixed(2);
+    document.getElementById('cv-sl-g0').value = CAV.g0; document.getElementById('cv-vl-g0').textContent = CAV.g0.toFixed(2);
+    document.getElementById('cv-sl-dmis').value = CAV.dMis; document.getElementById('cv-vl-dmis').textContent = (CAV.dMis > 0 ? '+' : '') + CAV.dMis.toFixed(2);
+    document.getElementById('cv-sl-rb').value = CAV.rb; document.getElementById('cv-vl-rb').textContent = CAV.rb.toFixed(2);
+    document.getElementById('cv-sl-eta').value = CAV.etaEx; document.getElementById('cv-vl-eta').textContent = CAV.etaEx.toFixed(2);
+  }
+
+  function highlightFiber(fid) {
+    ['smf28', 'dcf', 'hnlf', 'as2s3'].forEach(function(id) { document.getElementById('sc-fb-' + id).classList.toggle('active', id === fid); });
+  }
+
+  var rafId = null;
+  function recompute() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(function() { runAll(); renderAll(); });
+  }
+
+  window.scSetFiber = function(fid) {
+    var f = FIBERS[fid];
+    S.fiberId = fid; S.L = f.L; S.Aeff = f.Aeff; S.alpha = f.alpha;
+    S.gB0 = f.gB0; S.dnuB = f.dnuB; S.nuB = f.nuB; S.gR0 = f.gR0; S.nuR = f.nuR; S.isChalc = f.isChalc;
+    highlightFiber(fid); syncSliders(); recompute();
+  };
+
+  window.scPreset = function(name) {
+    var cfgs = {
+      sbs:   { fb: 'smf28', P0: 0.05,  dnuP: 1.0,     L: 20.0, Kp: 1.5 },
+      lin:   { fb: 'smf28', P0: 0.002, dnuP: 1.0,     L: 20.0, Kp: 1.5 },
+      srs:   { fb: 'smf28', P0: 3.5,   dnuP: 50000.0, L: 20.0, Kp: 1.5 },
+      comp:  { fb: 'hnlf',  P0: 5.0,   dnuP: 10000.0, L: 1.0,  Kp: 1.5 },
+      dcf:   { fb: 'dcf',   P0: 2.5,   dnuP: 20000.0, L: 5.0,  Kp: 1.5 },
+      as2s3: { fb: 'as2s3', P0: 0.015, dnuP: 1.0,     L: 0.05, Kp: 1.5 }
+    };
+    var c = cfgs[name], f = FIBERS[c.fb];
+    S.fiberId = c.fb; S.Aeff = f.Aeff; S.alpha = f.alpha;
+    S.gB0 = f.gB0; S.dnuB = f.dnuB; S.nuB = f.nuB; S.gR0 = f.gR0; S.nuR = f.nuR; S.isChalc = f.isChalc;
+    S.P0 = c.P0; S.dnuP = c.dnuP; S.L = c.L; S.Kp = c.Kp;
+    highlightFiber(c.fb);
+    ['sbs', 'lin', 'srs', 'comp', 'dcf', 'as2s3'].forEach(function(id) { document.getElementById('sc-pre-' + id).classList.toggle('active', id === name); });
+    syncSliders(); recompute();
+  };
+
+  window.cvPreset = function(name) {
+    var cfgs = {
+      match:  { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50 },
+      mis:    { Fin: 2.40, g0: 0.45, dMis: 0.90, rb: 0.25, etaEx: 0.50 },
+      strong: { Fin: 2.50, g0: 0.75, dMis: 0.00, rb: 0.30, etaEx: 0.50 },
+      sub:    { Fin: 0.80, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50 }
+    };
+    Object.assign(CAV, cfgs[name]);
+    ['match', 'mis', 'strong', 'sub'].forEach(function(id) { document.getElementById('cv-pre-' + id).classList.toggle('active', id === name); });
+    syncSliders(); recompute();
+  };
+
+  window.scSetLogZ = function(lg) { S.logZ = lg; document.getElementById('sc-btn-zlin').classList.toggle('active', !lg); document.getElementById('sc-btn-zlog').classList.toggle('active', lg); renderAll(); };
+  window.scSetGainView = function(v) { S.gainView = v; document.getElementById('sc-btn-gsbs').classList.toggle('active', v === 'sbs'); document.getElementById('sc-btn-gsrs').classList.toggle('active', v === 'srs'); renderAll(); };
+
+  document.getElementById('sc-sl-p0').addEventListener('input', function(e) { S.P0 = Math.pow(10, parseFloat(e.target.value)); syncSliders(); recompute(); });
+  document.getElementById('sc-sl-dnup').addEventListener('input', function(e) { S.dnuP = Math.pow(10, parseFloat(e.target.value)); syncSliders(); recompute(); });
+  document.getElementById('sc-sl-L').addEventListener('input', function(e) { S.L = Math.pow(10, parseFloat(e.target.value)); syncSliders(); recompute(); });
+  document.getElementById('sc-sl-aeff').addEventListener('input', function(e) { S.Aeff = parseFloat(e.target.value); highlightFiber(''); syncSliders(); recompute(); });
+  document.getElementById('sc-sl-alpha').addEventListener('input', function(e) { S.alpha = Math.pow(10, parseFloat(e.target.value)); highlightFiber(''); syncSliders(); recompute(); });
+  document.getElementById('sc-sl-kp').addEventListener('input', function(e) { S.Kp = parseFloat(e.target.value); syncSliders(); recompute(); });
+
+  document.getElementById('cv-sl-fin').addEventListener('input', function(e) { CAV.Fin = parseFloat(e.target.value); syncSliders(); recompute(); });
+  document.getElementById('cv-sl-g0').addEventListener('input', function(e) { CAV.g0 = parseFloat(e.target.value); syncSliders(); recompute(); });
+  document.getElementById('cv-sl-dmis').addEventListener('input', function(e) { CAV.dMis = parseFloat(e.target.value); syncSliders(); recompute(); });
+  document.getElementById('cv-sl-rb').addEventListener('input', function(e) { CAV.rb = parseFloat(e.target.value); syncSliders(); recompute(); });
+  document.getElementById('cv-sl-eta').addEventListener('input', function(e) { CAV.etaEx = parseFloat(e.target.value); syncSliders(); recompute(); });
+
+  document.getElementById('sc-cv-phase').addEventListener('click', function(e) {
+    if (!PHASE_GEOM) return;
+    var rect = this.getBoundingClientRect(), g = PHASE_GEOM;
+    var rx = (e.clientX - rect.left - g.pad.l) / g.pw, ry = 1.0 - (e.clientY - rect.top - g.pad.t) / g.ph;
+    if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return;
+    S.dnuP = Math.pow(10, g.xMin + rx * (g.xMax - g.xMin));
+    S.P0 = Math.pow(10, g.yMin + ry * (g.yMax - g.yMin));
+    syncSliders(); recompute();
+  });
+
+  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+      isSimTabActive = (btn.dataset.panel === 'simulation');
+      if (isSimTabActive) {
+        setTimeout(function() { syncSliders(); if (!RES) runAll(); renderAll(); }, 30);
+      }
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+    });
+  });
+
+  window.addEventListener('resize', function() { if (isSimTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>
