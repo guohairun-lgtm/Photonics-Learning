@@ -575,8 +575,14 @@
 
             <div class="sc-chart-card">
               <div class="sc-chart-head">
-                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14H</span>等效衰减 Γ_p,eff / Γ_s,eff 与总线透射谱 T_bus</div>
-                <div class="sc-chart-sub"><span class="leg">蓝实：总线透射 T_bus · 紫虚：Γ_p,eff · 红点：Γ_s,eff</span></div>
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14H</span>稳态等效布里渊损耗（实部）与相位/频移（虚部）</div>
+                <div class="sc-chart-sub">
+                  <span class="leg" id="cv-14h-leg">实部：等效损耗 Re(χ_SBS) · 虚部：等效相位 Im(χ_SBS)</span>
+                  <span class="btns">
+                    <button class="sc-mini-btn active" id="cv-btn-h-fwd" onclick="cvSet14HMode('fwd')">前向波 a_p</button>
+                    <button class="sc-mini-btn" id="cv-btn-h-bwd" onclick="cvSet14HMode('bwd')">反向波 a_s</button>
+                  </span>
+                </div>
               </div>
               <div class="sc-cv-wrap"><canvas id="cv-cv-shift"></canvas></div>
             </div>
@@ -630,7 +636,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     logZ: false, gainView: 'sbs'
   };
 
-  var CAV = { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, rs: 1.0, etaEx: 0.50, kerrOn: false, gamK: 0.00 };
+  var CAV = { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, rs: 1.0, etaEx: 0.50, kerrOn: false, gamK: 0.00, hMode: 'fwd' };
 
   var RES = null, IO_CURVE = null, PHASE_GEOM = null, CAV_RK4 = null, isSimTabActive = false;
 
@@ -707,6 +713,8 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     var isArr = new Float64Array(nScan), ibArr = new Float64Array(nScan);
     var t0Arr = new Float64Array(nScan), tBusArr = new Float64Array(nScan);
     var gpEffArr = new Float64Array(nScan), gsEffArr = new Float64Array(nScan);
+    var sbsLossPArr = new Float64Array(nScan), sbsPhasePArr = new Float64Array(nScan);
+    var sbsLossSArr = new Float64Array(nScan), sbsPhaseSArr = new Float64Array(nScan);
 
     var apr = 0.0, api = 0.0, asr = seedAmp, asi = 0.0, br = seedAmp, bi = 0.0;
     var ap0r = 0.0, ap0i = 0.0;
@@ -800,8 +808,19 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
       var tbi = -2.0 * etaEx * (api / Math.max(1e-9, Fin));
       tBusArr[idx] = tbr * tbr + tbi * tbi;
 
-      var gpEff = 1.0 + (rb * g0 * g0 * isV) / (rb * rb + db * db);
-      var gsEff = rs - (rb * g0 * g0 * ipV) / (rb * rb + db * db);
+      var denomB = rb * rb + db * db;
+      var sbsLossP = (rb * g0 * g0 * isV) / denomB;       // Re: equivalent Brillouin loss on forward wave (>=0)
+      var sbsPhaseP = -(db * g0 * g0 * isV) / denomB;     // Im: equivalent Brillouin phase/detuning shift on forward wave
+      var sbsLossS = -(rb * g0 * g0 * ipV) / denomB;      // Re: equivalent Brillouin loss on backward wave (<=0, gain)
+      var sbsPhaseS = -(db * g0 * g0 * ipV) / denomB;     // Im: equivalent Brillouin phase/detuning shift on backward wave
+
+      sbsLossPArr[idx] = sbsLossP;
+      sbsPhasePArr[idx] = sbsPhaseP;
+      sbsLossSArr[idx] = sbsLossS;
+      sbsPhaseSArr[idx] = sbsPhaseS;
+
+      var gpEff = 1.0 + sbsLossP;
+      var gsEff = rs + sbsLossS;
       gpEffArr[idx] = gpEff;
       gsEffArr[idx] = gsEff;
       if (gpEff > maxGpEff) maxGpEff = gpEff;
@@ -811,6 +830,8 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     return {
       dpArr: dpArr, ip0Arr: ip0Arr, ipArr: ipArr, isArr: isArr, ibArr: ibArr,
       t0Arr: t0Arr, tBusArr: tBusArr, gpEffArr: gpEffArr, gsEffArr: gsEffArr,
+      sbsLossPArr: sbsLossPArr, sbsPhasePArr: sbsPhasePArr,
+      sbsLossSArr: sbsLossSArr, sbsPhaseSArr: sbsPhaseSArr,
       maxIp: maxIp, maxIp0: maxIp0, maxIs: maxIs, maxIb: maxIb, maxGpEff: maxGpEff, minGsEff: minGsEff
     };
   }
@@ -1069,21 +1090,41 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     stScan(M, '#534AB7', 2.2, []);
     cG.restore();
 
-    // 14H: Effective Damping Gamma_p,eff, Gamma_s,eff & Bus Transmission T_bus
+    // 14H: Steady-State Equivalent Brillouin Loss (Real part) & Phase/Frequency Shift (Imaginary part)
     var rH = setupCV('cv-cv-shift'), cH = rH.ctx;
-    var yMaxH = Math.max(1.6, M.maxGpEff * 1.12);
-    var axH = drawGrid(cH, rH.w, rH.h, pad, -3.8, 4.4, -0.3, yMaxH, '前向泵浦扫频失谐 δ_p', 'T_bus / 等效衰减 Γ_eff', 1);
+    var isFwdH = (CAV.hMode !== 'bwd');
+    var reArrH = isFwdH ? M.sbsLossPArr : M.sbsLossSArr;
+    var imArrH = isFwdH ? M.sbsPhasePArr : M.sbsPhaseSArr;
+    document.getElementById('cv-14h-leg').textContent = isFwdH
+      ? '紫实：前向等效损耗 ΔΓ_p (实部≥0) · 青虚：等效相位/频移 Δδ_p (虚部)'
+      : '红实：反向等效损耗 ΔΓ_s (实部≤0即增益) · 青虚：等效相位/频移 Δδ_s (虚部)';
+    var yMinH = 0, yMaxH = 0.5;
+    for (var ih = 0; ih < M.dpArr.length; ih++) {
+      if (reArrH[ih] < yMinH) yMinH = reArrH[ih];
+      if (reArrH[ih] > yMaxH) yMaxH = reArrH[ih];
+      if (imArrH[ih] < yMinH) yMinH = imArrH[ih];
+      if (imArrH[ih] > yMaxH) yMaxH = imArrH[ih];
+    }
+    var spanH = Math.max(0.6, (yMaxH - yMinH) * 0.14);
+    yMinH = Math.min(-0.25, yMinH - spanH);
+    yMaxH = Math.max(0.5, yMaxH + spanH);
+    var axH = drawGrid(cH, rH.w, rH.h, pad, -3.8, 4.4, yMinH, yMaxH, '前向泵浦扫频失谐 δ_p', isFwdH ? '前向波 ΔΓ_p / Δδ_p' : '反向波 ΔΓ_s / Δδ_s', 1);
     cH.save(); cH.beginPath(); cH.rect(pad.l, pad.t, axH.pw, axH.ph); cH.clip();
-    cH.strokeStyle = '#cbd5e1'; cH.lineWidth = 0.8;
-    cH.beginPath(); cH.moveTo(pad.l, axH.toY(0)); cH.lineTo(rH.w - pad.r, axH.toY(0)); cH.stroke();
+    // Zero baseline
+    cH.strokeStyle = '#94a3b8'; cH.lineWidth = 0.9; cH.setLineDash([2, 2]);
+    cH.beginPath(); cH.moveTo(pad.l, axH.toY(0)); cH.lineTo(rH.w - pad.r, axH.toY(0)); cH.stroke(); cH.setLineDash([]);
+    // Fill under real part (equivalent Brillouin loss/gain)
+    cH.fillStyle = isFwdH ? 'rgba(83, 74, 183, 0.13)' : 'rgba(220, 38, 38, 0.13)';
+    cH.beginPath(); cH.moveTo(axH.toX(M.dpArr[0]), axH.toY(0));
+    for (var i0 = 0; i0 < M.dpArr.length; i0++) cH.lineTo(axH.toX(M.dpArr[i0]), axH.toY(reArrH[i0]));
+    cH.lineTo(axH.toX(M.dpArr[M.dpArr.length - 1]), axH.toY(0)); cH.closePath(); cH.fill();
     function stH(yArr, col, lw, dash) {
       cH.strokeStyle = col; cH.lineWidth = lw; cH.setLineDash(dash || []); cH.beginPath();
-      for (var i = 0; i < M.dpArr.length; i++) { var px = axH.toX(M.dpArr[i]), py = axH.toY(Math.max(-0.3, Math.min(yMaxH, yArr[i]))); if (i === 0) cH.moveTo(px, py); else cH.lineTo(px, py); }
+      for (var i = 0; i < M.dpArr.length; i++) { var px = axH.toX(M.dpArr[i]), py = axH.toY(yArr[i]); if (i === 0) cH.moveTo(px, py); else cH.lineTo(px, py); }
       cH.stroke(); cH.setLineDash([]);
     }
-    stH(M.tBusArr, '#185FA5', 2.0, []);
-    stH(M.gpEffArr, '#534AB7', 1.6, [4, 3]);
-    stH(M.gsEffArr, '#dc2626', 1.6, [2, 2]);
+    stH(reArrH, isFwdH ? '#534AB7' : '#dc2626', 2.1, []);
+    stH(imArrH, '#0F6E56', 1.9, [5, 3]);
     cH.restore();
   }
 
@@ -1142,6 +1183,13 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     highlightFiber(c.fb);
     ['sbs', 'lin', 'srs', 'comp', 'dcf', 'as2s3'].forEach(function(id) { document.getElementById('sc-pre-' + id).classList.toggle('active', id === name); });
     syncSliders(); recompute();
+  };
+
+  window.cvSet14HMode = function(mode) {
+    CAV.hMode = mode;
+    document.getElementById('cv-btn-h-fwd').classList.toggle('active', mode === 'fwd');
+    document.getElementById('cv-btn-h-bwd').classList.toggle('active', mode === 'bwd');
+    renderAll();
   };
 
   window.cvToggleKerr = function(on) {
