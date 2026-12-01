@@ -253,14 +253,12 @@ html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMa
     if (next >= 0 && next < PAGES.length) loadPage(PAGES[next].file);
   };
 
-  // Listen for chapter clicks from overview.html iframe
   window.addEventListener('message', function(e) {
     if (e.data && e.data.type === 'switchTab' && e.data.src) {
       loadPage(e.data.src);
     }
   });
 
-  // Support direct hash links like index.html#srs-sbs-dynamics.html
   var initHash = window.location.hash ? window.location.hash.slice(1) : 'overview.html';
   loadPage(initHash);
 })();

@@ -85,6 +85,8 @@
 .sc-slider-grp:last-child { margin-bottom: 0; }
 .sc-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.3px; color: var(--c-text-sec); }
 .sc-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+.sc-chk-row { display: flex; align-items: center; gap: 6px; font-size: 10.3px; color: var(--c-text-sec); cursor: pointer; margin: 2px 0 4px; font-weight: 600; }
+.sc-chk-row input { accent-color: var(--c-purple-600); width: 13px; height: 13px; }
 
 .sc-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.54rem; }
 .sc-eq-bar {
@@ -116,7 +118,7 @@
 
   <div class="section">
     <div class="section-title"><span class="section-icon">14</span>受激拉曼散射与受激布里渊散射（SRS / SBS）动力学</div>
-    <p class="section-desc">行波光纤非弹性散射（光学声子 SRS vs 声学声子 SBS）→ 泵浦线宽展宽与阈值竞争 → 谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）→ RK4 扫频仿真三模场强与不同参数下前向光谐振峰畸变过程</p>
+    <p class="section-desc">行波光纤非弹性散射（光学声子 SRS vs 声学声子 SBS）→ 泵浦线宽展宽与阈值竞争 → 谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）与前后向波等效衰减/失谐推导 → 高分辨 RK4 扫频仿真（含 Kerr 倾斜与 SBS 耦合叠加）</p>
   </div>
 
   <div class="tab-switch">
@@ -165,15 +167,15 @@
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="section-icon">2</span>谐振腔增强布里渊效应：光-声-光三模场耦合与谐振峰畸变过程</div>
+      <div class="section-title"><span class="section-icon">2</span>谐振腔增强布里渊效应：光-声-光三模场耦合与 Kerr 倾斜叠加</div>
       <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">三模共振激发、扫频谐振峰削平与等效频移畸变演化</div><span class="topic-badge badge-theory">腔增强 SBS</span></div>
+        <div class="topic-header"><div class="topic-title">三模共振双向反作用（等效衰减与等效失谐）及 Kerr 倾斜畸变</div><span class="topic-badge badge-theory">腔增强 SBS + Kerr</span></div>
         <div class="topic-body">
-          <p>当高 $Q$ 光学谐振腔同时支持<strong>前向泵浦光模 $a_p$</strong>、<strong>后向斯托克斯光模 $a_s$</strong> 与<strong>腔局域声学模 $b$</strong> 时，三者在腔内形成三重共振增强，使布里渊阈值降至微瓦量级。当外部泵浦激光频率 $\omega_L$ 扫过前向谐振峰（即扫描失谐量 $\delta_p$）时，前向光场、后向光场与声场按如下过程动态演化：</p>
+          <p>当高 $Q$ 光学谐振腔同时支持<strong>前向泵浦光模 $a_p$</strong>、<strong>后向斯托克斯光模 $a_s$</strong> 与<strong>腔局域声学模 $b$</strong> 时，三者在腔内形成三重共振增强。稳态消去声学模 $b$ 后，布里渊耦合对前后向光模产生对称而方向相反的等效修正：</p>
           <ol style="padding-left:1.3rem; margin:4px 0;">
-            <li><strong>阈下纯光学谐振阶段</strong>：当 $\delta_p$ 远离谐振中心或驱动幅 $F_{\text{in}}$ 较弱时，前向光强 $|a_p|^2$ 尚不足以激发声学模，后向光强 $|a_s|^2 \approx 0$、声场 $|b|^2 \approx 0$，前向光强沿标准洛伦兹峰上升。</li>
-            <li><strong>声场与后向光场起振及前向峰削平阶段</strong>：当 $|a_p|^2$ 越过布里渊阈值后，电致伸缩声波 $b$ 与后向斯托克斯光 $a_s$ 快速建立，消耗前向泵浦能量；在前向光强扫频曲线上表现为<strong>峰顶被削平钳位</strong>，当耦合强度 $g_0$ 或驱动 $F_{\text{in}}$ 足够大时，峰顶甚至出现<strong>凹陷双峰畸变</strong>。</li>
-            <li><strong>失配诱导等效相移/频移与非对称畸变阶段</strong>：若冷腔纵模间隔与声学本征频率存在失配 $\Delta_{\text{mis}} \neq 0$，声学模失谐 $\delta_b \neq 0$ 会在前向光模上诱发<strong>等效频移/相移 $\Delta\delta_{\text{eff}} = -\delta_b \frac{g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}$</strong>，使前向谐振峰向一侧发生<strong>非对称倾斜与峰位偏移</strong>；而增大声学衰变率 $r_b$ 会抬高阈值并弱化布里渊畸变。</li>
+            <li><strong>对前向泵浦波 $a_p$ 的等效效应（正附加衰减 + 频移牵引）</strong>：后向光场与声场从前向泵浦抽取能量，使前向模的<strong>等效衰减因子增大</strong>（$\Gamma_{p,\text{eff}} = 1 + \Delta\Gamma_{\text{SBS}}$，表现为谐振峰顶削平、凹陷与功率钳位），同时在模式失配（$\Delta_{\text{mis}} \neq 0$）时引入<strong>等效失谐偏移 $\delta_{p,\text{eff}}$</strong>。</li>
+            <li><strong>对反向斯托克斯波 $a_s$ 的等效效应（负附加衰减即参量增益 + 模式牵引）</strong>：前向泵浦通过声学光栅向反向光模注入能量，使反向模的<strong>等效衰减因子减小</strong>（$\Gamma_{s,\text{eff}} = r_s - \Delta G_{\text{SBS}}$，当 $\Gamma_{s,\text{eff}} \le 0$ 时反向光起振），同时其谐振频率受声学模牵引与交叉相位调制（XPM）共同移动。</li>
+            <li><strong>Kerr 非线性（SPM + XPM）与 SBS 的叠加</strong>：实际微腔（如 $\text{Si}_3\text{N}_4$、$\text{SiO}_2$、AlGaAs）同时存在三阶 Kerr 非线性 $\gamma_K$。当激光扫频经过谐振峰时，Kerr 效应（$|a_p|^2 + 2|a_s|^2$）使谐振峰向红失谐方向发生<strong>非线性倾斜（Tilt）</strong>；而一旦光强越过 SBS 阈值，反向光 $a_s$ 与声波 $b$ 起振，在倾斜的 Kerr 谐振峰上叠加<strong>峰顶削平钳位</strong>与 XPM 突变台阶。</li>
           </ol>
 
           <div class="diagram-box">
@@ -183,10 +185,10 @@
                 <marker id="arrCb-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
                 <marker id="arrCb-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
               </defs>
-              <text x="410" y="19" text-anchor="middle" font-size="13.5" font-weight="600" fill="#3C3489">谐振腔光-声-光三模耦合（a_p, a_s, b）及扫频谐振峰畸变过程</text>
+              <text x="410" y="19" text-anchor="middle" font-size="13.5" font-weight="600" fill="#3C3489">谐振腔光-声-光三模耦合（a_p, a_s, b）与 Kerr 倾斜 + SBS 削平叠加</text>
 
               <rect x="18" y="34" width="380" height="202" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
-              <text x="208" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">① 三模耦合结构：前向光模 · 后向光模 · 局域声模</text>
+              <text x="208" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">① 三模耦合与前后向波等效参数</text>
               <line x1="34" y1="76" x2="380" y2="76" stroke="#5f5e5a" stroke-width="2.4"/>
               <line x1="42" y1="66" x2="112" y2="66" stroke="#534AB7" stroke-width="2" marker-end="url(#arrCb-p)"/>
               <text x="77" y="60" text-anchor="middle" font-size="9.2" font-weight="600" fill="#534AB7">泵浦 F (δ_p)</text>
@@ -198,28 +200,25 @@
               <circle cx="208" cy="152" r="58" fill="#EEEDFE" fill-opacity="0.45" stroke="#534AB7" stroke-width="2.4"/>
               <circle cx="208" cy="152" r="49" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3"/>
               <circle cx="208" cy="152" r="40" fill="none" stroke="#EF9F27" stroke-width="2.2" stroke-dasharray="2,3"/>
-              <text x="208" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3C3489">前向光模 a_p</text>
-              <text x="208" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">后向光模 a_s</text>
-              <text x="208" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#854F0B">局域声模 b</text>
-              <text x="208" y="224" text-anchor="middle" font-size="9" fill="#5f5e5a">RK4 逐失谐步演化：da_p/dτ, da_s/dτ, db/dτ</text>
+              <text x="208" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3C3489">前向光模 a_p (Γ_p,eff ↑)</text>
+              <text x="208" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">后向光模 a_s (Γ_s,eff ↓)</text>
+              <text x="208" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="#854F0B">局域声模 b (Ω_b)</text>
+              <text x="208" y="224" text-anchor="middle" font-size="9" fill="#5f5e5a">同时含 Kerr SPM/XPM：+i γ_K (|a_j|² + 2|a_k|²) a_j</text>
 
               <rect x="412" y="34" width="390" height="202" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
-              <text x="607" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">② 不同参数下前向光扫频谐振峰畸变示意</text>
+              <text x="607" y="52" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">② Kerr 谐振峰倾斜 + SBS 削平畸变叠加示意</text>
               <line x1="432" y1="158" x2="782" y2="158" stroke="#888780" stroke-width="1.1"/>
-              <!-- Bare Lorentzian -->
-              <path d="M 465 158 Q 515 158 538 68 Q 561 158 611 158" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
-              <text x="538" y="62" text-anchor="middle" font-size="9" fill="#64748b">冷腔洛伦兹</text>
-              <!-- Clamped / dipped peak -->
-              <path d="M 465 158 Q 505 158 522 104 L 554 108 Q 570 158 611 158" fill="none" stroke="#534AB7" stroke-width="2.2"/>
-              <text x="538" y="98" text-anchor="middle" font-size="8.8" font-weight="700" fill="#534AB7">削平/凹陷</text>
-              <!-- Tilted / frequency-shifted peak -->
-              <path d="M 625 158 Q 672 158 704 86 Q 730 152 768 158" fill="none" stroke="#0F6E56" stroke-width="2.0"/>
-              <text x="712" y="78" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F6E56">失配倾斜+频移</text>
+              <!-- Bare Tilted Kerr Curve (dashed) -->
+              <path d="M 465 158 Q 520 158 585 68 Q 596 158 625 158" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="585" y="61" text-anchor="middle" font-size="9" fill="#64748b">纯 Kerr 倾斜峰</text>
+              <!-- Kerr + SBS clamped curve (solid) -->
+              <path d="M 465 158 Q 515 158 545 106 L 605 110 Q 612 158 635 158" fill="#EEEDFE" fill-opacity="0.55" stroke="#534AB7" stroke-width="2.2"/>
+              <text x="572" y="98" text-anchor="middle" font-size="8.8" font-weight="700" fill="#534AB7">Kerr 倾斜 + SBS 削平</text>
               <rect x="428" y="172" width="358" height="54" rx="5" fill="#faf9f7" stroke="#e4e1d8"/>
-              <text x="438" y="190" font-size="9.1" fill="#3C3489">• 增大 F_in 或 g₀：越过阈值更早，前向峰顶削平/凹陷更显著，|a_s|² 与 |b|² 升高</text>
-              <text x="438" y="208" font-size="9.1" fill="#0F6E56">• 调节 Δ_mis 或 r_b：改变模式牵引与等效频移 Δδ_eff，重塑谐振峰对称性与线宽</text>
+              <text x="438" y="190" font-size="9.1" fill="#3C3489">• 开启 Kerr (γ_K &gt; 0)：谐振峰向正失谐倾斜（三角形双稳前沿）</text>
+              <text x="438" y="208" font-size="9.1" fill="#0F6E56">• 叠加 SBS：达阈值后前向峰被削平钳位，后向光与声波爆发并伴随 XPM 频移</text>
             </svg>
-            <div class="diagram-caption">图 2. 谐振腔光-声-光三模耦合动力学及不同参数下扫描前向光失谐 $\delta_p$ 时的谐振峰畸变特征</div>
+            <div class="diagram-caption">图 2. 谐振腔光-声-光三模耦合结构（含等效衰减与失谐）及 Kerr 非线性倾斜叠加 SBS 削平效应示意</div>
           </div>
         </div>
       </div>
@@ -233,7 +232,7 @@
       <div class="topic-card">
         <div class="topic-header"><div class="topic-title">声光相位匹配、线宽展宽衰减与双向耦合 ODE</div><span class="topic-badge badge-formula">行波理论</span></div>
         <div class="topic-body">
-          <p>由能量守恒 $\Omega_B = \omega_p - \omega_s$ 与声光动量守恒 $\vec{k}_A = \vec{k}_p - \vec{k}_s$（声波色散 $\Omega_B = v_A|\vec{k}_A|$），单模光纤中仅严格后向散射（$\theta = \pi$）满足布拉格匹配，且受激布里渊增益呈洛伦兹线型；当泵浦激光线宽为 $\Delta\nu_p$ 时，有效峰值增益按线宽比衰减：</p>
+          <p>由能量守恒 $\Omega_B = \omega_p - \omega_s$ 与声光动量守恒 $\vec{k}_A = \vec{k}_p - \vec{k}_s$（声波色散 $\Omega_B = v_A|\vec{k}_A|$），单模光纤中仅严格后向散射（$\theta = \pi$）满足布拉格匹配；当泵浦激光线宽为 $\Delta\nu_p$ 时，有效峰值增益按线宽比衰减：</p>
           <div class="formula-box">
             $$\nu_B = \frac{2 n v_A}{\lambda_p} \approx 10.85\,\text{GHz}, \qquad g_B(\nu) = \frac{g_{B,0}}{1 + \left[\dfrac{2(\nu - \nu_B)}{\Delta\nu_B}\right]^2}, \qquad g_{B,\text{eff}}(\Delta\nu_p) = g_{B,0}\,\frac{\Delta\nu_B}{\Delta\nu_B + \Delta\nu_p}$$
           </div>
@@ -247,34 +246,58 @@
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="section-icon">2</span>谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）推导</div>
+      <div class="section-title"><span class="section-icon">2</span>谐振腔光-声-光三模耦合方程（Triply-Resonant LLEs）与稳态等效参数推导</div>
       <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">三模耦合常微分方程组、模式牵引与等效频移/相移机理</div><span class="topic-badge badge-formula">腔增强 LLEs</span></div>
+        <div class="topic-header"><div class="topic-title">三行耦合谐振方程、稳态消去声场及前向/反向波等效衰减因子与等效失谐</div><span class="topic-badge badge-formula">三模耦合推导</span></div>
         <div class="topic-body">
-          <p>将时间归一化至前向泵浦光模半线宽 $\tau = \frac{\kappa_p}{2} t$，令 $r_s = \kappa_s/\kappa_p$、$r_b = 2\Gamma_b/\kappa_p$、$g_0 = 2g_{\text{om}}/\kappa_p$，前向光模 $a_p$、后向斯托克斯光模 $a_s$ 与局域声学模 $b$ 满足耦合谐振方程（LLEs）：</p>
+          <p>将慢时间归一化至前向光学模式半线宽 $\tau = \frac{\kappa_p}{2} t$，定义归一化衰变比 $r_s = \kappa_s/\kappa_p$、$r_b = 2\Gamma_b/\kappa_p$、无量纲布里渊耦合系数 $g_0 = 2g_{\text{om}}/\kappa_p$ 以及无量纲 Kerr 非线性系数 $\gamma_K$（含自相位调制 SPM 与 2 倍交叉相位调制 XPM）。前向光模 $a_p$、后向斯托克斯光模 $a_s$ 与局域声学模 $b$ 满足如下<strong>三行耦合谐振方程组</strong>：</p>
           <div class="formula-box">
-            $$\frac{\mathrm{d}a_p}{\mathrm{d}\tau} = -(1 + i\delta_p)\,a_p - i g_0\,a_s b + F_{\text{in}}$$
-            $$\frac{\mathrm{d}a_s}{\mathrm{d}\tau} = -(r_s + i\delta_s)\,a_s - i g_0\,a_p b^*$$
-            $$\frac{\mathrm{d}b}{\mathrm{d}\tau} = -(r_b + i\delta_b)\,b - i g_0\,a_p a_s^*$$
-            <div class="formula-label">失谐关系满足 $\delta_s + \delta_b = \delta_p - \Delta_{\text{mis}}$；稳态声光起振时模式牵引给出 $\delta_s = \frac{r_s}{r_s+r_b}(\delta_p - \Delta_{\text{mis}})$、$\delta_b = \frac{r_b}{r_s+r_b}(\delta_p - \Delta_{\text{mis}})$</div>
+            $$\begin{aligned}
+            \frac{\mathrm{d}a_p}{\mathrm{d}\tau} &= -\left(1 + i\delta_p\right)a_p + i\gamma_K\left(|a_p|^2 + 2|a_s|^2\right)a_p - i g_0\,a_s b + F_{\text{in}} \\[4pt]
+            \frac{\mathrm{d}a_s}{\mathrm{d}\tau} &= -\left(r_s + i\delta_s\right)a_s + i\gamma_K\left(|a_s|^2 + 2|a_p|^2\right)a_s - i g_0\,a_p b^* \\[4pt]
+            \frac{\mathrm{d}b}{\mathrm{d}\tau} &= -\left(r_b + i\delta_b\right)b - i g_0\,a_p a_s^*
+            \end{aligned}$$
+            <div class="formula-label">能量守恒要求三个失谐量满足 $\delta_s + \delta_b = \delta_p - \Delta_{\text{mis}}$，其中 $\Delta_{\text{mis}} = \frac{2(\omega_{p,\text{cav}} - \omega_{s,\text{cav}} - \Omega_{b,0})}{\kappa_p}$ 为冷腔模式间隔与声学频率的失配量</div>
           </div>
-          <p>代回前向光模方程可见，布里渊三模耦合在 $a_p$ 上引入复数自能修正，实部表现为<strong>非线性布里渊损耗</strong>（导致峰顶削平与功率钳位），虚部表现为<strong>等效相移/频移</strong>（导致谐振峰非对称倾斜偏移）：</p>
+
+          <p><strong>第一步：稳态声场求解</strong>。在稳态条件（$\frac{\mathrm{d}a_p}{\mathrm{d}\tau} = \frac{\mathrm{d}a_s}{\mathrm{d}\tau} = \frac{\mathrm{d}b}{\mathrm{d}\tau} = 0$）下，由第三式（声学模方程）直接解出稳态声波振幅 $b$ 及其共轭 $b^*$：</p>
           <div class="formula-box">
-            $$\Delta\kappa_{\text{SBS}} = \frac{r_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}, \qquad \Delta\delta_{\text{eff}} = -\frac{\delta_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}$$
-            <div class="formula-label">当 $\Delta_{\text{mis}} = 0$ 且扫描中心对称时 $\delta_b = 0 \Rightarrow \Delta\delta_{\text{eff}} = 0$（对称削平）；当 $\Delta_{\text{mis}} \neq 0$ 时 $\delta_b \neq 0$，产生非零等效相移/频移与峰形非对称畸变</div>
+            $$b = \frac{-i g_0\,a_p a_s^*}{r_b + i\delta_b}, \qquad b^* = \frac{+i g_0\,a_p^* a_s}{r_b - i\delta_b}$$
+          </div>
+
+          <p><strong>第二步：对前向波 $a_p$ 的等效衰减因子与等效失谐量</strong>。将稳态 $b$ 代入第一式中的布里渊耦合项 $-i g_0 a_s b$，并有理化分母：</p>
+          <div class="formula-box">
+            $$-i g_0 a_s b = -i g_0 a_s \left(\frac{-i g_0 a_p a_s^*}{r_b + i\delta_b}\right) = -\frac{g_0^2 |a_s|^2}{r_b + i\delta_b}\,a_p = -\left(\frac{r_b g_0^2 |a_s|^2}{r_b^2 + \delta_b^2} - i\frac{\delta_b g_0^2 |a_s|^2}{r_b^2 + \delta_b^2}\right)a_p$$
+            $$\Longrightarrow \quad \left(\Gamma_{p,\text{eff}} + i\,\delta_{p,\text{eff}}\right)a_p = F_{\text{in}}$$
+            $$\begin{cases}
+            \Gamma_{p,\text{eff}} = 1 + \dfrac{r_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2} & \text{（前向波等效衰减因子：随 } |a_s|^2 \text{ 增大，引起谐振峰削平与功率钳位）} \\[8pt]
+            \delta_{p,\text{eff}} = \delta_p - \gamma_K\left(|a_p|^2 + 2|a_s|^2\right) - \dfrac{\delta_b\,g_0^2 |a_s|^2}{r_b^2 + \delta_b^2} & \text{（前向波等效失谐量：包含 Kerr 频移与声学失配诱导等效频移）}
+            \end{cases}$$
+            <div class="formula-label">前向波等效衰减 $\Gamma_{p,\text{eff}} &gt; 1$ 抑制峰高；当 $\gamma_K &gt; 0$ 或 $\delta_b \neq 0$ 时，$\delta_{p,\text{eff}}$ 引发谐振峰非对称倾斜与频移</div>
+          </div>
+
+          <p><strong>第三步：对反向波 $a_s$ 的等效衰减因子与等效失谐量</strong>。将稳态 $b^*$ 代入第二式中的布里渊耦合项 $-i g_0 a_p b^*$，同样分离实部（增益/衰减）与虚部（频移）：</p>
+          <div class="formula-box">
+            $$-i g_0 a_p b^* = -i g_0 a_p \left(\frac{+i g_0 a_p^* a_s}{r_b - i\delta_b}\right) = +\frac{g_0^2 |a_p|^2}{r_b - i\delta_b}\,a_s = +\left(\frac{r_b g_0^2 |a_p|^2}{r_b^2 + \delta_b^2} + i\frac{\delta_b g_0^2 |a_p|^2}{r_b^2 + \delta_b^2}\right)a_s$$
+            $$\Longrightarrow \quad \left(\Gamma_{s,\text{eff}} + i\,\delta_{s,\text{eff}}\right)a_s = 0$$
+            $$\begin{cases}
+            \Gamma_{s,\text{eff}} = r_s - \dfrac{r_b\,g_0^2 |a_p|^2}{r_b^2 + \delta_b^2} & \text{（反向波等效衰减因子：布里渊参量增益抵消腔损耗，}\Gamma_{s,\text{eff}} = 0\text{ 给出起振阈值）} \\[8pt]
+            \delta_{s,\text{eff}} = \delta_s - \gamma_K\left(|a_s|^2 + 2|a_p|^2\right) - \dfrac{\delta_b\,g_0^2 |a_p|^2}{r_b^2 + \delta_b^2} & \text{（反向波等效失谐量：受 Kerr SPM/XPM 与声学模式牵引共同调控）}
+            \end{cases}$$
+            <div class="formula-label">由反向波稳态起振条件 $\Gamma_{s,\text{eff}} = 0$ 与 $\delta_{s,\text{eff}} = 0$，联立 $\delta_s + \delta_b = \delta_p - \Delta_{\text{mis}}$ 即得含 Kerr 修正的振荡阈值与频率牵引关系</div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="section-icon">3</span>数值仿真算法：RK4 逐失谐步直接积分三模耦合方程组</div>
+      <div class="section-title"><span class="section-icon">3</span>数值仿真算法：高分辨 RK4 逐失谐步直接积分</div>
       <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">基于四阶 Runge-Kutta 的扫频动力学与多参数谐振峰对比求解</div><span class="topic-badge badge-sim">RK4 算法</span></div>
+        <div class="topic-header"><div class="topic-title">420 扫频采样点 + 自适应小步长 RK4 求解 Kerr-Brillouin 耦合动力学</div><span class="topic-badge badge-sim">RK4 扫频算法</span></div>
         <div class="topic-body">
           <ol>
-            <li><strong>RK4 逐失谐步积分 $(a_p, a_s, b)$</strong>：在扫描失谐网格 $\delta_p \in [-3.8, +3.8]$ 上，对每个失谐点以自适应小步长 $h \le \min(0.04, 0.25/\text{rate})$ 推进四阶 Runge-Kutta 积分（$\Delta\tau_{\text{scan}}$ 充分松弛至准稳态，并保留微小热涨落种子以触发阈值起振），直接获取前向光强 $|a_p(\delta_p)|^2$、后向光强 $|a_s(\delta_p)|^2$、声场强度 $|b(\delta_p)|^2$、总线透射率 $T_{\text{bus}}(\delta_p)$ 与等效频移 $\Delta\delta_{\text{eff}}(\delta_p)$。</li>
-            <li><strong>多参数前向光谐振峰过程对比</strong>：实时计算三组对比参数下的 RK4 扫频前向光强曲线（例如对比高驱动/强耦合/失配倾斜与弱驱动/高声阻尼），直观呈现参数变化如何改变前向光扫描谐振峰的高度、削平宽度、凹陷深度与非对称偏移。</li>
+            <li><strong>高密度扫频网格（$N_{\text{scan}} = 420$ 点）</strong>：在失谐区间 $\delta_p \in [-3.8, +4.4]$ 内布置 420 个高密度扫描节点（步距 $\Delta\delta_p \approx 0.0195$），清晰分辨 Kerr 双稳态陡峭跳变沿、布里渊阈值拐点与峰顶削平凹陷细节。</li>
+            <li><strong>自适应时间步长四阶 Runge-Kutta（RK4）</strong>：在每个扫描失谐点处，根据当前瞬时三模振幅与 Kerr 频移速率动态限制时间步长 $\Delta\tau \le \min(0.032, 0.22/\text{rate}_{\max})$，同步积分三行耦合方程组 $(a_p, a_s, b)$ 及无 SBS 对照通道（仅含 Kerr 的前向模 $a_{p,\text{Kerr}}$），实现 Kerr 倾斜与 SBS 削平效应的逐点同台对比。</li>
           </ol>
         </div>
       </div>
@@ -442,54 +465,66 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SECTION 2: RK4 CAVITY TRIPLY-RESONANT BRILLOUIN SCAN SIMULATOR     -->
+    <!-- SECTION 2: RK4 CAVITY TRIPLY-RESONANT BRILLOUIN + KERR SCAN          -->
     <!-- =================================================================== -->
     <div class="sim-container sc-sim" id="sec-cavity" style="margin-bottom:0;">
       <div class="sc-sec-banner cav">
-        <div class="sc-sec-title">板块二：RK4 仿真谐振腔光-声-光三模（a_p, a_s, b）及不同参数下前向光扫频谐振峰过程</div>
-        <div style="font-size:10.5px;font-family:'SF Mono',monospace;color:var(--c-purple-800);">四阶 Runge-Kutta 逐失谐步直接积分</div>
+        <div class="sc-sec-title">板块二：高分辨 RK4 仿真谐振腔三模（a_p, a_s, b）扫频过程（含前/反向波 Kerr 非线性叠加）</div>
+        <div style="font-size:10.5px;font-family:'SF Mono',monospace;color:var(--c-purple-800);">420 扫频点 · 自适应 RK4</div>
       </div>
 
       <div class="sc-diag-strip">
         <div class="sc-diag">
-          <div class="sc-diag-lbl">RK4 扫频前向峰值 |a_p|²_max</div>
-          <div class="sc-diag-val" id="cv-dv-pk">2.63 (冷腔 4.84)</div>
+          <div class="sc-diag-lbl">前向光扫频峰值 |a_p|²_max</div>
+          <div class="sc-diag-val" id="cv-dv-pk">2.63 (无SBS 4.84)</div>
           <div class="sc-diag-hint" id="cv-dh-pk">阈上削平钳位比例 54.3%</div>
         </div>
         <div class="sc-diag">
-          <div class="sc-diag-lbl">RK4 后向光模峰值 |a_s|²_max</div>
+          <div class="sc-diag-lbl">前向波最大等效衰减 Γ_p,eff</div>
+          <div class="sc-diag-val" id="cv-dv-gp">1.98 (冷腔 1.00)</div>
+          <div class="sc-diag-hint" id="cv-dh-gp">附加布里渊损耗 ΔΓ_SBS = +0.98</div>
+        </div>
+        <div class="sc-diag">
+          <div class="sc-diag-lbl">反向光模峰值 |a_s|²_max</div>
           <div class="sc-diag-val" id="cv-dv-as">1.21</div>
-          <div class="sc-diag-hint" id="cv-dh-as">反向腔模受激激发强度</div>
+          <div class="sc-diag-hint" id="cv-dh-as">起振时反向等效衰减 Γ_s,eff → 0</div>
         </div>
         <div class="sc-diag">
-          <div class="sc-diag-lbl">RK4 声学模峰值 |b|²_max</div>
+          <div class="sc-diag-lbl">局域声学模峰值 |b|²_max</div>
           <div class="sc-diag-val" id="cv-dv-ab">4.84</div>
-          <div class="sc-diag-hint" id="cv-dh-ab">局域声场振幅模平方</div>
-        </div>
-        <div class="sc-diag">
-          <div class="sc-diag-lbl">峰值处等效频移 Δδ_eff</div>
-          <div class="sc-diag-val" id="cv-dv-sh">-0.396</div>
-          <div class="sc-diag-hint" id="cv-dh-sh">Δ_mis ≠ 0 触发谐振峰倾斜</div>
+          <div class="sc-diag-hint" id="cv-dh-ab">Kerr 系数 γ_K = 0.00</div>
         </div>
       </div>
 
       <div class="sc-layout">
         <aside class="sc-sidebar">
           <div class="sc-ctrl-sec">
-            <div class="sc-ctrl-head">谐振峰畸变过程典型预设（RK4 扫频）</div>
+            <div class="sc-ctrl-head">谐振峰畸变与 Kerr 叠加预设（420 点 RK4）</div>
             <div class="sc-preset-grid">
-              <button class="sc-preset-btn active" id="cv-pre-match" onclick="cvPreset('match')">① 基准对称削平<br><span style="font-size:8.5px;opacity:0.75;">F_in=2.2 · g₀=0.45 · Δ_mis=0</span></button>
-              <button class="sc-preset-btn" id="cv-pre-mis" onclick="cvPreset('mis')">② 失配倾斜与频移<br><span style="font-size:8.5px;opacity:0.75;">Δ_mis=+0.9 · 非对称峰形</span></button>
-              <button class="sc-preset-btn" id="cv-pre-strong" onclick="cvPreset('strong')">③ 强耦合深度凹陷<br><span style="font-size:8.5px;opacity:0.75;">F_in=2.5 · g₀=0.75 · 强钳位</span></button>
-              <button class="sc-preset-btn" id="cv-pre-sub" onclick="cvPreset('sub')">④ 阈下纯洛伦兹峰<br><span style="font-size:8.5px;opacity:0.75;">F_in=0.8 · 无声波激发</span></button>
+              <button class="sc-preset-btn active" id="cv-pre-match" onclick="cvPreset('match')">① 纯 SBS 对称削平<br><span style="font-size:8.5px;opacity:0.75;">γ_K=0 · F_in=2.2 · Δ_mis=0</span></button>
+              <button class="sc-preset-btn" id="cv-pre-kerr" onclick="cvPreset('kerr')">② Kerr 倾斜 + SBS 削平<br><span style="font-size:8.5px;opacity:0.75;">开启 Kerr (γ_K=0.35) 叠加</span></button>
+              <button class="sc-preset-btn" id="cv-pre-mis" onclick="cvPreset('mis')">③ 失配倾斜与等效频移<br><span style="font-size:8.5px;opacity:0.75;">Δ_mis=+0.9 · 非对称峰形</span></button>
+              <button class="sc-preset-btn" id="cv-pre-strong" onclick="cvPreset('strong')">④ 强耦合 + Kerr 深度畸变<br><span style="font-size:8.5px;opacity:0.75;">g₀=0.75 · γ_K=0.25</span></button>
             </div>
           </div>
 
           <div class="sc-ctrl-sec">
-            <div class="sc-ctrl-head">三模耦合参数（即时重算 RK4 扫频）</div>
+            <div class="sc-ctrl-head">前后向波 Kerr 非线性选项</div>
+            <label class="sc-chk-row">
+              <input type="checkbox" id="cv-chk-kerr" onchange="cvToggleKerr(this.checked)">
+              <span>启用前后向光场 Kerr 非线性（SPM + 2×XPM）</span>
+            </label>
+            <div class="sc-slider-grp">
+              <div class="sc-slider-row"><span>归一化 Kerr 系数 γ_K</span><span class="val" id="cv-vl-gk" style="color:#e11d48;">0.00</span></div>
+              <input type="range" id="cv-sl-gk" min="0.00" max="0.60" step="0.02" value="0.00">
+            </div>
+          </div>
+
+          <div class="sc-ctrl-sec">
+            <div class="sc-ctrl-head">三模耦合谐振腔参数（420 点 RK4 扫频）</div>
             <div class="sc-slider-grp">
               <div class="sc-slider-row"><span>泵浦驱动幅 F_in</span><span class="val" id="cv-vl-fin" style="color:#e11d48;">2.20</span></div>
-              <input type="range" id="cv-sl-fin" min="0.5" max="4.0" step="0.05" value="2.20">
+              <input type="range" id="cv-sl-fin" min="0.5" max="3.8" step="0.05" value="2.20">
             </div>
             <div class="sc-slider-grp">
               <div class="sc-slider-row"><span>光-声-光耦合 g₀</span><span class="val" id="cv-vl-g0" style="color:var(--c-purple-600);">0.45</span></div>
@@ -511,21 +546,21 @@
         </aside>
 
         <div class="sc-main-col">
-          <div class="sc-eq-bar" id="cv-eq-bar">正在通过 RK4 积分前向光 a_p、后向光 a_s 与声场 b 扫频过程...</div>
+          <div class="sc-eq-bar" id="cv-eq-bar">正在通过 420 点 RK4 积分前向光 a_p、后向光 a_s 与声场 b 扫频过程...</div>
 
           <div class="sc-charts-grid">
             <div class="sc-chart-card">
               <div class="sc-chart-head">
-                <div class="sc-chart-title"><span class="sc-badge">14E</span>RK4 扫频前向光强 |a_p(δ_p)|² 与谐振峰畸变</div>
-                <div class="sc-chart-sub"><span class="leg">紫实：RK4 含 SBS · 灰虚：无 SBS 冷腔洛伦兹</span></div>
+                <div class="sc-chart-title"><span class="sc-badge">14E</span>前向光扫频谐振峰：Kerr+SBS 实线 vs 无 SBS 虚线</div>
+                <div class="sc-chart-sub"><span class="leg">紫实：含 SBS（及 Kerr）· 灰虚：无 SBS 对照峰</span></div>
               </div>
               <div class="sc-cv-wrap"><canvas id="cv-cv-pump"></canvas></div>
             </div>
 
             <div class="sc-chart-card">
               <div class="sc-chart-head">
-                <div class="sc-chart-title"><span class="sc-badge" style="background:#fef2f2;color:#dc2626;">14F</span>RK4 扫频三模场强：前向 |a_p|²、后向 |a_s|²、声场 |b|²</div>
-                <div class="sc-chart-sub"><span class="leg">紫：前向 |a_p|² · 红：后向 |a_s|² · 橙：声场 |b|²</span></div>
+                <div class="sc-chart-title"><span class="sc-badge" style="background:#fef2f2;color:#dc2626;">14F</span>高分辨三模扫频演化：前向 |a_p|²、反向 |a_s|²、声场 |b|²</div>
+                <div class="sc-chart-sub"><span class="leg">紫：前向 |a_p|² · 红：反向 |a_s|² · 橙：声场 |b|²</span></div>
               </div>
               <div class="sc-cv-wrap"><canvas id="cv-cv-modes"></canvas></div>
             </div>
@@ -533,15 +568,15 @@
             <div class="sc-chart-card">
               <div class="sc-chart-head">
                 <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">14G</span>不同参数下前向光扫描谐振峰过程对比</div>
-                <div class="sc-chart-sub"><span class="leg">紫：当前参数 · 橙虚：强耦合(g₀=0.75) · 青点：失配(Δ_mis=+0.9)</span></div>
+                <div class="sc-chart-sub"><span class="leg">紫：当前参数 · 橙虚：强耦合(g₀=0.75) · 青点：Kerr+SBS</span></div>
               </div>
               <div class="sc-cv-wrap"><canvas id="cv-cv-cmp"></canvas></div>
             </div>
 
             <div class="sc-chart-card">
               <div class="sc-chart-head">
-                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14H</span>RK4 扫频等效频移 Δδ_eff(δ_p) 与总线透射谱</div>
-                <div class="sc-chart-sub"><span class="leg">蓝实：含 SBS 透射 T_bus · 灰虚：冷腔透射 T₀ · 青：Δδ_eff</span></div>
+                <div class="sc-chart-title"><span class="sc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">14H</span>等效衰减 Γ_p,eff / Γ_s,eff 与总线透射谱 T_bus</div>
+                <div class="sc-chart-sub"><span class="leg">蓝实：总线透射 T_bus · 紫虚：Γ_p,eff · 红点：Γ_s,eff</span></div>
               </div>
               <div class="sc-cv-wrap"><canvas id="cv-cv-shift"></canvas></div>
             </div>
@@ -595,7 +630,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     logZ: false, gainView: 'sbs'
   };
 
-  var CAV = { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, rs: 1.0, etaEx: 0.50 };
+  var CAV = { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, rs: 1.0, etaEx: 0.50, kerrOn: false, gamK: 0.00 };
 
   var RES = null, IO_CURVE = null, PHASE_GEOM = null, CAV_RK4 = null, isSimTabActive = false;
 
@@ -664,43 +699,47 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     };
   }
 
-  // ===================== SECTION 2: RK4 CAVITY 3-MODE DETUNING SCAN =====================
-  function rk4ScanCavity(Fin, g0, dMis, rb, rs, etaEx, nScan, tauPerPt) {
-    var dpMin = -3.8, dpMax = 3.8, seedAmp = 2e-4;
+  // ===================== SECTION 2: HIGH-RES RK4 CAVITY 3-MODE + KERR SCAN =====================
+  function rk4ScanCavity(Fin, g0, dMis, rb, rs, etaEx, gamK, nScan, tauPerPt) {
+    var dpMin = -3.8, dpMax = 4.4, seedAmp = 2e-4;
     var dpArr = new Float64Array(nScan);
     var ip0Arr = new Float64Array(nScan), ipArr = new Float64Array(nScan);
     var isArr = new Float64Array(nScan), ibArr = new Float64Array(nScan);
-    var t0Arr = new Float64Array(nScan), tBusArr = new Float64Array(nScan), dphiArr = new Float64Array(nScan);
+    var t0Arr = new Float64Array(nScan), tBusArr = new Float64Array(nScan);
+    var gpEffArr = new Float64Array(nScan), gsEffArr = new Float64Array(nScan);
 
     var apr = 0.0, api = 0.0, asr = seedAmp, asi = 0.0, br = seedAmp, bi = 0.0;
-    var maxIp = 0, maxIs = 0, maxIb = 0, minDphi = 0, maxDphi = 0;
+    var ap0r = 0.0, ap0i = 0.0;
+    var maxIp = 0, maxIp0 = 0, maxIs = 0, maxIb = 0, maxGpEff = 1.0, minGsEff = rs;
 
     for (var idx = 0; idx < nScan; idx++) {
       var dp = dpMin + (idx / (nScan - 1)) * (dpMax - dpMin);
       dpArr[idx] = dp;
-      var ds = (rs / (rs + rb)) * (dp - dMis);
-      var db = (rb / (rs + rb)) * (dp - dMis);
 
-      var ip0 = (Fin * Fin) / (1.0 + dp * dp);
-      ip0Arr[idx] = ip0;
-      var ap0r = Fin / (1.0 + dp * dp), ap0i = -Fin * dp / (1.0 + dp * dp);
-      var tb0r = 1.0 - 2.0 * etaEx * (ap0r / Fin), tb0i = -2.0 * etaEx * (ap0i / Fin);
-      t0Arr[idx] = tb0r * tb0r + tb0i * tb0i;
+      var ipCur = apr * apr + api * api;
+      var isCur = asr * asr + asi * asi;
+      var kerrS = gamK * (isCur + 2.0 * ipCur);
+      var db = (rb / (rs + rb)) * (dp - dMis - kerrS);
+      var ds = (dp - dMis) - db;
 
       var ampSum = Math.hypot(apr, api) + Math.hypot(asr, asi) + Math.hypot(br, bi) + 1.0;
-      var maxRate = Math.max(1.0, Math.abs(dp), rs, Math.abs(ds), rb, Math.abs(db), g0 * ampSum);
-      var h = Math.min(0.04, 0.25 / maxRate);
+      var maxRate = Math.max(1.0, Math.abs(dp), rs, Math.abs(ds), rb, Math.abs(db), g0 * ampSum, Math.abs(gamK) * ampSum * ampSum);
+      var h = Math.min(0.032, 0.22 / maxRate);
       var nSub = Math.max(1, Math.ceil(tauPerPt / h));
       var dt = tauPerPt / nSub;
 
       for (var s = 0; s < nSub; s++) {
         function f1(pr, pi, sr, si, b_r, b_i) {
+          var pp = pr * pr + pi * pi, ss = sr * sr + si * si;
+          var kp = dp - gamK * (pp + 2.0 * ss);
           var sbR = sr * b_r - si * b_i, sbI = sr * b_i + si * b_r;
-          return [-pr + dp * pi + g0 * sbI + Fin, -pi - dp * pr - g0 * sbR];
+          return [-pr + kp * pi + g0 * sbI + Fin, -pi - kp * pr - g0 * sbR];
         }
         function f2(pr, pi, sr, si, b_r, b_i) {
+          var pp = pr * pr + pi * pi, ss = sr * sr + si * si;
+          var ks = ds - gamK * (ss + 2.0 * pp);
           var pbR = pr * b_r + pi * b_i, pbI = pi * b_r - pr * b_i;
-          return [-rs * sr + ds * si + g0 * pbI, -rs * si - ds * sr - g0 * pbR];
+          return [-rs * sr + ks * si + g0 * pbI, -rs * si - ks * sr - g0 * pbR];
         }
         function f3(pr, pi, sr, si, b_r, b_i) {
           var psR = pr * sr + pi * si, psI = pi * sr - pr * si;
@@ -729,31 +768,50 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
         if (asr * asr + asi * asi < seedAmp * seedAmp) { asr = seedAmp; asi = 0; }
         if (br * br + bi * bi < seedAmp * seedAmp) { br = seedAmp; bi = 0; }
+
+        // Bare (no SBS, Kerr-only) forward mode reference via RK4
+        function f0(pr0, pi0) {
+          var kp0 = dp - gamK * (pr0 * pr0 + pi0 * pi0);
+          return [-pr0 + kp0 * pi0 + Fin, -pi0 - kp0 * pr0];
+        }
+        var j1 = f0(ap0r, ap0i);
+        var j2 = f0(ap0r + 0.5*dt*j1[0], ap0i + 0.5*dt*j1[1]);
+        var j3 = f0(ap0r + 0.5*dt*j2[0], ap0i + 0.5*dt*j2[1]);
+        var j4 = f0(ap0r + dt*j3[0], ap0i + dt*j3[1]);
+        ap0r += (dt / 6.0) * (j1[0] + 2*j2[0] + 2*j3[0] + j4[0]);
+        ap0i += (dt / 6.0) * (j1[1] + 2*j2[1] + 2*j3[1] + j4[1]);
       }
 
       var ipV = apr * apr + api * api;
+      var ip0V = ap0r * ap0r + ap0i * ap0i;
       var isV = asr * asr + asi * asi;
       var ibV = br * br + bi * bi;
-      ipArr[idx] = ipV; isArr[idx] = isV; ibArr[idx] = ibV;
+      ipArr[idx] = ipV; ip0Arr[idx] = ip0V; isArr[idx] = isV; ibArr[idx] = ibV;
       if (ipV > maxIp) maxIp = ipV;
+      if (ip0V > maxIp0) maxIp0 = ip0V;
       if (isV > maxIs) maxIs = isV;
       if (ibV > maxIb) maxIb = ibV;
+
+      var tb0r = 1.0 - 2.0 * etaEx * (ap0r / Math.max(1e-9, Fin));
+      var tb0i = -2.0 * etaEx * (ap0i / Math.max(1e-9, Fin));
+      t0Arr[idx] = tb0r * tb0r + tb0i * tb0i;
 
       var tbr = 1.0 - 2.0 * etaEx * (apr / Math.max(1e-9, Fin));
       var tbi = -2.0 * etaEx * (api / Math.max(1e-9, Fin));
       tBusArr[idx] = tbr * tbr + tbi * tbi;
 
-      var uEff = (g0 * g0 * isV) / (rb * rb + db * db);
-      var dphi = -db * uEff;
-      dphiArr[idx] = dphi;
-      if (dphi < minDphi) minDphi = dphi;
-      if (dphi > maxDphi) maxDphi = dphi;
+      var gpEff = 1.0 + (rb * g0 * g0 * isV) / (rb * rb + db * db);
+      var gsEff = rs - (rb * g0 * g0 * ipV) / (rb * rb + db * db);
+      gpEffArr[idx] = gpEff;
+      gsEffArr[idx] = gsEff;
+      if (gpEff > maxGpEff) maxGpEff = gpEff;
+      if (gsEff < minGsEff) minGsEff = gsEff;
     }
 
     return {
       dpArr: dpArr, ip0Arr: ip0Arr, ipArr: ipArr, isArr: isArr, ibArr: ibArr,
-      t0Arr: t0Arr, tBusArr: tBusArr, dphiArr: dphiArr,
-      maxIp: maxIp, maxIs: maxIs, maxIb: maxIb, minDphi: minDphi, maxDphi: maxDphi
+      t0Arr: t0Arr, tBusArr: tBusArr, gpEffArr: gpEffArr, gsEffArr: gsEffArr,
+      maxIp: maxIp, maxIp0: maxIp0, maxIs: maxIs, maxIb: maxIb, maxGpEff: maxGpEff, minGsEff: minGsEff
     };
   }
 
@@ -770,11 +828,11 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     }
     IO_CURVE = { pInLog: pInLog, pTr: pTr, pSB: pSB, pSR: pSR };
 
-    // RK4 detuning scan for current parameters + 2 comparison parameter sets
-    var curScan = rk4ScanCavity(CAV.Fin, CAV.g0, CAV.dMis, CAV.rb, CAV.rs, CAV.etaEx, 200, 22.0);
-    var cmpStrong = rk4ScanCavity(2.50, 0.75, 0.00, 0.30, CAV.rs, CAV.etaEx, 140, 20.0);
-    var cmpMis = rk4ScanCavity(2.40, 0.45, 0.90, 0.25, CAV.rs, CAV.etaEx, 140, 20.0);
-    CAV_RK4 = { cur: curScan, cmpStrong: cmpStrong, cmpMis: cmpMis };
+    var effK = CAV.kerrOn ? CAV.gamK : 0.0;
+    var curScan = rk4ScanCavity(CAV.Fin, CAV.g0, CAV.dMis, CAV.rb, CAV.rs, CAV.etaEx, effK, 420, 20.0);
+    var cmpStrong = rk4ScanCavity(2.50, 0.75, 0.00, 0.30, CAV.rs, CAV.etaEx, 0.0, 260, 18.0);
+    var cmpKerrSbs = rk4ScanCavity(2.20, 0.45, 0.00, 0.25, CAV.rs, CAV.etaEx, 0.35, 260, 18.0);
+    CAV_RK4 = { cur: curScan, cmpStrong: cmpStrong, cmpKerrSbs: cmpKerrSbs, effK: effK };
   }
 
   function fmtPwr(w) {
@@ -952,23 +1010,25 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     cD.strokeStyle = '#ffffff'; cD.lineWidth = 1.8; cD.stroke();
     cD.restore();
 
-    // ===== Render Section 2: RK4 Cavity Scan =====
-    var M = CAV_RK4.cur, barePeak = CAV.Fin * CAV.Fin;
-    var clampRatio = barePeak > 1e-6 ? (M.maxIp / barePeak * 100) : 100;
-    document.getElementById('cv-dv-pk').textContent = M.maxIp.toFixed(2) + ' (冷腔 ' + barePeak.toFixed(2) + ')';
+    // ===== Render Section 2: High-Res 420-pt RK4 Cavity Scan (with Kerr) =====
+    var M = CAV_RK4.cur, effK = CAV_RK4.effK;
+    var clampRatio = M.maxIp0 > 1e-6 ? (M.maxIp / M.maxIp0 * 100) : 100;
+    document.getElementById('cv-dv-pk').textContent = M.maxIp.toFixed(2) + ' (无SBS ' + M.maxIp0.toFixed(2) + ')';
     document.getElementById('cv-dh-pk').textContent = M.maxIs > 0.02 ? ('扫频峰值保留 ' + clampRatio.toFixed(1) + '%') : '未达布里渊阈值，无削平';
+    document.getElementById('cv-dv-gp').textContent = M.maxGpEff.toFixed(2) + ' (冷腔 1.00)';
+    document.getElementById('cv-dh-gp').textContent = '最大附加衰减 ΔΓ_SBS = +' + (M.maxGpEff - 1.0).toFixed(2);
     document.getElementById('cv-dv-as').textContent = M.maxIs.toFixed(2);
+    document.getElementById('cv-dh-as').textContent = '反向最低等效衰减 Γ_s,eff = ' + M.minGsEff.toFixed(2);
     document.getElementById('cv-dv-ab').textContent = M.maxIb.toFixed(2);
-    document.getElementById('cv-dv-sh').textContent = (M.minDphi < -0.02 ? M.minDphi.toFixed(3) : '0.000');
-    document.getElementById('cv-dh-sh').textContent = Math.abs(CAV.dMis) > 0.05 ? ('Δ_mis=' + CAV.dMis.toFixed(2) + ' 引发非对称峰形') : 'Δ_mis=0 对称模式匹配';
+    document.getElementById('cv-dh-ab').textContent = effK > 0 ? ('Kerr 非线性已开启 (γ_K=' + effK.toFixed(2) + ')') : 'Kerr 非线性已关闭 (纯 SBS)';
     document.getElementById('cv-eq-bar').textContent =
-      'RK4 扫频完成 · F_in=' + CAV.Fin.toFixed(2) + ' · g₀=' + CAV.g0.toFixed(2) + ' · Δ_mis=' + CAV.dMis.toFixed(2) +
-      ' · r_b=' + CAV.rb.toFixed(2) + ' → 前向峰值 ' + M.maxIp.toFixed(2) + '，后向光峰值 ' + M.maxIs.toFixed(2) + '，声场峰值 ' + M.maxIb.toFixed(2);
+      '420 点 RK4 扫频完成 · F_in=' + CAV.Fin.toFixed(2) + ' · g₀=' + CAV.g0.toFixed(2) + ' · γ_K=' + effK.toFixed(2) +
+      ' · Δ_mis=' + CAV.dMis.toFixed(2) + ' → 前向峰值 ' + M.maxIp.toFixed(2) + '，反向峰值 ' + M.maxIs.toFixed(2) + '，声场峰值 ' + M.maxIb.toFixed(2);
 
-    // 14E: RK4 Forward Pump Scan Peak Distortion
+    // 14E: RK4 Forward Pump Scan Peak Distortion (Kerr+SBS vs Kerr-only)
     var rE = setupCV('cv-cv-pump'), cE = rE.ctx;
-    var yMaxE = Math.max(1.2, barePeak * 1.12);
-    var axE = drawGrid(cE, rE.w, rE.h, pad, -3.8, 3.8, 0, yMaxE, '前向泵浦扫频失谐 δ_p', 'RK4 前向光强 |a_p|²', 1);
+    var yMaxE = Math.max(1.2, M.maxIp0 * 1.12, M.maxIp * 1.12);
+    var axE = drawGrid(cE, rE.w, rE.h, pad, -3.8, 4.4, 0, yMaxE, '前向泵浦扫频失谐 δ_p', 'RK4 前向光强 |a_p|²', 1);
     cE.save(); cE.beginPath(); cE.rect(pad.l, pad.t, axE.pw, axE.ph); cE.clip();
     function stE(yArr, col, lw, dash) {
       cE.strokeStyle = col; cE.lineWidth = lw; cE.setLineDash(dash || []); cE.beginPath();
@@ -982,7 +1042,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     // 14F: RK4 Three-Mode Intensities during detuning scan
     var rF = setupCV('cv-cv-modes'), cF = rF.ctx;
     var yMaxF = Math.max(1.2, M.maxIp, M.maxIs, M.maxIb) * 1.12;
-    var axF = drawGrid(cF, rF.w, rF.h, pad, -3.8, 3.8, 0, yMaxF, '前向泵浦扫频失谐 δ_p', 'RK4 三模场强', 1);
+    var axF = drawGrid(cF, rF.w, rF.h, pad, -3.8, 4.4, 0, yMaxF, '前向泵浦扫频失谐 δ_p', 'RK4 三模场强', 1);
     cF.save(); cF.beginPath(); cF.rect(pad.l, pad.t, axF.pw, axF.ph); cF.clip();
     function stF(yArr, col, lw, dash) {
       cF.strokeStyle = col; cF.lineWidth = lw; cF.setLineDash(dash || []); cF.beginPath();
@@ -996,8 +1056,8 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
     // 14G: Forward Pump Resonance Peak Process across Different Parameters
     var rG = setupCV('cv-cv-cmp'), cG = rG.ctx;
-    var yMaxG = Math.max(1.5, barePeak * 1.1, 6.5);
-    var axG = drawGrid(cG, rG.w, rG.h, pad, -3.8, 3.8, 0, yMaxG, '前向泵浦扫频失谐 δ_p', '不同参数 |a_p|²', 1);
+    var yMaxG = Math.max(1.5, M.maxIp0 * 1.1, 6.5);
+    var axG = drawGrid(cG, rG.w, rG.h, pad, -3.8, 4.4, 0, yMaxG, '前向泵浦扫频失谐 δ_p', '不同参数 |a_p|²', 1);
     cG.save(); cG.beginPath(); cG.rect(pad.l, pad.t, axG.pw, axG.ph); cG.clip();
     function stScan(scObj, col, lw, dash) {
       cG.strokeStyle = col; cG.lineWidth = lw; cG.setLineDash(dash || []); cG.beginPath();
@@ -1005,24 +1065,25 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
       cG.stroke(); cG.setLineDash([]);
     }
     stScan(CAV_RK4.cmpStrong, '#EF9F27', 1.6, [5, 3]);
-    stScan(CAV_RK4.cmpMis, '#0F6E56', 1.7, [2, 2]);
+    stScan(CAV_RK4.cmpKerrSbs, '#0F6E56', 1.7, [2, 2]);
     stScan(M, '#534AB7', 2.2, []);
     cG.restore();
 
-    // 14H: RK4 Bus Transmission Distortion & Equivalent Frequency Shift
+    // 14H: Effective Damping Gamma_p,eff, Gamma_s,eff & Bus Transmission T_bus
     var rH = setupCV('cv-cv-shift'), cH = rH.ctx;
-    var axH = drawGrid(cH, rH.w, rH.h, pad, -3.8, 3.8, -1.6, 1.15, '前向泵浦扫频失谐 δ_p', 'T_bus / 等效频移', 1);
+    var yMaxH = Math.max(1.6, M.maxGpEff * 1.12);
+    var axH = drawGrid(cH, rH.w, rH.h, pad, -3.8, 4.4, -0.3, yMaxH, '前向泵浦扫频失谐 δ_p', 'T_bus / 等效衰减 Γ_eff', 1);
     cH.save(); cH.beginPath(); cH.rect(pad.l, pad.t, axH.pw, axH.ph); cH.clip();
     cH.strokeStyle = '#cbd5e1'; cH.lineWidth = 0.8;
     cH.beginPath(); cH.moveTo(pad.l, axH.toY(0)); cH.lineTo(rH.w - pad.r, axH.toY(0)); cH.stroke();
     function stH(yArr, col, lw, dash) {
       cH.strokeStyle = col; cH.lineWidth = lw; cH.setLineDash(dash || []); cH.beginPath();
-      for (var i = 0; i < M.dpArr.length; i++) { var px = axH.toX(M.dpArr[i]), py = axH.toY(Math.max(-1.6, Math.min(1.15, yArr[i]))); if (i === 0) cH.moveTo(px, py); else cH.lineTo(px, py); }
+      for (var i = 0; i < M.dpArr.length; i++) { var px = axH.toX(M.dpArr[i]), py = axH.toY(Math.max(-0.3, Math.min(yMaxH, yArr[i]))); if (i === 0) cH.moveTo(px, py); else cH.lineTo(px, py); }
       cH.stroke(); cH.setLineDash([]);
     }
-    stH(M.t0Arr, '#94a3b8', 1.4, [4, 3]);
     stH(M.tBusArr, '#185FA5', 2.0, []);
-    stH(M.dphiArr, '#0F6E56', 1.8, []);
+    stH(M.gpEffArr, '#534AB7', 1.6, [4, 3]);
+    stH(M.gsEffArr, '#dc2626', 1.6, [2, 2]);
     cH.restore();
   }
 
@@ -1038,6 +1099,9 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     document.getElementById('sc-vl-alpha').textContent = (S.alpha >= 10 ? S.alpha.toFixed(0) : S.alpha.toFixed(2)) + ' dB/km';
     document.getElementById('sc-sl-kp').value = S.Kp; document.getElementById('sc-vl-kp').textContent = S.Kp.toFixed(2);
 
+    document.getElementById('cv-chk-kerr').checked = CAV.kerrOn;
+    document.getElementById('cv-sl-gk').value = CAV.gamK;
+    document.getElementById('cv-vl-gk').textContent = (CAV.kerrOn ? CAV.gamK.toFixed(2) : '0.00 (关)');
     document.getElementById('cv-sl-fin').value = CAV.Fin; document.getElementById('cv-vl-fin').textContent = CAV.Fin.toFixed(2);
     document.getElementById('cv-sl-g0').value = CAV.g0; document.getElementById('cv-vl-g0').textContent = CAV.g0.toFixed(2);
     document.getElementById('cv-sl-dmis').value = CAV.dMis; document.getElementById('cv-vl-dmis').textContent = (CAV.dMis > 0 ? '+' : '') + CAV.dMis.toFixed(2);
@@ -1080,15 +1144,21 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     syncSliders(); recompute();
   };
 
+  window.cvToggleKerr = function(on) {
+    CAV.kerrOn = on;
+    if (on && CAV.gamK < 0.01) CAV.gamK = 0.35;
+    syncSliders(); recompute();
+  };
+
   window.cvPreset = function(name) {
     var cfgs = {
-      match:  { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50 },
-      mis:    { Fin: 2.40, g0: 0.45, dMis: 0.90, rb: 0.25, etaEx: 0.50 },
-      strong: { Fin: 2.50, g0: 0.75, dMis: 0.00, rb: 0.30, etaEx: 0.50 },
-      sub:    { Fin: 0.80, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50 }
+      match:  { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50, kerrOn: false, gamK: 0.00 },
+      kerr:   { Fin: 2.20, g0: 0.45, dMis: 0.00, rb: 0.25, etaEx: 0.50, kerrOn: true,  gamK: 0.35 },
+      mis:    { Fin: 2.40, g0: 0.45, dMis: 0.90, rb: 0.25, etaEx: 0.50, kerrOn: false, gamK: 0.00 },
+      strong: { Fin: 2.50, g0: 0.75, dMis: 0.00, rb: 0.30, etaEx: 0.50, kerrOn: true,  gamK: 0.25 }
     };
     Object.assign(CAV, cfgs[name]);
-    ['match', 'mis', 'strong', 'sub'].forEach(function(id) { document.getElementById('cv-pre-' + id).classList.toggle('active', id === name); });
+    ['match', 'kerr', 'mis', 'strong'].forEach(function(id) { document.getElementById('cv-pre-' + id).classList.toggle('active', id === name); });
     syncSliders(); recompute();
   };
 
@@ -1102,6 +1172,11 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
   document.getElementById('sc-sl-alpha').addEventListener('input', function(e) { S.alpha = Math.pow(10, parseFloat(e.target.value)); highlightFiber(''); syncSliders(); recompute(); });
   document.getElementById('sc-sl-kp').addEventListener('input', function(e) { S.Kp = parseFloat(e.target.value); syncSliders(); recompute(); });
 
+  document.getElementById('cv-sl-gk').addEventListener('input', function(e) {
+    CAV.gamK = parseFloat(e.target.value);
+    CAV.kerrOn = (CAV.gamK > 0.005);
+    syncSliders(); recompute();
+  });
   document.getElementById('cv-sl-fin').addEventListener('input', function(e) { CAV.Fin = parseFloat(e.target.value); syncSliders(); recompute(); });
   document.getElementById('cv-sl-g0').addEventListener('input', function(e) { CAV.g0 = parseFloat(e.target.value); syncSliders(); recompute(); });
   document.getElementById('cv-sl-dmis').addEventListener('input', function(e) { CAV.dMis = parseFloat(e.target.value); syncSliders(); recompute(); });
@@ -1118,19 +1193,33 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     syncSliders(); recompute();
   });
 
+  function activatePanel(name) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.panel === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    isSimTabActive = (name === 'simulation');
+    if (isSimTabActive) {
+      syncSliders();
+      runAll();
+      renderAll();
+      setTimeout(function() { if (isSimTabActive) renderAll(); }, 40);
+    }
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+  }
+
   document.querySelectorAll('.tab-switch button').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
-      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
-      isSimTabActive = (btn.dataset.panel === 'simulation');
-      if (isSimTabActive) {
-        setTimeout(function() { syncSliders(); if (!RES) runAll(); renderAll(); }, 30);
-      }
-      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+      activatePanel(btn.dataset.panel);
     });
   });
+
+  syncSliders();
+  if (window.location.hash === '#simulation') {
+    activatePanel('simulation');
+  }
 
   window.addEventListener('resize', function() { if (isSimTabActive) renderAll(); });
 })();
