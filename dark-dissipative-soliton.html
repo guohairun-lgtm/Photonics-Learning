@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>正常色散暗脉冲与平顶孤子（Platicon） - 光子学学习</title>
+<style>
+/* ===== Chapter 10 Normal-Dispersion Dark Pulse & Platicon Styles ===== */
+.dkp-sim { display: flex; flex-direction: column; gap: 0.72rem; overflow: hidden; }
+.dkp-verdict {
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ padding: 0.6rem 0.82rem; border-radius: var(--radius);
+ background: var(--c-amber-50); border: 1px solid var(--c-amber-100); border-left: 4px solid var(--c-amber-400);
+}
+.dkp-verdict.platicon { background: var(--c-purple-50); border-color: var(--c-purple-100); border-left-color: var(--c-purple-600); }
+.dkp-verdict.amx { background: var(--c-teal-50); border-color: var(--c-teal-100); border-left-color: var(--c-teal-600); }
+.dkp-verdict.collapsed { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+.dkp-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.dkp-lamp {
+ width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+ background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.24);
+}
+.dkp-verdict.platicon .dkp-lamp { background: var(--c-purple-600); box-shadow: 0 0 0 4px rgba(83, 74, 183, 0.22); }
+.dkp-verdict.amx .dkp-lamp { background: var(--c-teal-600); box-shadow: 0 0 0 4px rgba(15, 110, 86, 0.22); }
+.dkp-verdict.collapsed .dkp-lamp { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); }
+.dkp-vtitle { font-size: 13.2px; font-weight: 700; color: var(--c-amber-600); line-height: 1.35; }
+.dkp-verdict.platicon .dkp-vtitle { color: var(--c-purple-800); }
+.dkp-verdict.amx .dkp-vtitle { color: var(--c-teal-600); }
+.dkp-verdict.collapsed .dkp-vtitle { color: #dc2626; }
+.dkp-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
+.dkp-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.dkp-chip {
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+ padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+ border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
+}
+.dkp-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.dkp-preset-btn {
+ min-width: 0; padding: 4.5px 5.5px; font-size: 10px; border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.dkp-preset-btn.full-span { grid-column: 1 / -1; }
+.dkp-preset-btn:hover { background: var(--c-amber-50); border-color: var(--c-amber-400); color: var(--c-amber-600); }
+.dkp-preset-btn.active { background: var(--c-amber-50); border-color: var(--c-amber-400); color: var(--c-amber-600); font-weight: 600; }
+.dkp-grid-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 3px 0 5px; }
+.dkp-n-btn {
+ padding: 3.5px 2px; font-size: 10.5px; font-family: "SF Mono", monospace;
+ border: 0.5px solid var(--c-border-2); border-radius: 5px; background: var(--c-bg);
+ color: var(--c-text-sec); cursor: pointer; text-align: center;
+}
+.dkp-n-btn.active { background: var(--c-amber-400); color: #fff; border-color: var(--c-amber-400); font-weight: 600; }
+.dkp-pipeline-bar {
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-amber-400);
+ border-radius: var(--radius); padding: 0.42rem 0.68rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+ font-size: 10.5px; color: var(--c-amber-600); line-height: 1.5;
+}
+.dkp-demo-card {
+ background: var(--c-bg); border: 0.8px solid var(--c-border-2); border-radius: var(--radius);
+ box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.06); padding: 0.78rem 0.9rem; margin: 0.75rem 0;
+ display: flex; flex-direction: column; gap: 0.55rem;
+}
+.dkp-demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.dkp-demo-title { display: flex; align-items: center; gap: 0.45rem; font-size: 12.4px; font-weight: 700; color: var(--c-text); }
+.dkp-demo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dkp-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.dkp-ctrl-btn {
+ font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+ border: 0.6px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+}
+.dkp-ctrl-btn:hover { background: var(--c-bg-sec); border-color: var(--c-amber-400); color: var(--c-amber-600); }
+.dkp-ctrl-btn.act-amber { background: var(--c-amber-400); color: #ffffff; border-color: var(--c-amber-400); }
+.dkp-cv-box { width: 100%; border-radius: var(--radius); overflow: hidden; border: 0.6px solid var(--c-border); background: #faf9f7; }
+.dkp-cv-box canvas { display: block; width: 100%; }
+.dkp-sliders {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+ gap: 0.6rem; padding-top: 0.5rem; border-top: 0.5px solid var(--c-border);
+}
+.dkp-sl-item { display: flex; flex-direction: column; gap: 3px; }
+.dkp-sl-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--c-text-sec); }
+.dkp-sl-lbl span:last-child { font-family: "SF Mono", monospace; color: var(--c-amber-600); }
+.dkp-sl-item input[type="range"] { width: 100%; accent-color: #d97706; cursor: pointer; display: block; }
+.dkp-cap {
+ font-size: 11.4px; color: var(--c-text-sec); background: var(--c-bg-sec);
+ border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.5rem 0.7rem; line-height: 1.52;
+}
+.dkp-stats-strip {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.45rem;
+}
+.dkp-stat-box {
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius);
+ padding: 0.38rem 0.55rem;
+}
+.dkp-stat-lbl { font-size: 10.2px; color: var(--c-text-hint); }
+.dkp-stat-val { font-family: "SF Mono", monospace; font-size: 12px; font-weight: 700; color: var(--c-amber-600); margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="main">
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">10</span>正常色散暗脉冲与平顶孤子（Dark Soliton / Platicon）</div>
+ <p class="section-desc">正常色散广义 LLE（$d_2 < 0$）→ 显式计入非零 AMX 失谐量的拉格朗日与牛顿-拉弗森行波分析 → 开关波互锁与 Maxwell 点锁定 → CW+AMX / 强度调制（IM）自启动起梳 → 初始半谷宽 $ heta_w$ 自适应性测试与多脉冲演化</p>
+ </div>
+
+ <div class="tab-switch">
+ <button class="active" data-panel="principle">原理阐述</button>
+ <button data-panel="derivation">理论推导</button>
+ <button data-panel="simulation">交互仿真</button>
+ </div>
+
+ <!-- ===== Principle Panel ===== -->
+ <div class="tab-panel active" id="panel-principle">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>正常色散暗脉冲与 Platicon 的演进脉络与物理本质</div>
+
+ <div class="topic-card" style="background:#fffbeb;border-color:#fde68a;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">正常色散微腔暗脉冲光频梳（Dark-Pulse / Platicon Microcomb）的演进与应用综述</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>长期以来芯片级微腔孤子光频梳依赖反常群速度色散（$ eta_2 < 0$），这限制了在可见光、近红外短波段及标准薄层氮化硅（$ ext{Si}_3 ext{N}_4$）等天然材料呈正常色散（$ eta_2 > 0$）波段的直接应用。2014–2015 年，Lobanov 等在理论上预言了正常色散微腔中的平顶暗脉冲结构——<strong>Platicon</strong>，Xue 等在正常色散 $ ext{Si}_3 ext{N}_4$ 微环中利用局部模式交叉（AMX）首次实验产生高转换效率暗脉冲光频梳；2016 年 Parra-Rivas 等建立了正常色散 LLE 中开关波（Switching Waves）互锁与坍缩蛇形（Collapsed Snaking）的严格分岔理论；2021 年 Nazemosadat 等揭示了暗脉冲底部振荡周期数（$N = 1, 2, 3, \dots$）逐级可逆切换的量子化动力学。</p>
+ <p><strong>应用领域：</strong>正常色散暗脉冲将绝大部分腔内能量集中于高功率连续波背景与梳齿中，<strong>泵浦-光频梳转换效率高达 $30% ext{--}60%$</strong>（较传统亮 DKS 提升 1–2 个数量级），广泛用于<strong>高速相干光通信波分复用（WDM）多载波光源、片上微波光子学、可见光/近红外短波精密光谱以及无需厚膜波导的 CMOS 兼容微梳芯片</strong>。</p>
+ </div>
+ </div>
+
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">为何 AMX 失谐量与外加激励机制对正常色散稳定脉冲至关重要？</div><span class="topic-badge badge-theory">物理机制</span></div>
+ <div class="topic-body">
+ <p>在微腔光频梳标准符号约定（$D_2 = - rac{c D_1^2 eta_2}{n_g},; d_2 = rac{D_2}{\kappa/2}$）下，<strong>正常群速度色散（$ eta_2 > 0$）对应负的归一化二阶色散参数 $d_2 < 0$</strong>。若不存在局部模式交叉（AMX）频移 $\Delta_{ ext{AMX}}$ 或外部调制泵浦，纯单模连续波（CW）在正常色散下难以自发建立并维持稳定多梳齿脉冲：</p>
+ <ul>
+ <li><strong>AMX 失谐量 $\Delta_{ ext{AMX}}$ 的持续作用</strong>：实际正常色散微腔中，模式交叉（AMX）频移 $\Delta_{ ext{AMX}}$ 持续存在并重塑泵浦模/邻近模的局部有效失谐，既在自启动起梳时提供局部参量增益，又在稳定传输阶段参与锁定孤子与背景的相位关系。因此，<strong>拉格朗日分析与牛顿-拉弗森定态求解均必须显式纳入非零 $\Delta_{ ext{AMX}}$</strong>。</li>
+ <li><strong>自启动双路径：CW + AMX 与 CW + 强度调制（IM）/ 双模参量泵浦</strong>：在纯 CW 背景上叠加微弱种子时，可通过<strong>局部模式交叉（$\Delta_{ ext{AMX}} > 0$）</strong>或<strong>CW + 强度调制（IM，等效双模/调幅泵浦 $S(1 + m_{ ext{IM}}\cos heta)$）</strong>打破均匀背景平移/调制对称性，促使暗脉冲或 Platicon 自发成核并稳定维持。</li>
+ <li><strong>非自启动门试探解与初始半谷宽 $ heta_w$ 自适应性测试</strong>：在不依赖自启动、直接采用开关波门函数试探解时，初始半谷宽 $ heta_w$ 可用于检验系统自适应能力——当 $ heta_w$ 与稳态平衡宽度差异较大或过宽时，开关波尾部互锁易演化出<strong>多脉冲 / 多谷暗脉冲结构</strong>。</li>
+ </ul>
+ <div class="diagram-box">
+ <svg width="100%" height="205" viewBox="0 0 720 205" style="max-width:720px;">
+ <defs>
+ <marker id="arrSW1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d97706"/></marker>
+ <marker id="arrSW2" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#534AB7"/></marker>
+ </defs>
+ <text x="360" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#854F0B">正常色散（d₂ &lt; 0）暗脉冲与 Platicon：双稳态开关波互锁与底部波纹</text>
+ <line x1="40" y1="54" x2="680" y2="54" stroke="#378ADD" stroke-width="1.3" stroke-dasharray="5,3"/>
+ <text x="45" y="47" font-size="10.5" fill="#185FA5" font-weight="600">上支 CW 背景态 I_u = |ψ_u|²（含 AMX 有效失谐修正）</text>
+ <line x1="40" y1="158" x2="680" y2="158" stroke="#0F6E56" stroke-width="1.3" stroke-dasharray="5,3"/>
+ <text x="45" y="173" font-size="10.5" fill="#0F6E56" font-weight="600">下支 CW 谷底态 I_l = |ψ_l|²</text>
+ <path d="M 55 54 L 195 54 C 215 54, 222 158, 240 158 Q 254 134, 268 158 Q 282 138, 296 158 Q 310 140, 324 158 Q 338 140, 352 158 Q 366 138, 380 158 Q 394 134, 408 158 C 426 158, 433 54, 453 54 L 665 54" fill="none" stroke="#d97706" stroke-width="2.6"/>
+ <rect x="175" y="78" width="84" height="36" rx="5" fill="#FEF3C7" stroke="#F59E0B"/>
+ <text x="217" y="94" text-anchor="middle" font-size="10" font-weight="600" fill="#92400E">下降开关波</text>
+ <text x="217" y="107" text-anchor="middle" font-size="9" fill="#92400E">ψ_u → ψ_l</text>
+ <rect x="392" y="78" width="84" height="36" rx="5" fill="#EEEDFE" stroke="#7F77DD"/>
+ <text x="434" y="94" text-anchor="middle" font-size="10" font-weight="600" fill="#3C3489">上升开关波</text>
+ <text x="434" y="107" text-anchor="middle" font-size="9" fill="#3C3489">ψ_l → ψ_u</text>
+ <line x1="252" y1="125" x2="396" y2="125" stroke="#534AB7" stroke-width="1.4" marker-start="url(#arrSW2)" marker-end="url(#arrSW1)"/>
+ <text x="324" y="120" text-anchor="middle" font-size="9.5" font-weight="600" fill="#534AB7">Maxwell 点附近振荡尾互锁 → 量子化谷底波纹 N</text>
+ <text x="360" y="193" text-anchor="middle" font-size="10" fill="#5f5e5a">微腔随动方位角 θ ∈ [−π, π]</text>
+ </svg>
+ <div class="diagram-caption">图 1. 正常色散暗脉冲（Platicon）的开关波互锁结构：高功率上支背景 $\psi_u$ 经下降/上升开关波连接低功率谷底 $\psi_l$</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===== Derivation Panel ===== -->
+ <div class="tab-panel" id="panel-derivation">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>含显式 AMX 失谐量与强度调制/参量泵浦的正常色散 LLE</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">归一化主方程（$d_2 < 0$）、AMX 有效失谐与双稳态上下支</div><span class="topic-badge badge-theory">主方程与双稳态</span></div>
+ <div class="topic-body">
+ <p>在慢时间 $t = (\kappa/2) au_{ ext{phys}}$ 与随动方位角 $ heta \in [-\pi, \pi]$ 下，设正常二阶色散 $d_2 = rac{D_2}{\kappa/2} < 0$，显式计入模式交叉（AMX）失谐修正 $\Delta_{ ext{AMX}}$（作用于泵浦模 $\mu=0$ 或局域交叉模）与强度调制/双模参量泵浦 $S_{ ext{eff}}( heta) = S ig(1 + m_{ ext{IM}}\cos(k_{ ext{IM}} heta) ig)$，广义 LLE 写为：</p>
+ <div class="formula-box">
+ $$ rac{\partial \psi}{\partial t} = \left[-1 - i\delta_0 + i rac{d_2}{2} rac{\partial^2}{\partial heta^2} - rac{d_3}{6} rac{\partial^3}{\partial heta^3} + i rac{d_4}{24} rac{\partial^4}{\partial heta^4}
+ight]\psi + i\Delta_{ ext{AMX}}, ar{\psi} + i\left(1 + i s rac{\partial}{\partial heta}
+ight)!\left(|\psi|^2 \psi
+ight) + S_{ ext{eff}}( heta)$$
+ <div class="formula-label">其中 $ ar{\psi} = rac{1}{2\pi}\int_{-\pi}^{\pi}\psi( heta,t),d heta$；离散傅里叶域（$\partial_ heta \leftrightarrow +i\mu$）线性色散符号为 $\Omega_{ ext{disp}}(\mu) = \delta_0 + rac{d_2}{2}\mu^2 - rac{d_3}{6}\mu^3 - rac{d_4}{24}\mu^4 - \Delta_{ ext{AMX}}\delta_{\mu,0}$</div>
+ </div>
+
+ <p><strong>计入非零 $\Delta_{ ext{AMX}}$ 的 CW 双稳态上下支</strong> — 令均匀模满足有效失谐 $\delta_{ ext{eff}} = \delta_0 - \Delta_{ ext{AMX}}$，则均匀 CW 光强 $I_0 = |\psi_0|^2$ 满足 $S^2 = I_0 ig[1 + (\delta_{ ext{eff}} - I_0)^2 ig]$。当 $\delta_{ ext{eff}} > \sqrt{3}$ 时，双稳态上下转折点与上下支场为：</p>
+ <div class="formula-box">
+ $$I_{\pm}^{ ext{eff}} = rac{2\delta_{ ext{eff}} \pm \sqrt{\delta_{ ext{eff}}^2 - 3}}{3}, \qquad \psi_{u,l} = \sqrt{I_{u,l}},\exp!\Big(-i\operatorname{atan2}(\delta_{ ext{eff}} - I_{u,l},, 1)\Big)$$
+ <div class="formula-label">非零 $\Delta_{ ext{AMX}}$ 直接平移双稳态存在区间 $[S_{ ext{down}}(\delta_{ ext{eff}}), S_{ ext{up}}(\delta_{ ext{eff}})]$ 与上下支光强 $I_u, I_l$</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>含非零 AMX 失谐量的拉格朗日变分分析与开关波互锁</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">显式纳入 $\Delta_{ ext{AMX}}$ 的约化拉格朗日量、Maxwell 点与多脉冲演化</div><span class="topic-badge badge-formula">拉格朗日分析</span></div>
+ <div class="topic-body">
+ <p><strong>1. 计入 $\Delta_{ ext{AMX}}$ 的拉格朗日密度与约化变分</strong> — 将光场分解为含 $\Delta_{ ext{AMX}}$ 修正的均匀背景 $\psi_u$ 与局域开关波门/暗脉冲结构 $\psi_d( heta; heta_w, \phi)$。在保守内核下，计入 $\Delta_{ ext{AMX}}$ 有效失谐修正的拉格朗日密度为：</p>
+ <div class="formula-box">
+ $$\mathcal{L}_0^{ ext{AMX}} = rac{i}{2}\left(\psi^* rac{\partial\psi}{\partial t} - \psi rac{\partial\psi^*}{\partial t}
+ight) - rac{d_2}{2}\left| rac{\partial\psi}{\partial heta}
+ight|^2 + rac{1}{2}|\psi|^4 - \delta_0|\psi|^2 + \Delta_{ ext{AMX}},| ar{\psi}|^2$$
+ <div class="formula-label">对门函数宽度 $ heta_w$ 与相对相位 $\phi$ 作约化变分积分 $L_{ ext{red}}( heta_w, \phi) = \int_{-\pi}^{\pi} \mathcal{L}_0^{ ext{AMX}},d heta$，结合非保守耗散功率平衡 $\operatorname{Re}\int \mathcal{R}^*\partial_\phi\psi_d,d heta = 0$，确定准稳态暗脉冲宽度与相位锁定条件</div>
+ </div>
+
+ <p><strong>2. 开关波前沿特征根、Maxwell 点与初始半谷宽 $ heta_w$ 的多脉冲效应</strong> — 在下支 $\psi_l$ 与上支 $\psi_u$ 附近，开关波空间特征根满足 $\sigma^2 = rac{2}{|d_2|}(2I_{u,l} - \delta_{ ext{eff}} \pm i\sqrt{I_{u,l}^2 - 1})$，带来阻尼振荡尾。在 Maxwell 点 $S pprox S_M(\delta_{ ext{eff}})$ 附近，振荡尾互锁形成量子化暗脉冲（$N=1,2,\dots$）与平顶 Platicon；当采用非自启动门试探解且<strong>初始半谷宽 $ heta_w$ 远大于单谷平衡宽度或与稳态失配较大时</strong>，腔内周期边界与开关波尾部势阱易分裂/锁定为<strong>多脉冲（多暗谷）结构</strong>。</p>
+
+ <div class="dkp-demo-card">
+ <div class="dkp-demo-bar">
+ <div class="dkp-demo-title"><span class="dkp-demo-dot" style="background:#d97706;"></span>10.1 正常色散（$d_2 < 0$）含 $\Delta_{ ext{AMX}}$ 修正的泵浦-失谐相图与双稳态 S 曲线</div>
+ <div class="dkp-btn-row">
+ <button class="dkp-ctrl-btn act-amber" id="dkd10-pre-platicon" onclick="dkd10SetPreset('platicon')">Platicon 互锁区</button>
+ <button class="dkp-ctrl-btn" id="dkd10-pre-amx" onclick="dkd10SetPreset('amx')">强 AMX 移位区</button>
+ <button class="dkp-ctrl-btn" id="dkd10-pre-upper" onclick="dkd10SetPreset('upper')">纯上支稳定区</button>
+ <button class="dkp-ctrl-btn" id="dkd10-pre-mono" onclick="dkd10SetPreset('mono')">单稳态区</button>
+ </div>
+ </div>
+ <div class="dkp-stats-strip">
+ <div class="dkp-stat-box"><div class="dkp-stat-lbl">有效失谐 δ_eff = δ₀ − Δ_AMX</div><div class="dkp-stat-val" id="dkd10-s-deff">—</div></div>
+ <div class="dkp-stat-box"><div class="dkp-stat-lbl">Maxwell 平衡点 S_M(δ_eff)</div><div class="dkp-stat-val" id="dkd10-s-sm">—</div></div>
+ <div class="dkp-stat-box"><div class="dkp-stat-lbl">上支背景光强 I_u</div><div class="dkp-stat-val" id="dkd10-s-iu">—</div></div>
+ <div class="dkp-stat-box"><div class="dkp-stat-lbl">下支谷底光强 I_l</div><div class="dkp-stat-val" id="dkd10-s-il">—</div></div>
+ </div>
+ <div class="dkp-cv-box"><canvas id="dkd10-cv" height="235"></canvas></div>
+ <div class="dkp-sliders">
+ <div class="dkp-sl-item"><div class="dkp-sl-lbl"><span>失谐 $\delta_0$</span><span id="dkd10-v-del">4.00</span></div><input type="range" id="dkd10-del" min="0.5" max="6.5" step="0.1" value="4.00" oninput="dkd10Draw()"></div>
+ <div class="dkp-sl-item"><div class="dkp-sl-lbl"><span>AMX 频移 $\Delta_{ ext{AMX}}$</span><span id="dkd10-v-amx">0.40</span></div><input type="range" id="dkd10-amx" min="0.0" max="3.0" step="0.05" value="0.40" oninput="dkd10Draw()"></div>
+ <div class="dkp-sl-item"><div class="dkp-sl-lbl"><span>泵浦振幅 $S$</span><span id="dkd10-v-S">2.08</span></div><input type="range" id="dkd10-S" min="0.8" max="4.8" step="0.02" value="2.08" oninput="dkd10Draw()"></div>
+ <div class="dkp-sl-item"><div class="dkp-sl-lbl"><span>正常色散 $d_2 < 0$</span><span id="dkd10-v-d2">-0.015</span></div><input type="range" id="dkd10-d2" min="-0.04" max="-0.005" step="0.001" value="-0.015" oninput="dkd10Draw()"></div>
+ </div>
+ <p class="dkp-cap" id="dkd10-cap"><strong>相图判据：</strong>左侧相图显式计入 $\Delta_{ ext{AMX}}$ 后的有效失谐 $\delta_{ ext{eff}} = \delta_0 - \Delta_{ ext{AMX}}$ 决定双稳区与 Maxwell 点 $S_M(\delta_{ ext{eff}})$ 位置；右侧为当前参数下的 S 型双稳态曲线 $I_0(S)$。</p>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">3</span>显式含 $\Delta_{ ext{AMX}}$ 的牛顿-拉弗森行波求解与自适应 RK4IP 验证</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">增广行波方程、预处理 JFNK-GMRES 与自适应 RK4IP 稳定性判据</div><span class="topic-badge badge-sim">数值求解</span></div>
+ <div class="topic-body">
+ <p>在牛顿-拉弗森定态求解器中，线性算子 $\mathcal{L}\psi + v\partial_ heta\psi$ 显式包含 $\Delta_{ ext{AMX}}$ 频移（$\Omega_{ ext{disp}}(\mu)$ 在 $\mu=0$ 处减去 $\Delta_{ ext{AMX}}$），并结合位置钉扎条件求解增广方程组 $\mathbf{R}(\psi, v) = \mathbf{0}$；随后在 Stage 2 自适应变步长 RK4IP 中，支持<strong>CW + AMX 自启动</strong>、<strong>CW + 强度调制（IM）/参量泵浦自启动</strong>以及<strong>非自启动门试探解 $ heta_w$ 多脉冲自适应演化</strong>。</p>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===== Simulation Panel ===== -->
+ <div class="tab-panel" id="panel-simulation">
+ <div class="sim-container dkp-sim">
+ <div class="dkp-verdict" id="dkpVerdict">
+ <div class="dkp-verdict-left">
+ <div class="dkp-lamp"></div>
+ <div>
+ <div class="dkp-vtitle" id="dkpVTitle">宽平顶暗脉冲锁定态（Flat-Top Platicon · 含显式 AMX 失谐）</div>
+ <div class="dkp-vsub" id="dkpVSub">显式计入 AMX 失谐量与 Maxwell 点平衡，正反开关波振荡尾稳定互锁形成平顶暗脉冲与“蝙蝠耳”频谱</div>
+ </div>
+ </div>
+ <div class="dkp-scores">
+ <span class="dkp-chip" id="dkpChipNR">NR: 收敛</span>
+ <span class="dkp-chip" id="dkpChipEff">梳齿能量占比 η = —</span>
+ </div>
+ </div>
+
+ <div class="sim-layout">
+ <div class="sim-sidebar">
+ <div class="dkp-preset-grid">
+ <button class="dkp-preset-btn active" data-preset="platicon">① 平顶 Platicon (含AMX)<br><span style="opacity:0.7">δ₀=4.0, Δ_AMX=0.4, θ_w=2.20</span></button>
+ <button class="dkp-preset-btn" data-preset="amx_self">② CW+AMX 自启动起梳<br><span style="opacity:0.7">纯CW微扰 + Δ_AMX=1.40, S=1.80</span></button>
+ <button class="dkp-preset-btn" data-preset="im_self">③ CW+强度调制(IM)起梳<br><span style="opacity:0.7">CW + 调制m_IM=0.18, S=1.80</span></button>
+ <button class="dkp-preset-btn" data-preset="asym">④ 高阶色散+自陡峭非对称 Platicon<br><span style="opacity:0.7">Δ_AMX=0.4, d₃=-0.0012, s=0.002</span></button>
+ </div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">傅里叶网格点数 N <span id="val-Ngrid">512</span></div>
+ <div class="dkp-grid-opts" id="dkp-nopts">
+ <button class="dkp-n-btn" data-n="256" onclick="dkpSetGridN(256)">256</button>
+ <button class="dkp-n-btn active" data-n="512" onclick="dkpSetGridN(512)">512</button>
+ <button class="dkp-n-btn" data-n="1024" onclick="dkpSetGridN(1024)">1024</button>
+ <button class="dkp-n-btn" data-n="2048" onclick="dkpSetGridN(2048)">2048</button>
+ </div>
+ </div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">自适应步长 RK4 传输模式 <span id="val-adapMode10">自动开启</span></div>
+ <div class="dkp-grid-opts" id="dkp-adapopts" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+ <button class="dkp-n-btn active" data-adap="auto" onclick="dkpSetAdaptiveMode('auto')">自动自适应步长</button>
+ <button class="dkp-n-btn" data-adap="manual" onclick="dkpSetAdaptiveMode('manual')">手动固定 dt₀</button>
+ </div>
+ </div>
+<div class="sim-control-group"><div class="sim-label">基础步长 dt₀ (自适应初值) <span id="val-dt">0.005</span></div><input type="range" id="slider-dt" min="0.001" max="0.015" step="0.001" value="0.005"></div>
+ <div class="sim-control-group"><div class="sim-label">验证总时长 T_max <span id="val-tmax">28.0</span></div><input type="range" id="slider-tmax" min="10.0" max="60.0" step="2.0" value="28.0"></div>
+ <div class="sim-control-group"><div class="sim-label">正常色散 d₂ (&lt;0) <span id="val-d2">-0.015</span></div><input type="range" id="slider-d2" min="-0.04" max="-0.004" step="0.001" value="-0.015"></div>
+ <div class="sim-control-group"><div class="sim-label">AMX 失谐量 Δ_AMX <span id="val-amx">0.40</span></div><input type="range" id="slider-amx" min="0.0" max="3.0" step="0.05" value="0.40"></div>
+ <div class="sim-control-group"><div class="sim-label">强度调制/参量泵浦 m_IM <span id="val-im">0.00</span></div><input type="range" id="slider-im" min="0.0" max="0.40" step="0.01" value="0.00"></div>
+ <div class="sim-control-group"><div class="sim-label">三阶色散 d₃ <span id="val-d3">0.0000</span></div><input type="range" id="slider-d3" min="-0.0015" max="0.0015" step="0.0001" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">四阶色散 d₄ <span id="val-d4">0.0000</span></div><input type="range" id="slider-d4" min="-0.001" max="0.001" step="0.00005" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">自陡峭系数 s <span id="val-s">0.0000</span></div><input type="range" id="slider-s" min="0" max="0.008" step="0.0005" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">失谐 δ₀ <span id="val-delta">4.0</span></div><input type="range" id="slider-delta" min="2.0" max="6.5" step="0.1" value="4.0"></div>
+ <div class="sim-control-group"><div class="sim-label">泵浦 S <span id="val-S">2.08</span></div><input type="range" id="slider-S" min="1.2" max="4.5" step="0.01" value="2.08"></div>
+ <div class="sim-control-group"><div class="sim-label">初始半谷宽 θ_w (0=CW自启动) <span id="val-wt">2.20</span></div><input type="range" id="slider-wt" min="0.0" max="2.8" step="0.05" value="2.20"></div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">调参后传输触发方式 <span id="val-autoRun10">自动开始</span></div>
+ <div class="dkp-grid-opts" id="dkp-autorunopts" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+ <button class="dkp-n-btn active" data-autorun="auto" onclick="dkpSetAutoRun('auto')">调参自动传输</button>
+ <button class="dkp-n-btn" data-autorun="manual" onclick="dkpSetAutoRun('manual')">手动点击运行</button>
+ </div>
+ </div>
+<div style="display:flex; gap:6px; margin-top:4px;">
+ <button class="sim-btn primary" id="btn-run" style="flex:1; background:var(--c-amber-400); border-color:var(--c-amber-400);">▶ NR求解 + RK4验证</button>
+ <button class="sim-btn" id="btn-reset" style="flex:1;">重置</button>
+ </div>
+ <div style="margin-top:4px;">
+ <div class="checkbox-row"><input type="checkbox" id="chk-nr" checked><label for="chk-nr">叠加牛顿-拉弗森定态解 ψ_NR</label></div>
+ <div class="checkbox-row"><input type="checkbox" id="chk-init"><label for="chk-init">叠加开关波门初值 ψ_init</label></div>
+ <div class="checkbox-row"><input type="checkbox" id="chk-cw" checked><label for="chk-cw">显示双稳态上下支 I_u / I_l</label></div>
+ <div class="checkbox-row"><input type="checkbox" id="chk-pert"><label for="chk-pert">引入空间微扰源 δψ (10⁻⁴ cos 2θ)</label></div>
+ </div>
+ </div>
+ <div class="sim-main">
+ <div class="dkp-pipeline-bar" id="dkp-pipe-bar">两阶段引擎：Stage 1 显式含 Δ_AMX 的 NR 求解 → Stage 2 自适应变步长 RK4IP 验证（支持 CW+AMX / 强度调制自启动与宽 θ_w 多脉冲演化）</div>
+ <div class="sim-canvas-stack" style="margin-top:0.45rem;">
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">① 时域强度 |ψ(θ)|²（蓝：RK4IP 终态 · 紫虚：NR 定态解 · 绿/灰虚线：I_u 与 I_l）</div><canvas id="canvas-time" width="640" height="190"></canvas></div>
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">② 频域光频梳 P(μ) (dB)（红线：泵浦模 μ=0 · 两侧双峰“蝙蝠耳”光谱包络）</div><canvas id="canvas-freq" width="640" height="190"></canvas></div>
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">③ 暗谷最小值 |ψ|²_min（青线）与自适应步长 dt（橙线）随慢时间 t 演化</div><canvas id="canvas-conv" width="640" height="135"></canvas></div>
+ </div>
+ <div class="sim-metrics">
+ <div class="metric"><div class="val" id="m-nr">—</div><div class="lbl">NR 残差 / 步数</div></div>
+ <div class="metric"><div class="val" id="m-vel">—</div><div class="lbl">行波漂移速度 v</div></div>
+ <div class="metric"><div class="val" id="m-iuil">—</div><div class="lbl">上下支 I_u / I_l</div></div>
+ <div class="metric"><div class="val" id="m-minp">—</div><div class="lbl">谷底最小光强</div></div>
+ <div class="metric"><div class="val" id="m-dips">—</div><div class="lbl">暗谷数量 N_pulse</div></div>
+ <div class="metric"><div class="val" id="m-eff">—</div><div class="lbl">梳齿能量占比 η</div></div>
+ </div>
+ <div id="status-msg" style="font-size:12px; color:var(--c-text-hint); margin-top:0.4rem;"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Lobanov, V. E., Lihachev, G., Kippenberg, T. J. &amp; Gorodetsky, M. L. Frequency combs and platicons in optical microresonators with normal GVD. <em>Opt. Express</em> <strong>23</strong>, 7713–7721 (2015).</li>
+ <li><span class="ref-num">[2]</span>Xue, X. et al. Mode-locked dark pulse Kerr combs in normal-dispersion microresonators. <em>Nat. Photonics</em> <strong>9</strong>, 594–600 (2015).</li>
+ <li><span class="ref-num">[3]</span>Parra-Rivas, P., Knobloch, E., Gomila, D. &amp; Gelens, L. Dark solitons in the Lugiato-Lefever equation with normal dispersion. <em>Phys. Rev. A</em> <strong>93</strong>, 063839 (2016).</li>
+ <li><span class="ref-num">[4]</span>Nazemosadat, E. et al. Switching dynamics of dark-pulse Kerr comb states in optical microresonators. <em>Nat. Commun.</em> <strong>12</strong>, 857 (2021).</li>
+ </ol>
+ </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ function solveCWBranches(delta0, S) {
+ var target = S * S;
+ function f(I) { return I * (1.0 + (delta0 - I) * (delta0 - I)) - target; }
+ var pts = [], steps = 800, maxI = Math.max(12.0, delta0 * 2.5 + S * 2.0);
+ var prevI = 0.0, prevF = f(0.0);
+ for (var i = 1; i <= steps; i++) {
+ var curI = (maxI * i) / steps;
+ var curF = f(curI);
+ if (prevF * curF <= 0) {
+ var lo = prevI, hi = curI;
+ for (var b = 0; b < 32; b++) {
+ var mid = 0.5 * (lo + hi);
+ if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid;
+ }
+ var rootI = 0.5 * (lo + hi);
+ var phi = -Math.atan2(delta0 - rootI, 1.0);
+ pts.push({ I: rootI, re: Math.sqrt(rootI) * Math.cos(phi), im: Math.sqrt(rootI) * Math.sin(phi) });
+ }
+ prevI = curI; prevF = curF;
+ }
+ return pts;
+ }
+
+ function calcBistabilityBounds(delEff) {
+ if (delEff <= Math.sqrt(3.0)) return { bistable: false, sDown: 0, sUp: 0, sMaxw: 0 };
+ var disc = Math.sqrt(delEff * delEff - 3.0);
+ var Ip = (2.0 * delEff + disc) / 3.0;
+ var Im = (2.0 * delEff - disc) / 3.0;
+ var sDown = Math.sqrt(Ip * (1.0 + (delEff - Ip) * (delEff - Ip)));
+ var sUp = Math.sqrt(Im * (1.0 + (delEff - Im) * (delEff - Im)));
+ var sMaxw = sDown + 0.145 * Math.pow(delEff - Math.sqrt(3.0), 1.18);
+ sMaxw = Math.min(sUp - 0.02, Math.max(sDown + 0.01, sMaxw));
+ return { bistable: true, sDown: sDown, sUp: sUp, sMaxw: sMaxw };
+ }
+
+ window.dkd10SetPreset = function(mode) {
+ var del = 4.0, amx = 0.40, S = 2.08, d2 = -0.015;
+ if (mode === 'amx') { del = 4.0; amx = 1.40; S = 1.82; d2 = -0.015; }
+ else if (mode === 'upper') { del = 4.0; amx = 0.40; S = 3.55; d2 = -0.015; }
+ else if (mode === 'mono') { del = 1.8; amx = 0.40; S = 2.10; d2 = -0.015; }
+ document.getElementById('dkd10-del').value = del;
+ document.getElementById('dkd10-amx').value = amx;
+ document.getElementById('dkd10-S').value = S;
+ document.getElementById('dkd10-d2').value = d2;
+ ['platicon', 'amx', 'upper', 'mono'].forEach(function(id) {
+ var b = document.getElementById('dkd10-pre-' + id);
+ if (b) b.classList.toggle('act-amber', id === mode);
+ });
+ window.dkd10Draw();
+ };
+
+ window.dkd10Draw = function() {
+ var cv = document.getElementById('dkd10-cv'); if (!cv) return;
+ var rect = cv.getBoundingClientRect(), pw = cv.parentElement ? cv.parentElement.clientWidth : 0;
+ var w = Math.max(240, Math.floor(rect.width || pw || 680)), h = 235, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+ }
+ var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+
+ var del = parseFloat(document.getElementById('dkd10-del').value);
+ var amx = parseFloat(document.getElementById('dkd10-amx').value);
+ var S = parseFloat(document.getElementById('dkd10-S').value);
+ var d2 = parseFloat(document.getElementById('dkd10-d2').value);
+ var delEff = del - amx;
+
+ document.getElementById('dkd10-v-del').textContent = del.toFixed(2);
+ document.getElementById('dkd10-v-amx').textContent = amx.toFixed(2);
+ document.getElementById('dkd10-v-S').textContent = S.toFixed(2);
+ document.getElementById('dkd10-v-d2').textContent = d2.toFixed(3);
+
+ var midSplit = Math.floor(w * 0.54);
+ var padL = 44, padR = 14, padT = 18, padB = 28;
+ var pW1 = midSplit - padL - padR, pH = h - padT - padB;
+ var dMin = 0.5, dMax = 6.5, sMinAx = 0.5, sMaxAx = 5.0;
+ function toX1(dv) { return padL + ((dv - dMin) / (dMax - dMin)) * pW1; }
+ function toY1(sv) { return padT + pH - ((sv - sMinAx) / (sMaxAx - sMinAx)) * pH; }
+
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.8;
+ ctx.strokeRect(padL, padT, pW1, pH);
+
+ ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pW1, pH); ctx.clip();
+ var dCrit = Math.sqrt(3.0), nPts = 140;
+
+ ctx.fillStyle = 'rgba(55, 138, 221, 0.11)';
+ ctx.beginPath();
+ for (var i = 0; i <= nPts; i++) {
+ var dv = Math.min(dMax, Math.max(0, dCrit + amx) + (i / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var b = calcBistabilityBounds(dv - amx);
+ i === 0 ? ctx.moveTo(toX1(dv), toY1(b.sDown)) : ctx.lineTo(toX1(dv), toY1(b.sDown));
+ }
+ for (var j = nPts; j >= 0; j--) {
+ var dv2 = Math.min(dMax, Math.max(0, dCrit + amx) + (j / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var b2 = calcBistabilityBounds(dv2 - amx);
+ ctx.lineTo(toX1(dv2), toY1(b2.sUp));
+ }
+ ctx.closePath(); ctx.fill();
+
+ ctx.fillStyle = 'rgba(239, 159, 39, 0.28)';
+ ctx.beginPath();
+ for (var i2 = 0; i2 <= nPts; i2++) {
+ var dv3 = Math.min(dMax, Math.max(0, dCrit + amx) + (i2 / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var b3 = calcBistabilityBounds(dv3 - amx);
+ var wSnk = 0.06 + 0.045 * Math.max(0, (dv3 - amx) - dCrit);
+ var sLo = Math.max(b3.sDown, b3.sMaxw - wSnk);
+ i2 === 0 ? ctx.moveTo(toX1(dv3), toY1(sLo)) : ctx.lineTo(toX1(dv3), toY1(sLo));
+ }
+ for (var j2 = nPts; j2 >= 0; j2--) {
+ var dv4 = Math.min(dMax, Math.max(0, dCrit + amx) + (j2 / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var b4 = calcBistabilityBounds(dv4 - amx);
+ var wSnk2 = 0.06 + 0.045 * Math.max(0, (dv4 - amx) - dCrit);
+ var sHi = Math.min(b4.sUp, b4.sMaxw + wSnk2);
+ ctx.lineTo(toX1(dv4), toY1(sHi));
+ }
+ ctx.closePath(); ctx.fill();
+
+ ctx.strokeStyle = '#378ADD'; ctx.lineWidth = 1.6;
+ ctx.beginPath();
+ for (var k = 0; k <= nPts; k++) {
+ var dvk = Math.min(dMax, Math.max(0, dCrit + amx) + (k / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var bk = calcBistabilityBounds(dvk - amx);
+ k === 0 ? ctx.moveTo(toX1(dvk), toY1(bk.sDown)) : ctx.lineTo(toX1(dvk), toY1(bk.sDown));
+ }
+ ctx.stroke();
+ ctx.beginPath();
+ for (var k2 = 0; k2 <= nPts; k2++) {
+ var dvk2 = Math.min(dMax, Math.max(0, dCrit + amx) + (k2 / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var bk2 = calcBistabilityBounds(dvk2 - amx);
+ k2 === 0 ? ctx.moveTo(toX1(dvk2), toY1(bk2.sUp)) : ctx.lineTo(toX1(dvk2), toY1(bk2.sUp));
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.beginPath();
+ for (var k3 = 0; k3 <= nPts; k3++) {
+ var dvk3 = Math.min(dMax, Math.max(0, dCrit + amx) + (k3 / nPts) * Math.max(0, dMax - Math.max(0, dCrit + amx)));
+ var bk3 = calcBistabilityBounds(dvk3 - amx);
+ k3 === 0 ? ctx.moveTo(toX1(dvk3), toY1(bk3.sMaxw)) : ctx.lineTo(toX1(dvk3), toY1(bk3.sMaxw));
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+
+ var bCur = calcBistabilityBounds(delEff);
+ var inBistable = bCur.bistable && S > bCur.sDown && S < bCur.sUp;
+ var wSnkCur = bCur.bistable ? (0.06 + 0.045 * Math.max(0, delEff - dCrit)) : 0;
+ var inPlaticon = inBistable && Math.abs(S - bCur.sMaxw) <= wSnkCur;
+
+ ctx.fillStyle = inPlaticon ? '#d97706' : (inBistable ? '#378ADD' : '#64748b');
+ ctx.beginPath(); ctx.arc(toX1(del), toY1(S), 4.8, 0, Math.PI * 2); ctx.fill();
+ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+ ctx.restore();
+
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('失谐 δ₀ (含 AMX 偏移)', padL + pW1 * 0.5, h - 7);
+ ctx.save(); ctx.translate(13, padT + pH * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText('泵浦 S', 0, 0); ctx.restore();
+
+ var p2L = midSplit + 28, pW2 = w - p2L - 14;
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.8;
+ ctx.strokeRect(p2L, padT, pW2, pH);
+ var iMax2 = Math.max(8.0, Math.max(0.5, delEff) * 1.6);
+ function toX2(sv) { return p2L + ((sv - sMinAx) / (sMaxAx - sMinAx)) * pW2; }
+ function toY2(iv) { return padT + pH - (iv / iMax2) * pH; }
+
+ ctx.save(); ctx.beginPath(); ctx.rect(p2L, padT, pW2, pH); ctx.clip();
+ var Ip = delEff > dCrit ? (2 * delEff + Math.sqrt(delEff * delEff - 3)) / 3 : 999;
+ var Im = delEff > dCrit ? (2 * delEff - Math.sqrt(delEff * delEff - 3)) / 3 : -1;
+ for (var seg = 0; seg < 3; seg++) {
+ ctx.strokeStyle = seg === 1 ? '#dc2626' : '#534AB7';
+ ctx.lineWidth = seg === 1 ? 1.3 : 2.0;
+ ctx.setLineDash(seg === 1 ? [3, 3] : []);
+ ctx.beginPath();
+ var started = false;
+ for (var m = 0; m <= 240; m++) {
+ var iv = (m / 240) * iMax2;
+ var isMid = (delEff > dCrit) && (iv > Im && iv < Ip);
+ if ((seg === 1 && !isMid) || (seg === 0 && iv >= Im && delEff > dCrit) || (seg === 2 && (delEff <= dCrit || iv <= Ip))) {
+ started = false; continue;
+ }
+ var sv = Math.sqrt(iv * (1.0 + (delEff - iv) * (delEff - iv)));
+ if (sv < sMinAx || sv > sMaxAx) { started = false; continue; }
+ if (!started) { ctx.moveTo(toX2(sv), toY2(iv)); started = true; }
+ else ctx.lineTo(toX2(sv), toY2(iv));
+ }
+ ctx.stroke();
+ }
+ ctx.setLineDash([]);
+
+ ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)'; ctx.lineWidth = 1.1; ctx.setLineDash([2, 2]);
+ ctx.beginPath(); ctx.moveTo(toX2(S), padT); ctx.lineTo(toX2(S), padT + pH); ctx.stroke(); ctx.setLineDash([]);
+
+ var cwPts = solveCWBranches(delEff, S);
+ cwPts.forEach(function(pt, idx) {
+ var isU = (cwPts.length === 3 && idx === 2) || (cwPts.length === 1 && pt.I > delEff);
+ var isM = (cwPts.length === 3 && idx === 1);
+ ctx.fillStyle = isM ? '#dc2626' : (isU ? '#378ADD' : '#0F6E56');
+ ctx.beginPath(); ctx.arc(toX2(S), toY2(pt.I), 4.0, 0, Math.PI * 2); ctx.fill();
+ });
+ ctx.restore();
+
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('双稳态 S 曲线 I₀(S, δ_eff)', p2L + pW2 * 0.5, h - 7);
+
+ document.getElementById('dkd10-s-deff').textContent = delEff.toFixed(2) + (bCur.bistable ? ' (>1.73)' : ' (≤1.73)');
+ document.getElementById('dkd10-s-sm').textContent = bCur.bistable ? bCur.sMaxw.toFixed(3) : '无双稳态';
+ document.getElementById('dkd10-s-iu').textContent = cwPts.length === 3 ? cwPts[2].I.toFixed(3) : (cwPts.length ? cwPts[0].I.toFixed(3) : '—');
+ document.getElementById('dkd10-s-il').textContent = cwPts.length === 3 ? cwPts[0].I.toFixed(3) : '—';
+
+ var cap = document.getElementById('dkd10-cap');
+ if (cap) {
+ var msg = !bCur.bistable
+ ? '有效失谐 $\delta_{\text{eff}} = ' + delEff.toFixed(2) + ' \le \sqrt{3}$，处于单稳态区，需增大 $\delta_0$ 或减小 $\Delta_{\text{AMX}}$ 进入双稳态'
+ : (inPlaticon
+ ? '有效失谐 $\delta_{\text{eff}} = ' + delEff.toFixed(2) + '$，泵浦位于 Maxwell 点 $S_M = ' + bCur.sMaxw.toFixed(3) + '$ 邻域（琥珀色区），开关波互锁形成稳定暗脉冲/Platicon！'
+ : (inBistable
+ ? '有效失谐 $\delta_{\text{eff}} = ' + delEff.toFixed(2) + '$，双稳区间为 $[' + bCur.sDown.toFixed(2) + ', ' + bCur.sUp.toFixed(2) + ']$，Maxwell 点为 $S_M = ' + bCur.sMaxw.toFixed(3) + '$'
+ : '当前泵浦落在双稳区外，处于单一 CW 分支'));
+ cap.innerHTML = '<strong>相图诊断：</strong>' + msg + '。';
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([cap]).catch(function() {});
+ }
+ };
+
+ // --- Simulation Grid & Pre-allocated Buffers ---
+ var N = 512, L = 2 * Math.PI, theta, mu;
+ var omegaDisp, steepMu, pInvRe, pInvIm;
+ var tmpRe, tmpIm;
+
+ function allocGrid(newN) {
+ N = newN;
+ theta = new Float64Array(N);
+ mu = new Float64Array(N);
+ for (var i = 0; i < N; i++) {
+ theta[i] = -L / 2 + (L / N) * i;
+ mu[i] = i < N / 2 ? i : i - N;
+ }
+ omegaDisp = new Float64Array(N);
+ steepMu = new Float64Array(N);
+ pInvRe = new Float64Array(N);
+ pInvIm = new Float64Array(N);
+ tmpRe = new Float64Array(N);
+ tmpIm = new Float64Array(N);
+ }
+ allocGrid(512);
+
+ var PRESETS = {
+ platicon: { N: 512, dt0: 0.005, tmax: 28.0, d2: -0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0000, delta0: 4.00, amx: 0.40, imAmp: 0.00, S: 2.08, wTrough: 2.20 },
+ amx_self: { N: 512, dt0: 0.005, tmax: 30.0, d2: -0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0000, delta0: 4.00, amx: 1.40, imAmp: 0.00, S: 1.80, wTrough: 0.00 },
+ im_self: { N: 512, dt0: 0.005, tmax: 30.0, d2: -0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0000, delta0: 4.00, amx: 0.80, imAmp: 0.18, S: 1.80, wTrough: 0.00 },
+ asym: { N: 512, dt0: 0.005, tmax: 28.0, d2: -0.015, d3: -0.0012, d4: 0.0000, s_steep: 0.0020, delta0: 4.00, amx: 0.40, imAmp: 0.00, S: 2.08, wTrough: 1.15 }
+ };
+
+ var params = Object.assign({}, PRESETS.platicon);
+ var currentResult = null, currentNR = null, currentInit = null;
+ var timeHistory = [], minPHistory = [], dtHistory = [];
+ var animHandle = null, isSimTabActive = false;
+
+ function fft(re, im, inv) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) {
+ var bit = n >> 1;
+ for (; j & bit; bit >>= 1) j ^= bit;
+ j ^= bit;
+ if (i < j) {
+ var tr = re[i]; re[i] = re[j]; re[j] = tr;
+ var ti = im[i]; im[i] = im[j]; im[j] = ti;
+ }
+ }
+ var sign = inv ? 1 : -1;
+ for (var len = 2; len <= n; len <<= 1) {
+ var half = len >> 1, ang = sign * 2 * Math.PI / len, wRe = Math.cos(ang), wIm = Math.sin(ang);
+ for (var i2 = 0; i2 < n; i2 += len) {
+ var curRe = 1, curIm = 0;
+ for (var k = 0; k < half; k++) {
+ var u = i2 + k, v = u + half;
+ var tRe = curRe * re[v] - curIm * im[v], tIm = curRe * im[v] + curIm * re[v];
+ re[v] = re[u] - tRe; im[v] = im[u] - tIm;
+ re[u] += tRe; im[u] += tIm;
+ var nr = curRe * wRe - curIm * wIm;
+ curIm = curRe * wIm + curIm * wRe;
+ curRe = nr;
+ }
+ }
+ }
+ if (inv) {
+ for (var i3 = 0; i3 < n; i3++) { re[i3] /= n; im[i3] /= n; }
+ }
+ }
+
+ function buildSymbols() {
+ var d2 = params.d2, d3 = params.d3, d4 = params.d4, delta0 = params.delta0, sSteep = params.s_steep, amx = params.amx;
+ for (var i = 0; i < N; i++) {
+ var m1 = mu[i], m2 = m1 * m1, m3 = m2 * m1, m4 = m2 * m2;
+ var om = delta0 + 0.5 * d2 * m2 - (d3 / 6.0) * m3 - (d4 / 24.0) * m4 - (i === 0 ? amx : 0.0);
+ omegaDisp[i] = om;
+ steepMu[i] = 1.0 - sSteep * m1;
+ var denom = 1.0 + om * om;
+ pInvRe[i] = -1.0 / denom;
+ pInvIm[i] = om / denom;
+ }
+ }
+
+ function buildDarkAnsatz() {
+ var delEff = params.delta0 - params.amx;
+ var pts = solveCWBranches(delEff, params.S);
+ var re = new Float64Array(N), im = new Float64Array(N);
+ if (pts.length < 3) {
+ var pSingle = pts.length ? pts[0] : { I: 0, re: 0, im: 0 };
+ for (var i0 = 0; i0 < N; i0++) { re[i0] = pSingle.re; im[i0] = pSingle.im; }
+ return { valid: false, pts: pts, re: re, im: im, isSelfStart: false };
+ }
+ var pL = pts[0], pU = pts[2];
+ var isSelfStart = (params.wTrough <= 0.02) || (params.imAmp > 0.01);
+ if (isSelfStart) {
+ for (var i1 = 0; i1 < N; i1++) {
+ re[i1] = pU.re + 1e-3 * Math.cos(theta[i1]);
+ im[i1] = pU.im;
+ }
+ return { valid: true, pts: pts, re: re, im: im, isSelfStart: true };
+ }
+ var wFront = Math.max(0.05, Math.sqrt(Math.abs(params.d2) / (2.0 * Math.max(0.5, delEff))) * 1.35);
+ var wt = params.wTrough;
+ for (var i = 0; i < N; i++) {
+ var th = theta[i];
+ var gate = 0.5 * (Math.tanh((th + wt) / wFront) - Math.tanh((th - wt) / wFront));
+ if (wt > 2.30) {
+ gate = gate * (0.55 + 0.45 * Math.cos(2.0 * th));
+ }
+ re[i] = pU.re * (1.0 - gate) + pL.re * gate;
+ im[i] = pU.im * (1.0 - gate) + pL.im * gate;
+ }
+ return { valid: true, pts: pts, re: re, im: im, isSelfStart: false };
+ }
+
+ function evalNonlinear(uRe, uIm, outRe, outIm) {
+ var S = params.S, sSteep = params.s_steep, imAmp = params.imAmp;
+ for (var i = 0; i < N; i++) {
+ var r = uRe[i], m = uIm[i], p2 = r * r + m * m;
+ tmpRe[i] = r * p2;
+ tmpIm[i] = m * p2;
+ }
+ if (Math.abs(sSteep) > 1e-12) {
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var f = steepMu[k];
+ tmpRe[k] *= f;
+ tmpIm[k] *= f;
+ }
+ fft(tmpRe, tmpIm, true);
+ }
+ for (var j = 0; j < N; j++) {
+ var sMod = Math.abs(imAmp) > 1e-9 ? (S * (1.0 + imAmp * Math.cos(theta[j]))) : S;
+ outRe[j] = -tmpIm[j] + sMod;
+ outIm[j] = tmpRe[j];
+ }
+ }
+
+ function evalLinearVel(uRe, uIm, vVel, outRe, outIm) {
+ tmpRe.set(uRe); tmpIm.set(uIm);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var imPart = -omegaDisp[k] + vVel * mu[k];
+ var r = tmpRe[k], m = tmpIm[k];
+ tmpRe[k] = -r - imPart * m;
+ tmpIm[k] = -m + imPart * r;
+ }
+ fft(tmpRe, tmpIm, true);
+ outRe.set(tmpRe); outIm.set(tmpIm);
+ }
+
+ function evalDTheta(uRe, uIm, outRe, outIm) {
+ tmpRe.set(uRe); tmpIm.set(uIm);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var w = mu[k], r = tmpRe[k], m = tmpIm[k];
+ tmpRe[k] = -w * m;
+ tmpIm[k] = w * r;
+ }
+ fft(tmpRe, tmpIm, true);
+ outRe.set(tmpRe); outIm.set(tmpIm);
+ }
+
+ function solveNewtonRaphson(ansatz) {
+ if (!ansatz.valid || ansatz.isSelfStart) {
+ return { converged: false, iters: 0, resNorm: 0, v: 0, re: ansatz.re, im: ansatz.im };
+ }
+ var psiRe = new Float64Array(ansatz.re), psiIm = new Float64Array(ansatz.im);
+ var vVel = 0.0;
+ var pinRe = new Float64Array(N), pinIm = new Float64Array(N);
+ evalDTheta(psiRe, psiIm, pinRe, pinIm);
+ var pinNorm = 0;
+ for (var i = 0; i < N; i++) pinNorm += pinRe[i] * pinRe[i] + pinIm[i] * pinIm[i];
+ pinNorm = Math.sqrt(pinNorm);
+ if (pinNorm > 1e-12) {
+ for (var i2 = 0; i2 < N; i2++) { pinRe[i2] /= pinNorm; pinIm[i2] /= pinNorm; }
+ }
+
+ function innerR(aR, aI, bR, bI) {
+ var s = 0;
+ for (var k = 0; k < N; k++) s += aR[k] * bR[k] + aI[k] * bI[k];
+ return s;
+ }
+
+ var rfRe = new Float64Array(N), rfIm = new Float64Array(N);
+ var nlRe = new Float64Array(N), nlIm = new Float64Array(N);
+ var dthPsiRe = new Float64Array(N), dthPsiIm = new Float64Array(N);
+
+ function evalAugResidual(pR, pI, vC, outfR, outfI) {
+ evalLinearVel(pR, pI, vC, outfR, outfI);
+ evalNonlinear(pR, pI, nlRe, nlIm);
+ for (var k = 0; k < N; k++) { outfR[k] += nlRe[k]; outfI[k] += nlIm[k]; }
+ var rp = 0;
+ for (var j = 0; j < N; j++) {
+ rp += pinRe[j] * (pR[j] - ansatz.re[j]) + pinIm[j] * (pI[j] - ansatz.im[j]);
+ }
+ return rp;
+ }
+
+ function applyPrecond(uR, uI, outR, outI) {
+ tmpRe.set(uR); tmpIm.set(uI);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var r = tmpRe[k], m = tmpIm[k], pr = pInvRe[k], pi = pInvIm[k];
+ tmpRe[k] = r * pr - m * pi;
+ tmpIm[k] = r * pi + m * pr;
+ }
+ fft(tmpRe, tmpIm, true);
+ outR.set(tmpRe); outI.set(tmpIm);
+ }
+
+ var xPreRe = new Float64Array(N), xPreIm = new Float64Array(N);
+ var jLinRe = new Float64Array(N), jLinIm = new Float64Array(N);
+ var sSteep = params.s_steep;
+
+ function applyAugJac(pR, pI, vC, dthR, dthI, dyR, dyI, dyV, outwR, outwI) {
+ applyPrecond(dyR, dyI, xPreRe, xPreIm);
+ evalLinearVel(xPreRe, xPreIm, vC, jLinRe, jLinIm);
+ for (var k = 0; k < N; k++) {
+ var r = pR[k], m = pI[k], xr = xPreRe[k], xi = xPreIm[k];
+ var p2 = r * r + m * m;
+ var sqR = r * r - m * m, sqI = 2 * r * m;
+ tmpRe[k] = 2 * p2 * xr + (sqR * xr + sqI * xi);
+ tmpIm[k] = 2 * p2 * xi + (sqI * xr - sqR * xi);
+ }
+ if (Math.abs(sSteep) > 1e-12) {
+ fft(tmpRe, tmpIm, false);
+ for (var q = 0; q < N; q++) { tmpRe[q] *= steepMu[q]; tmpIm[q] *= steepMu[q]; }
+ fft(tmpRe, tmpIm, true);
+ }
+ for (var j = 0; j < N; j++) {
+ outwR[j] = jLinRe[j] - tmpIm[j] + dyV * dthR[j];
+ outwI[j] = jLinIm[j] + tmpRe[j] + dyV * dthI[j];
+ }
+ return innerR(pinRe, pinIm, xPreRe, xPreIm);
+ }
+
+ function solveGMRES(pR, pI, vC, rhsfR, rhsfI, rhsp, dpsiOutR, dpsiOutI) {
+ evalDTheta(pR, pI, dthPsiRe, dthPsiIm);
+ var beta = Math.sqrt(innerR(rhsfR, rhsfI, rhsfR, rhsfI) + rhsp * rhsp);
+ if (beta < 1e-14) { dpsiOutR.fill(0); dpsiOutI.fill(0); return 0.0; }
+ var maxIt = 70;
+ var VfR = [], VfI = [], Vp = new Float64Array(maxIt + 1);
+ var v0R = new Float64Array(N), v0I = new Float64Array(N);
+ for (var i = 0; i < N; i++) { v0R[i] = rhsfR[i] / beta; v0I[i] = rhsfI[i] / beta; }
+ VfR.push(v0R); VfI.push(v0I); Vp[0] = rhsp / beta;
+
+ var H = Array.from({ length: maxIt + 1 }, function() { return new Float64Array(maxIt); });
+ var g = new Float64Array(maxIt + 1); g[0] = beta;
+ var cs = new Float64Array(maxIt), sn = new Float64Array(maxIt);
+ var mDone = 0;
+
+ for (var j = 0; j < maxIt; j++) {
+ mDone = j + 1;
+ var wR = new Float64Array(N), wI = new Float64Array(N);
+ var wp = applyAugJac(pR, pI, vC, dthPsiRe, dthPsiIm, VfR[j], VfI[j], Vp[j], wR, wI);
+ for (var k = 0; k <= j; k++) {
+ var hij = innerR(wR, wI, VfR[k], VfI[k]) + wp * Vp[k];
+ H[k][j] = hij;
+ for (var n = 0; n < N; n++) { wR[n] -= hij * VfR[k][n]; wI[n] -= hij * VfI[k][n]; }
+ wp -= hij * Vp[k];
+ }
+ var hNext = Math.sqrt(innerR(wR, wI, wR, wI) + wp * wp);
+ H[j + 1][j] = hNext;
+ var vnR = new Float64Array(N), vnI = new Float64Array(N);
+ if (hNext > 1e-15) {
+ for (var n2 = 0; n2 < N; n2++) { vnR[n2] = wR[n2] / hNext; vnI[n2] = wI[n2] / hNext; }
+ Vp[j + 1] = wp / hNext;
+ }
+ VfR.push(vnR); VfI.push(vnI);
+
+ for (var k2 = 0; k2 < j; k2++) {
+ var tmp = cs[k2] * H[k2][j] + sn[k2] * H[k2 + 1][j];
+ H[k2 + 1][j] = -sn[k2] * H[k2][j] + cs[k2] * H[k2 + 1][j];
+ H[k2][j] = tmp;
+ }
+ var den = Math.hypot(H[j][j], H[j + 1][j]);
+ cs[j] = H[j][j] / den; sn[j] = H[j + 1][j] / den;
+ H[j][j] = cs[j] * H[j][j] + sn[j] * H[j + 1][j];
+ H[j + 1][j] = 0;
+ g[j + 1] = -sn[j] * g[j];
+ g[j] = cs[j] * g[j];
+ if (Math.abs(g[j + 1]) / beta < 1e-9) break;
+ }
+
+ var ySol = new Float64Array(mDone);
+ for (var rIdx = mDone - 1; rIdx >= 0; rIdx--) {
+ var acc = g[rIdx];
+ for (var cIdx = rIdx + 1; cIdx < mDone; cIdx++) acc -= H[rIdx][cIdx] * ySol[cIdx];
+ ySol[rIdx] = acc / H[rIdx][rIdx];
+ }
+ var yfR = new Float64Array(N), yfI = new Float64Array(N), yv = 0;
+ for (var m = 0; m < mDone; m++) {
+ var ym = ySol[m];
+ for (var n3 = 0; n3 < N; n3++) { yfR[n3] += ym * VfR[m][n3]; yfI[n3] += ym * VfI[m][n3]; }
+ yv += ym * Vp[m];
+ }
+ applyPrecond(yfR, yfI, dpsiOutR, dpsiOutI);
+ return yv;
+ }
+
+ var dpsiR = new Float64Array(N), dpsiI = new Float64Array(N);
+ var tryR = new Float64Array(N), tryI = new Float64Array(N), tryResR = new Float64Array(N), tryResI = new Float64Array(N);
+ var converged = false, iters = 0, rnorm = 0;
+
+ for (var it = 0; it < 16; it++) {
+ iters = it;
+ var rp = evalAugResidual(psiRe, psiIm, vVel, rfRe, rfIm);
+ rnorm = Math.sqrt(innerR(rfRe, rfIm, rfRe, rfIm) + rp * rp);
+ if (rnorm < 1e-9) { converged = true; break; }
+ for (var q = 0; q < N; q++) { rfRe[q] = -rfRe[q]; rfIm[q] = -rfIm[q]; }
+ var dv = solveGMRES(psiRe, psiIm, vVel, rfRe, rfIm, -rp, dpsiR, dpsiI);
+ var alpha = 1.0;
+ for (var ls = 0; ls < 8; ls++) {
+ for (var n = 0; n < N; n++) { tryR[n] = psiRe[n] + alpha * dpsiR[n]; tryI[n] = psiIm[n] + alpha * dpsiI[n]; }
+ var rpT = evalAugResidual(tryR, tryI, vVel + alpha * dv, tryResR, tryResI);
+ var rnT = Math.sqrt(innerR(tryResR, tryResI, tryResR, tryResI) + rpT * rpT);
+ if (rnT < rnorm) break;
+ alpha *= 0.5;
+ }
+ for (var n2 = 0; n2 < N; n2++) { psiRe[n2] += alpha * dpsiR[n2]; psiIm[n2] += alpha * dpsiI[n2]; }
+ vVel += alpha * dv;
+ }
+
+ if (!converged) {
+ return { converged: false, iters: iters, resNorm: rnorm, v: 0, re: ansatz.re, im: ansatz.im };
+ }
+ return { converged: true, iters: iters, resNorm: rnorm, v: vVel, re: psiRe, im: psiIm };
+ }
+
+ function setupCanvas(id, cssH) {
+ var c = document.getElementById(id), dpr = Math.min(window.devicePixelRatio || 1, 2), cssW = Math.max(10, c.clientWidth || 640);
+ if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+ c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+ }
+ c.style.height = cssH + 'px';
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx: ctx, w: cssW, h: cssH };
+ }
+
+ function drawTimeDomain(re, im, nrRes, initAns, showNR, showInit, showCW) {
+ var r = setupCanvas('canvas-time', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var power = new Float64Array(N), maxP = 1.0;
+ for (var i = 0; i < N; i++) {
+ power[i] = re[i] * re[i] + im[i] * im[i];
+ if (power[i] > maxP) maxP = power[i];
+ }
+ if (initAns && initAns.pts && initAns.pts.length) {
+ var topI = initAns.pts[initAns.pts.length - 1].I;
+ if (topI > maxP) maxP = topI;
+ }
+ var xScale = w / (2 * Math.PI), yScale = (h - 28) / (maxP * 1.15);
+ ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
+ ctx.fillStyle = '#888780'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ var ticks = [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI], labels = ['-π', '-π/2', '0', 'π/2', 'π'];
+ for (var t = 0; t < ticks.length; t++) ctx.fillText(labels[t], (ticks[t] + Math.PI) * xScale, h - 6);
+
+ if (showCW && initAns && initAns.pts && initAns.pts.length >= 3) {
+ var ilY = h - 20 - initAns.pts[0].I * yScale;
+ var iuY = h - 20 - initAns.pts[2].I * yScale;
+ ctx.strokeStyle = '#0F6E56'; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+ ctx.beginPath(); ctx.moveTo(0, ilY); ctx.lineTo(w, ilY); ctx.stroke();
+ ctx.strokeStyle = '#64748b';
+ ctx.beginPath(); ctx.moveTo(0, iuY); ctx.lineTo(w, iuY); ctx.stroke();
+ ctx.setLineDash([]);
+ }
+
+ ctx.strokeStyle = '#378ADD'; ctx.lineWidth = 2.1; ctx.beginPath();
+ for (var j = 0; j < N; j++) { var px = (theta[j] + Math.PI) * xScale, py = h - 20 - power[j] * yScale; if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+ ctx.stroke();
+
+ if (showNR && nrRes && nrRes.converged) {
+ ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.beginPath();
+ for (var k0 = 0; k0 < N; k0++) {
+ var px0 = (theta[k0] + Math.PI) * xScale, py0 = h - 20 - (nrRes.re[k0] * nrRes.re[k0] + nrRes.im[k0] * nrRes.im[k0]) * yScale;
+ if (k0 === 0) ctx.moveTo(px0, py0); else ctx.lineTo(px0, py0);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+ if (showInit && initAns && initAns.valid) {
+ ctx.strokeStyle = '#EF9F27'; ctx.lineWidth = 1.4; ctx.setLineDash([2, 2]); ctx.beginPath();
+ for (var k = 0; k < N; k++) {
+ var px2 = (theta[k] + Math.PI) * xScale, py2 = h - 20 - (initAns.re[k] * initAns.re[k] + initAns.im[k] * initAns.im[k]) * yScale;
+ if (k === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+ }
+
+ function drawFreqDomain(re, im) {
+ var r = setupCanvas('canvas-freq', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var fRe = new Float64Array(re), fIm = new Float64Array(im); fft(fRe, fIm, false);
+ var half = N >> 1, dbArr = new Float64Array(N), realMax = -200;
+ for (var i = 0; i < N; i++) {
+ var si = (i + half) % N, p = (fRe[si] * fRe[si] + fIm[si] * fIm[si]) / (N * N), db = p > 1e-16 ? 10 * Math.log10(p) : -120;
+ dbArr[i] = db; if (db > realMax) realMax = db;
+ }
+ var dbMax = realMax + 5, dbMin = realMax - 80, span = Math.min(130, half - 1), sIdx = half - span, eIdx = half + span;
+ var xScale = w / (eIdx - sIdx + 1), yScale = (h - 28) / (dbMax - dbMin);
+ ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
+ for (var k = sIdx; k <= eIdx; k++) {
+ var px = (k - sIdx) * xScale, py = h - 20 - Math.max(0, dbArr[k] - dbMin) * yScale, isC = (k === half);
+ ctx.strokeStyle = isC ? '#e11d48' : '#d97706'; ctx.lineWidth = isC ? 2 : 1;
+ ctx.beginPath(); ctx.moveTo(px, h - 20); ctx.lineTo(px, py); ctx.stroke();
+ }
+ }
+
+ function drawConvergence(tHist, minHist, dHist) {
+ var r = setupCanvas('canvas-conv', 135), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ if (!minHist || minHist.length < 2) {
+ ctx.fillStyle = '#888780'; ctx.font = '12px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText('点击「NR求解 + RK4验证」观察暗谷最小光强与自适应步长演化', w / 2, h / 2);
+ return;
+ }
+ var padL = 44, padR = 44, padT = 12, padB = 22, pw = w - padL - padR, ph = h - padT - padB;
+ var yMin = 0, yMax = 0.5, dtMax = 1e-6;
+ for (var i = 0; i < minHist.length; i++) {
+ if (minHist[i] > yMax) yMax = minHist[i];
+ if (dHist[i] > dtMax) dtMax = dHist[i];
+ }
+ yMax = Math.max(0.5, yMax * 1.15);
+ var tEnd = Math.max(1.0, tHist[tHist.length - 1]);
+
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.5; ctx.font = '9.5px monospace';
+ for (var g = 0; g <= 2; g++) {
+ var yv = yMin + (g / 2) * (yMax - yMin), py = padT + ph * (1 - g / 2);
+ ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+ ctx.fillStyle = '#0F6E56'; ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(2), padL - 5, py + 3);
+ ctx.fillStyle = '#d97706'; ctx.textAlign = 'left'; ctx.fillText(((g / 2) * dtMax * 1.15).toFixed(4), w - padR + 5, py + 3);
+ }
+ ctx.fillStyle = '#888780'; ctx.textAlign = 'center';
+ ctx.fillText('慢时间 t ∈ [0, ' + tEnd.toFixed(1) + ']', padL + pw * 0.5, h - 5);
+
+ ctx.strokeStyle = 'rgba(239, 159, 39, 0.75)'; ctx.lineWidth = 1.4; ctx.beginPath();
+ for (var j2 = 0; j2 < dHist.length; j2++) {
+ var px2 = padL + (tHist[j2] / tEnd) * pw, py2 = padT + ph * (1 - dHist[j2] / (dtMax * 1.15));
+ if (j2 === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#0F6E56'; ctx.lineWidth = 2.0; ctx.beginPath();
+ for (var j = 0; j < minHist.length; j++) {
+ var px = padL + (tHist[j] / tEnd) * pw, py = padT + ph * (1 - (minHist[j] - yMin) / (yMax - yMin));
+ if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+ }
+
+ function updateMetrics(re, im, nrRes, initAns) {
+ var minP = Infinity, maxP = 0;
+ for (var i = 0; i < N; i++) {
+ var p = re[i] * re[i] + im[i] * im[i];
+ if (p < minP) minP = p;
+ if (p > maxP) maxP = p;
+ }
+ var midLevel = (initAns && initAns.pts && initAns.pts.length >= 3) ? 0.5 * (initAns.pts[0].I + initAns.pts[2].I) : 0.5 * (minP + maxP);
+ var nDips = 0, nSepPulses = 0;
+ for (var j = 1; j < N - 1; j++) {
+ var p0 = re[j - 1] * re[j - 1] + im[j - 1] * im[j - 1];
+ var pc = re[j] * re[j] + im[j] * im[j];
+ var p1 = re[j + 1] * re[j + 1] + im[j + 1] * im[j + 1];
+ if (pc < p0 && pc <= p1 && pc < midLevel) nDips++;
+ if (p0 >= midLevel && pc < midLevel) nSepPulses++;
+ }
+ var fR = new Float64Array(re), fI = new Float64Array(im);
+ fft(fR, fI, false);
+ var pPump = fR[0] * fR[0] + fI[0] * fI[0], pTot = pPump;
+ for (var k = 1; k < N; k++) pTot += fR[k] * fR[k] + fI[k] * fI[k];
+ var combFrac = pTot > 1e-12 ? ((pTot - pPump) / pTot) * 100.0 : 0.0;
+
+ document.getElementById('m-nr').textContent = nrRes ? (nrRes.converged ? (nrRes.resNorm.toExponential(1) + ' (' + nrRes.iters + '步)') : (initAns && initAns.isSelfStart ? '自启动模式' : '未收敛(RK4演化)')) : '—';
+ document.getElementById('m-vel').textContent = nrRes && nrRes.converged ? ((nrRes.v >= 0 ? '+' : '') + nrRes.v.toFixed(4)) : '0.0000';
+ document.getElementById('m-iuil').textContent = (initAns && initAns.pts && initAns.pts.length >= 3) ? (initAns.pts[2].I.toFixed(2) + ' / ' + initAns.pts[0].I.toFixed(2)) : '无双稳';
+ document.getElementById('m-minp').textContent = minP.toFixed(3);
+ document.getElementById('m-dips').textContent = combFrac > 1.0 ? (Math.max(1, nSepPulses) + ' 脉冲 / ' + Math.max(1, nDips) + ' 谷') : '0 (均匀CW)';
+ document.getElementById('m-eff').textContent = combFrac.toFixed(1) + '%';
+
+ var vEl = document.getElementById('dkpVerdict');
+ vEl.classList.remove('platicon', 'amx', 'collapsed');
+ document.getElementById('dkpChipNR').textContent = nrRes && nrRes.converged ? ('NR: ' + nrRes.iters + ' 步 (' + nrRes.resNorm.toExponential(1) + ')') : (initAns && initAns.isSelfStart ? (params.imAmp > 0.01 ? 'CW+IM 自启动' : 'CW+AMX 自启动') : 'RK4IP 动力学演进');
+ document.getElementById('dkpChipEff').textContent = '梳齿能量占比 η = ' + combFrac.toFixed(1) + '%';
+
+ if (combFrac < 1.0) {
+ vEl.classList.add('collapsed');
+ document.getElementById('dkpVTitle').textContent = '暗脉冲未维持 / 退化为均匀 CW 稳态（η < 1%）';
+ document.getElementById('dkpVSub').textContent = '当前参数未进入双稳互锁或自启动起梳区间，请调整 Δ_AMX、m_IM 或 S';
+ } else if (initAns && initAns.isSelfStart) {
+ vEl.classList.add('amx');
+ document.getElementById('dkpVTitle').textContent = (params.imAmp > 0.01 ? 'CW + 强度调制（IM）与 AMX 自启动暗脉冲光频梳' : 'CW + AMX 失谐自启动暗脉冲光频梳') + '（η = ' + combFrac.toFixed(1) + '%）';
+ document.getElementById('dkpVSub').textContent = '从均匀 CW 态施加微弱种子并结合 Δ_AMX / 调制泵浦，自发建立多齿暗脉冲光频梳';
+ } else if (nSepPulses >= 2) {
+ vEl.classList.add('platicon');
+ document.getElementById('dkpVTitle').textContent = '独立多脉冲暗孤子态（' + nSepPulses + ' 个独立暗孤子 · η = ' + combFrac.toFixed(1) + '%）';
+ document.getElementById('dkpVSub').textContent = '初始半谷宽 θ_w 过宽（失配于单孤子平衡宽度），腔内分裂为 ' + nSepPulses + ' 个由上支平台隔开的独立暗脉冲';
+ } else if (nDips >= 2) {
+ vEl.classList.add('platicon');
+ document.getElementById('dkpVTitle').textContent = '宽平顶 Platicon 锁定态（底部波纹 N = ' + nDips + ' · η = ' + combFrac.toFixed(1) + '%）';
+ document.getElementById('dkpVSub').textContent = '显式计入 Δ_AMX 失谐量与开关波互锁，形成平顶暗凹陷与高效率双峰“蝙蝠耳”频谱';
+ } else {
+ document.getElementById('dkpVTitle').textContent = '单谷暗孤子锁定态（Single Dark Soliton · η = ' + combFrac.toFixed(1) + '%）';
+ document.getElementById('dkpVSub').textContent = '在显式 Δ_AMX 失谐与开关波平衡下锁定为单谷暗脉冲';
+ }
+ }
+
+ function runSimulation() {
+ if (animHandle) cancelAnimationFrame(animHandle);
+ buildSymbols();
+ var ansatz = buildDarkAnsatz();
+ currentInit = ansatz;
+ var nrRes = solveNewtonRaphson(ansatz);
+ currentNR = nrRes;
+
+ var re = new Float64Array(nrRes.re), im = new Float64Array(nrRes.im);
+ var usePert = document.getElementById('chk-pert') && document.getElementById('chk-pert').checked;
+ if (usePert) {
+ for (var i = 0; i < N; i++) {
+ re[i] += 1e-4 * Math.cos(2.0 * theta[i]);
+ }
+ }
+
+ var vVel = nrRes.v;
+ var linRateIm = new Float64Array(N);
+ for (var k = 0; k < N; k++) linRateIm[k] = -omegaDisp[k] + vVel * mu[k];
+
+ var uIRe = new Float64Array(N), uIIm = new Float64Array(N);
+ var k1Re = new Float64Array(N), k1Im = new Float64Array(N);
+ var k2Re = new Float64Array(N), k2Im = new Float64Array(N);
+ var k3Re = new Float64Array(N), k3Im = new Float64Array(N);
+ var k4Re = new Float64Array(N), k4Im = new Float64Array(N);
+ var stRe = new Float64Array(N), stIm = new Float64Array(N);
+ var cRe = new Float64Array(N), cIm = new Float64Array(N);
+ var mRe = new Float64Array(N), mIm = new Float64Array(N);
+ var fRe = new Float64Array(N), fIm = new Float64Array(N);
+
+ function applyLinHalf(inR, inI, h, outR, outI) {
+ outR.set(inR); outI.set(inI);
+ fft(outR, outI, false);
+ var ea = Math.exp(-0.5 * h);
+ for (var q = 0; q < N; q++) {
+ var ph = linRateIm[q] * (0.5 * h), c = ea * Math.cos(ph), s = ea * Math.sin(ph);
+ var r = outR[q], m = outI[q];
+ outR[q] = r * c - m * s;
+ outI[q] = r * s + m * c;
+ }
+ fft(outR, outI, true);
+ }
+
+ function rk4ipStep(inR, inI, h, outR, outI) {
+ applyLinHalf(inR, inI, h, uIRe, uIIm);
+ evalNonlinear(inR, inI, stRe, stIm);
+ applyLinHalf(stRe, stIm, h, k1Re, k1Im);
+
+ for (var a = 0; a < N; a++) { stRe[a] = uIRe[a] + 0.5 * h * k1Re[a]; stIm[a] = uIIm[a] + 0.5 * h * k1Im[a]; }
+ evalNonlinear(stRe, stIm, k2Re, k2Im);
+
+ for (var b = 0; b < N; b++) { stRe[b] = uIRe[b] + 0.5 * h * k2Re[b]; stIm[b] = uIIm[b] + 0.5 * h * k2Im[b]; }
+ evalNonlinear(stRe, stIm, k3Re, k3Im);
+
+ for (var c = 0; c < N; c++) { stRe[c] = uIRe[c] + h * k3Re[c]; stIm[c] = uIIm[c] + h * k3Im[c]; }
+ applyLinHalf(stRe, stIm, h, outR, outI);
+ evalNonlinear(outR, outI, k4Re, k4Im);
+
+ var h6 = h / 6.0;
+ for (var d = 0; d < N; d++) {
+ stRe[d] = uIRe[d] + h6 * (k1Re[d] + 2 * k2Re[d] + 2 * k3Re[d]);
+ stIm[d] = uIIm[d] + h6 * (k1Im[d] + 2 * k2Im[d] + 2 * k3Im[d]);
+ }
+ applyLinHalf(stRe, stIm, h, outR, outI);
+ for (var e = 0; e < N; e++) {
+ outR[e] += h6 * k4Re[e];
+ outI[e] += h6 * k4Im[e];
+ }
+ }
+
+ var adaptiveRK = (params.adaptiveRK !== false);
+ var tCurr = 0.0, tMax = params.tmax, dtCurr = params.dt0, tolRK = 2.5e-5;
+ timeHistory = [0];
+ var mp0 = Infinity; for (var i0 = 0; i0 < N; i0++) { var p0 = re[i0] * re[i0] + im[i0] * im[i0]; if (p0 < mp0) mp0 = p0; }
+ minPHistory = [mp0];
+ dtHistory = [dtCurr];
+
+ var btn = document.getElementById('btn-run'), st = document.getElementById('status-msg');
+ btn.disabled = true; btn.textContent = 'RK4 验证中...';
+
+ function tick() {
+ var stepsThisFrame = N >= 1024 ? 18 : 36;
+ var done = 0;
+ while (done < stepsThisFrame && tCurr < tMax - 1e-7) {
+ if (!adaptiveRK) {
+ var hMan = Math.min(params.dt0, tMax - tCurr);
+ if (hMan <= 1e-7) { tCurr = tMax; break; }
+ rk4ipStep(re, im, hMan, cRe, cIm);
+ var mnM = Infinity;
+ for (var qm = 0; qm < N; qm++) {
+ re[qm] = cRe[qm]; im[qm] = cIm[qm];
+ var pm = re[qm] * re[qm] + im[qm] * im[qm];
+ if (pm < mnM) mnM = pm;
+ }
+ tCurr += hMan;
+ timeHistory.push(tCurr);
+ minPHistory.push(mnM);
+ dtHistory.push(hMan);
+ done++;
+ continue;
+ }
+ var accepted = false;
+ for (var tries = 0; tries < 6; tries++) {
+ var h = Math.min(dtCurr, tMax - tCurr);
+ if (h <= 1e-7) { tCurr = tMax; accepted = true; break; }
+ rk4ipStep(re, im, h, cRe, cIm);
+ rk4ipStep(re, im, 0.5 * h, mRe, mIm);
+ rk4ipStep(mRe, mIm, 0.5 * h, fRe, fIm);
+ var dSq = 0, nSq = 1e-18;
+ for (var q = 0; q < N; q++) {
+ var dr = fRe[q] - cRe[q], di = fIm[q] - cIm[q];
+ dSq += dr * dr + di * di;
+ nSq += fRe[q] * fRe[q] + fIm[q] * fIm[q];
+ }
+ var err = Math.sqrt(dSq / nSq);
+ if (err <= 2.0 * tolRK || h <= 1.5e-4) {
+ var mnP = Infinity;
+ for (var q2 = 0; q2 < N; q2++) {
+ re[q2] = (16.0 / 15.0) * fRe[q2] - (1.0 / 15.0) * cRe[q2];
+ im[q2] = (16.0 / 15.0) * fIm[q2] - (1.0 / 15.0) * cIm[q2];
+ var p2 = re[q2] * re[q2] + im[q2] * im[q2];
+ if (p2 < mnP) mnP = p2;
+ }
+ tCurr += h;
+ timeHistory.push(tCurr);
+ minPHistory.push(mnP);
+ dtHistory.push(h);
+ var fac = err > 1e-14 ? Math.min(1.5, Math.max(0.5, 0.9 * Math.pow(tolRK / err, 0.2))) : 1.4;
+ dtCurr = Math.min(0.03, Math.max(1.5e-4, h * fac));
+ accepted = true;
+ break;
+ } else {
+ dtCurr = Math.max(1.5e-4, 0.7 * h * Math.pow(tolRK / Math.max(err, 1e-14), 0.25));
+ }
+ }
+ if (!accepted) break;
+ done++;
+ }
+
+ currentResult = { re: re, im: im };
+ drawTimeDomain(re, im, nrRes, ansatz, document.getElementById('chk-nr').checked, document.getElementById('chk-init').checked, document.getElementById('chk-cw').checked);
+ drawFreqDomain(re, im);
+ drawConvergence(timeHistory, minPHistory, dtHistory);
+ updateMetrics(re, im, nrRes, ansatz);
+ st.textContent = 'Stage 1 NR(Δ_AMX=' + params.amx.toFixed(2) + '): ' + (nrRes.converged ? ('收敛 (' + nrRes.iters + ' 步, res=' + nrRes.resNorm.toExponential(1) + ')') : (ansatz.isSelfStart ? '自启动初值演进' : 'RK4IP 门初值演进')) + ' | Stage 2 自适应 RK4IP (' + (usePert ? '含微扰源' : '无外加扰动') + '): t = ' + tCurr.toFixed(1) + ' / ' + tMax.toFixed(1) + ' (N=' + N + ')';
+
+ if (tCurr < tMax - 1e-7) {
+ animHandle = requestAnimationFrame(tick);
+ } else {
+ btn.disabled = false;
+ btn.textContent = '▶ NR求解 + RK4验证';
+ }
+ }
+ animHandle = requestAnimationFrame(tick);
+ }
+
+ function redrawAll() {
+ buildSymbols();
+ var ans = currentInit || buildDarkAnsatz();
+ var res = currentResult || { re: ans.re, im: ans.im };
+ drawTimeDomain(res.re, res.im, currentNR, ans, document.getElementById('chk-nr').checked, document.getElementById('chk-init').checked, document.getElementById('chk-cw').checked);
+ drawFreqDomain(res.re, res.im);
+ drawConvergence(timeHistory, minPHistory, dtHistory);
+ updateMetrics(res.re, res.im, currentNR, ans);
+ }
+
+ window.dkpSetAdaptiveMode = function(mode) {
+ var isAuto = (mode === 'auto');
+ params.adaptiveRK = isAuto;
+ var lbl = document.getElementById('val-adapMode10');
+ if (lbl) lbl.textContent = isAuto ? '自动开启' : '手动固定';
+ document.querySelectorAll('#dkp-adapopts .dkp-n-btn').forEach(function(b) {
+ b.classList.toggle('active', b.dataset.adap === mode);
+ });
+ triggerOrPreview10();
+ };
+
+ window.dkpSetGridN = function(newN) {
+ allocGrid(newN);
+ params.N = newN;
+ document.getElementById('val-Ngrid').textContent = String(newN);
+ document.querySelectorAll('#dkp-nopts .dkp-n-btn').forEach(function(b) {
+ b.classList.toggle('active', Number(b.dataset.n) === newN);
+ });
+ triggerOrPreview10();
+ };
+
+ function applyPreset(name) {
+ var pr = PRESETS[name]; if (!pr) return;
+ document.querySelectorAll('.dkp-preset-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.preset === name); });
+ Object.assign(params, pr);
+ if (N !== params.N) allocGrid(params.N);
+ document.getElementById('val-Ngrid').textContent = String(params.N);
+ document.querySelectorAll('#dkp-nopts .dkp-n-btn').forEach(function(b) {
+ b.classList.toggle('active', Number(b.dataset.n) === params.N);
+ });
+ document.getElementById('slider-dt').value = params.dt0; document.getElementById('val-dt').textContent = params.dt0.toFixed(3);
+ document.getElementById('slider-tmax').value = params.tmax; document.getElementById('val-tmax').textContent = params.tmax.toFixed(1);
+ document.getElementById('slider-d2').value = params.d2; document.getElementById('val-d2').textContent = params.d2.toFixed(3);
+ document.getElementById('slider-amx').value = params.amx; document.getElementById('val-amx').textContent = params.amx.toFixed(2);
+ document.getElementById('slider-im').value = params.imAmp; document.getElementById('val-im').textContent = params.imAmp.toFixed(2);
+ document.getElementById('slider-d3').value = params.d3; document.getElementById('val-d3').textContent = params.d3.toFixed(4);
+ document.getElementById('slider-d4').value = params.d4; document.getElementById('val-d4').textContent = params.d4.toFixed(4);
+ document.getElementById('slider-s').value = params.s_steep; document.getElementById('val-s').textContent = params.s_steep.toFixed(4);
+ document.getElementById('slider-delta').value = params.delta0; document.getElementById('val-delta').textContent = params.delta0.toFixed(1);
+ document.getElementById('slider-S').value = params.S; document.getElementById('val-S').textContent = params.S.toFixed(2);
+ document.getElementById('slider-wt').value = params.wTrough; document.getElementById('val-wt').textContent = params.wTrough.toFixed(2);
+ triggerOrPreview10();
+ }
+
+ window.dkpSetAutoRun = function(mode) {
+ var isAuto = (mode === 'auto');
+ params.autoRun = isAuto;
+ var lbl = document.getElementById('val-autoRun10');
+ if (lbl) lbl.textContent = isAuto ? '自动开始' : '手动触发';
+ document.querySelectorAll('#dkp-autorunopts .dkp-n-btn').forEach(function(b) {
+ b.classList.toggle('active', b.dataset.autorun === mode);
+ });
+ if (isAuto) runSimulation();
+ };
+
+ function triggerOrPreview10() {
+ if (params.autoRun !== false) {
+ runSimulation();
+ } else {
+ if (animHandle) cancelAnimationFrame(animHandle);
+ currentResult = null;
+ currentNR = null;
+ currentInit = null;
+ timeHistory = [];
+ minPHistory = [];
+ dtHistory = [];
+ redrawAll();
+ var st = document.getElementById('status-msg');
+ if (st) st.textContent = '参数已更新（手动模式）：点击「▶ NR求解 + RK4验证」开始传输演化';
+ }
+ }
+
+ function bind(id, key, fmt) {
+ var s = document.getElementById('slider-' + id), l = document.getElementById('val-' + id);
+ s.addEventListener('input', function() {
+ params[key] = parseFloat(s.value);
+ l.textContent = fmt(params[key]);
+ document.querySelectorAll('.dkp-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+ triggerOrPreview10();
+ });
+ }
+ bind('dt', 'dt0', function(v) { return v.toFixed(3); });
+ bind('tmax', 'tmax', function(v) { return v.toFixed(1); });
+ bind('d2', 'd2', function(v) { return v.toFixed(3); });
+ bind('amx', 'amx', function(v) { return v.toFixed(2); });
+ bind('im', 'imAmp', function(v) { return v.toFixed(2); });
+ bind('d3', 'd3', function(v) { return v.toFixed(4); });
+ bind('d4', 'd4', function(v) { return v.toFixed(4); });
+ bind('s', 's_steep', function(v) { return v.toFixed(4); });
+ bind('delta', 'delta0', function(v) { return v.toFixed(1); });
+ bind('S', 'S', function(v) { return v.toFixed(2); });
+ bind('wt', 'wTrough', function(v) { return v.toFixed(2); });
+
+ document.querySelectorAll('.dkp-preset-btn').forEach(function(btn) {
+ btn.addEventListener('click', function() { applyPreset(btn.dataset.preset); });
+ });
+
+ document.getElementById('btn-run').addEventListener('click', runSimulation);
+ document.getElementById('btn-reset').addEventListener('click', function() { applyPreset('platicon'); });
+ document.getElementById('chk-nr').addEventListener('change', redrawAll);
+ document.getElementById('chk-init').addEventListener('change', redrawAll);
+ document.getElementById('chk-cw').addEventListener('change', redrawAll);
+ document.getElementById('chk-pert').addEventListener('change', triggerOrPreview10);
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active');
+ document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); }); document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+ isSimTabActive = (btn.dataset.panel === 'simulation');
+ if (isSimTabActive) {
+ if (!currentResult) setTimeout(runSimulation, 30);
+ else setTimeout(redrawAll, 30);
+ } else if (btn.dataset.panel === 'derivation' && window.dkd10Draw) {
+ setTimeout(window.dkd10Draw, 30);
+ }
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+ });
+ });
+
+ window.addEventListener('resize', function() {
+ if (isSimTabActive) redrawAll();
+ if (document.getElementById('panel-derivation').classList.contains('active') && window.dkd10Draw) window.dkd10Draw();
+ });
+})();
+</script>
+</body>
+</html>

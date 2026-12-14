@@ -10,24 +10,25 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
 <style>
-.ftir-sim { font-family:inherit; background:var(--c-bg); border:0.5px solid var(--c-border); border-radius:var(--radius-lg); overflow:hidden; }
+.ftir-sim { font-family:inherit; background:var(--c-bg); border:0.5px solid var(--c-border); border-radius:var(--radius-lg); overflow:hidden; width:100%; min-width:0; }
 .ftir-sim input[type="range"].amber-slider::-webkit-slider-thumb { background:var(--c-amber-400); }
-.ftir-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.5rem; padding:0.75rem; }
-.ftir-metric { border-radius:var(--radius); background:var(--c-bg-sec); border:0.5px solid var(--c-border); padding:0.5rem 0.6rem; }
+.ftir-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:0.5rem; padding:0.75rem; min-width:0; }
+.ftir-metric { border-radius:var(--radius); background:var(--c-bg-sec); border:0.5px solid var(--c-border); padding:0.5rem 0.65rem; min-width:0; }
 .ftir-metric-label { font-size:11px; text-transform:uppercase; letter-spacing:0.04em; color:var(--c-text-hint); }
 .ftir-metric-val { margin-top:3px; display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
 .ftir-metric-val .num { font-family:"SF Mono","Fira Code",Consolas,monospace; font-weight:600; font-size:1rem; color:var(--c-purple-600); }
 .ftir-metric-val .unit { font-size:0.7rem; font-family:"SF Mono",monospace; color:var(--c-text-hint); }
-.ftir-layout { display:grid; grid-template-columns:300px 1fr; gap:0.75rem; padding:0 0.75rem 0.75rem; }
-@media (max-width:900px) { .ftir-layout { grid-template-columns:1fr; } }
-.ftir-left-col { display:flex; flex-direction:column; gap:0.75rem; }
-.ftir-sidebar { background:var(--c-bg-sec); border:0.5px solid var(--c-border); border-radius:var(--radius); padding:0.85rem; display:flex; flex-direction:column; gap:0.7rem; }
+.ftir-layout { display:grid; grid-template-columns:292px minmax(0,1fr); gap:0.75rem; padding:0 0.75rem 0.75rem; align-items:start; width:100%; min-width:0; }
+@media (max-width:900px) { .ftir-layout { grid-template-columns:minmax(0,1fr); padding:0 0.6rem 0.65rem; } }
+.ftir-left-col { display:flex; flex-direction:column; gap:0.75rem; min-width:0; width:100%; }
+.ftir-sidebar { background:var(--c-bg-sec); border:0.5px solid var(--c-border); border-radius:var(--radius); padding:0.8rem; display:flex; flex-direction:column; gap:0.65rem; min-width:0; width:100%; }
 .ftir-sidebar h3 { font-size:0.8rem; font-weight:600; color:var(--c-text); margin:0; }
-.ftir-sidebar .ctrl-group { display:flex; flex-direction:column; gap:5px; }
-.ftir-sidebar .ctrl-row { display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:var(--c-text-sec); }
-.ftir-sidebar .ctrl-row .val { font-family:"SF Mono",monospace; font-weight:600; color:var(--c-purple-600); font-size:0.72rem; }
+.ftir-sidebar .ctrl-group { display:flex; flex-direction:column; gap:5px; min-width:0; width:100%; }
+.ftir-sidebar .ctrl-row { display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:var(--c-text-sec); gap:6px; }
+.ftir-sidebar .ctrl-row .val { font-family:"SF Mono",monospace; font-weight:600; color:var(--c-purple-600); font-size:0.72rem; flex-shrink:0; }
 .ftir-sidebar .hint-row { display:flex; justify-content:space-between; font-size:10px; font-family:"SF Mono",monospace; color:var(--c-text-hint); }
-.ftir-btn { padding:5px 7px; font-size:0.68rem; font-weight:500; border-radius:var(--radius); border:0.5px solid var(--c-border-2); background:var(--c-bg); color:var(--c-text-sec); cursor:pointer; transition:all 0.15s; text-align:left; font-family:inherit; }
+.ftir-sidebar input[type="range"] { width:100%; min-width:0; display:block; }
+.ftir-btn { padding:5px 7px; font-size:0.68rem; font-weight:500; border-radius:var(--radius); border:0.5px solid var(--c-border-2); background:var(--c-bg); color:var(--c-text-sec); cursor:pointer; transition:all 0.15s; text-align:left; font-family:inherit; min-width:0; }
 .ftir-btn:hover { border-color:var(--c-purple-400); color:var(--c-purple-600); }
 .ftir-btn.active-coh { background:var(--c-purple-50); border-color:var(--c-purple-400); color:var(--c-purple-600); font-weight:600; }
 .ftir-btn.active-inc { background:var(--c-amber-50); border-color:var(--c-amber-400); color:var(--c-amber-600); font-weight:600; }
@@ -36,31 +37,41 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 .ftir-btn-full { grid-column:1/-1; }
 .ftir-btn-center { text-align:center; }
 .ftir-btn .sub { display:block; font-size:9px; opacity:0.65; font-family:"SF Mono",monospace; }
-.btn-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-.btn-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
-.btn-grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:5px; }
+.btn-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.btn-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.btn-grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
 .ftir-section-label { font-size:10px; font-family:"SF Mono",monospace; text-transform:uppercase; color:var(--c-text-hint); margin-top:4px; }
 .ftir-section-label.warm { color:var(--c-amber-600); }
-.ftir-sidebar .scan-box { border-radius:var(--radius); background:var(--c-bg); border:0.5px solid var(--c-border); padding:0.6rem; display:flex; flex-direction:column; gap:5px; }
+.ftir-sidebar .scan-box { border-radius:var(--radius); background:var(--c-bg); border:0.5px solid var(--c-border); padding:0.6rem; display:flex; flex-direction:column; gap:5px; min-width:0; }
 .ftir-sidebar .scan-box .btn-row { display:flex; gap:5px; }
 .ftir-sidebar .scan-box .btn-row .ftir-btn { flex:1; text-align:center; }
 .ftir-sidebar .scan-box .btn-primary { background:var(--c-purple-600); color:#fff; font-weight:600; border-color:var(--c-purple-600); }
 .ftir-sidebar .scan-box .btn-primary.scanning { background:#e11d48; border-color:#e11d48; }
-.ftir-sidebar .inc-box { border-radius:var(--radius); background:var(--c-amber-50); border:0.5px solid var(--c-amber-100); padding:0.6rem; display:flex; flex-direction:column; gap:5px; }
+.ftir-sidebar .inc-box { border-radius:var(--radius); background:var(--c-amber-50); border:0.5px solid var(--c-amber-100); padding:0.6rem; display:flex; flex-direction:column; gap:5px; min-width:0; }
 .ftir-sidebar .inc-box .reseed-btn { font-size:10px; padding:2px 8px; border-radius:4px; background:var(--c-bg); color:var(--c-amber-600); border:0.5px solid var(--c-amber-100); cursor:pointer; }
 .ftir-sidebar .ctrl-divider { border-top:0.5px solid var(--c-border); padding-top:6px; }
 .ftir-sidebar .reset-link { font-size:0.68rem; color:var(--c-text-hint); cursor:pointer; background:none; border:none; }
-.ftir-charts-col { display:flex; flex-direction:column; gap:0.75rem; }
-.ftir-canvas-card { background:var(--c-bg-sec); border:0.5px solid var(--c-border); border-radius:var(--radius); padding:0.65rem; }
+.ftir-charts-col { display:flex; flex-direction:column; gap:0.75rem; min-width:0; width:100%; }
+.ftir-canvas-card { background:var(--c-bg-sec); border:0.5px solid var(--c-border); border-radius:var(--radius); padding:0.65rem; min-width:0; width:100%; }
 .ftir-canvas-card .header-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem; flex-wrap:wrap; gap:4px; }
-.ftir-canvas-card .title-row { display:flex; align-items:center; gap:5px; }
-.ftir-canvas-card .badge { font-size:10px; font-family:"SF Mono",monospace; font-weight:700; padding:2px 5px; border-radius:3px; }
+.ftir-canvas-card .title-row { display:flex; align-items:center; gap:5px; min-width:0; }
+.ftir-canvas-card .badge { font-size:10px; font-family:"SF Mono",monospace; font-weight:700; padding:2px 5px; border-radius:3px; flex-shrink:0; }
 .ftir-canvas-card .title { font-size:0.78rem; font-weight:600; color:var(--c-text); }
 .ftir-canvas-card .opd-badge { font-size:10px; font-family:"SF Mono",monospace; color:var(--c-amber-600); background:var(--c-amber-50); padding:1px 6px; border-radius:3px; border:0.5px solid var(--c-amber-100); }
-.ftir-canvas-wrap { position:relative; width:100%; border-radius:var(--radius); background:#faf9f7; border:0.5px solid var(--c-border); overflow:hidden; }
-.ftir-canvas-wrap.draggable { cursor:ew-resize; }
+.ftir-canvas-wrap { position:relative; width:100%; min-width:0; border-radius:var(--radius); background:#faf9f7; border:0.5px solid var(--c-border); overflow:hidden; }
+.ftir-canvas-wrap.cv-a { height:215px; }
+.ftir-canvas-wrap.cv-b { height:180px; }
+.ftir-canvas-wrap.cv-c { height:200px; }
+.ftir-canvas-wrap.cv-d { height:200px; }
+@media (max-width:600px) {
+  .ftir-canvas-wrap.cv-a { height:195px; }
+  .ftir-canvas-wrap.cv-b { height:160px; }
+  .ftir-canvas-wrap.cv-c { height:175px; }
+  .ftir-canvas-wrap.cv-d { height:175px; }
+}
+.ftir-canvas-wrap.draggable { cursor:ew-resize; touch-action:none; }
 .ftir-canvas-wrap canvas { display:block; width:100%; height:100%; }
-.ftir-tip { border-radius:var(--radius); padding:0.5rem 0.6rem; display:flex; align-items:flex-start; gap:6px; font-size:0.68rem; line-height:1.5; }
+.ftir-tip { border-radius:var(--radius); padding:0.5rem 0.65rem; display:flex; align-items:flex-start; gap:6px; font-size:0.7rem; line-height:1.55; grid-column:1/-1; }
 .ftir-tip.info { background:var(--c-blue-50); border:0.5px solid var(--c-blue-100); color:var(--c-blue-600); }
 .ftir-tip.ok { background:var(--c-teal-50); border:0.5px solid var(--c-teal-100); color:var(--c-teal-600); }
 .ftir-tip.warn { background:#fef2f2; border:0.5px solid #fecaca; color:#dc2626; }
@@ -69,240 +80,879 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 <body>
 <div class="main">
 
-  <div class="section">
-    <div class="section-title"><span class="section-icon">8</span>光场自干涉与傅里叶变换光谱仪（FTIR）</div>
-    <p class="section-desc">光场表征需求 → 迈克尔逊自干涉与平方律探测 → 维纳-辛钦定理光谱反演 → 相干与非相干光源统一框架 → 切趾窗与四区联动仿真器</p>
-  </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">12</span>光场自干涉与傅里叶变换光谱仪（FTIR）</div>
+ <p class="section-desc">发展脉络与光场表征需求 → 迈克尔逊自干涉与维纳-辛钦反演 → 相干与非相干光源统一框架 → 切趾窗与四区联动仿真器</p>
+ </div>
 
-  <div class="tab-switch">
-    <button class="active" data-panel="principle">原理阐述</button>
-    <button data-panel="derivation">理论推导</button>
-    <button data-panel="simulation">交互仿真</button>
-  </div>
+ <div class="tab-switch">
+ <button class="active" data-panel="principle">原理阐述</button>
+ <button data-panel="derivation">理论推导</button>
+ <button data-panel="simulation">交互仿真</button>
+ </div>
 
-  <!-- ===== Principle Panel (All 5 original cards preserved) ===== -->
-  <div class="tab-panel active" id="panel-principle">
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">光场表征的需求：从时域到频域</div><span class="topic-badge badge-theory">原理</span></div>
-      <div class="topic-body">
-        <p>光场的完整表征需要同时获取其<strong>时域结构</strong>（电场随时间的演化 $E(t)$）和<strong>频域结构</strong>（功率谱密度 $S(f) = |\tilde{E}(f)|^2$）。两者通过傅里叶变换相互联系：</p>
-        <div class="formula-box">$$\tilde{E}(f) = \int_{-\infty}^{+\infty} E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t \quad \Longleftrightarrow \quad S(f) = |\tilde{E}(f)|^2$$</div>
-        <p>然而，光载波频率高达数百太赫兹（$10^{14}$ Hz 量级），<strong>没有任何电子探测器或示波器能直接记录光场的瞬时振荡</strong>。光电探测器只能响应光强的时间积分（平方律探测），输出的是包络功率信号而非完整电场。因此，如何在不直接测量光场振荡的前提下获取其频谱信息，是光谱测量的核心物理挑战。</p>
-      </div>
-    </div>
+ <div class="tab-panel active" id="panel-principle">
+ <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">傅里叶变换光谱学的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>19 世纪末 A. A. Michelson 发明双光束分振幅干涉仪，为光程差延时扫描奠定了光学硬件基础；P. Jacquinot 与 P. Fellgett 分别阐明了高通光量优势与多通道同时探测优势，揭示了干涉光谱仪在信噪比与光通量上相对单色仪的本质优势；1965 年 J. W. Cooley 与 J. W. Tukey 提出快速傅里叶变换（FFT）算法后，扫描式干涉图到频谱的反演得以毫秒级实时完成，推动傅里叶变换红外光谱仪（FTIR）成为分子光谱分析的主流仪器，并进一步向片上波导傅里叶光谱仪、双光梳与宽带非相干/超快光场表征拓展。</p>
+ <p><strong>应用领域：</strong>广泛应用于<strong>有机与无机化学结构鉴定、制药与生物分子表征、大气与工业气体遥感监测、半导体外延膜厚与光学常数反演，以及发光二极管（LED）/超荧光/热辐射光源光谱与相干性诊断</strong>。</p>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">自干涉机制：用延时作为探针</div><span class="topic-badge badge-theory">原理</span></div>
-      <div class="topic-body">
-        <p>迈克尔逊干涉仪将入射光经分束镜分为两路，其中一路引入可调延时 $\tau$（通过动镜位移实现），重新合束后送入光电探测器。干涉图 $I(\tau)$ 的交流分量恰好是光场电场的<strong>自相关函数</strong> $R_{EE}(\tau)$ 的两倍。根据<strong>维纳-辛钦定理</strong>，去直流后执行傅里叶变换即可无损还原功率谱密度：</p>
-        <div class="formula-box">$$I_{\text{AC}}(\tau) = 2\,R_{EE}(\tau) \quad \Longrightarrow \quad S_{\text{FTIR}}(f) = \tfrac{1}{2}\,\text{Re}\!\left\{\mathcal{F}\{I_{\text{AC}}(\tau)\}\right\} = S_{\text{true}}(f)$$</div>
-        <div class="diagram-box">
-          <svg width="100%" height="270" viewBox="0 0 680 270" style="max-width:680px;">
-            <defs>
-              <marker id="arrFTIR-p" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#7F77DD"/></marker>
-              <marker id="arrFTIR-b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#378ADD"/></marker>
-              <marker id="arrFTIR-a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#EF9F27"/></marker>
-              <marker id="arrFTIR-t" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#1D9E75"/></marker>
-            </defs>
-            <rect x="20" y="105" width="60" height="50" rx="6" fill="var(--c-purple-50)" stroke="var(--c-purple-400)" stroke-width="1.5"/>
-            <text x="50" y="134" text-anchor="middle" font-size="11" fill="var(--c-purple-600)" font-weight="600">宽带光源</text>
-            <line x1="80" y1="130" x2="296" y2="130" stroke="var(--c-purple-400)" stroke-width="2.4" marker-end="url(#arrFTIR-p)"/>
-            <text x="185" y="122" text-anchor="middle" font-size="10" fill="var(--c-purple-600)">入射场 E(t)</text>
-            <!-- 45 deg BS -->
-            <line x1="302" y1="112" x2="338" y2="148" stroke="var(--c-text-sec)" stroke-width="3"/>
-            <text x="278" y="162" text-anchor="middle" font-size="9.5" fill="var(--c-text-hint)">分束镜 BS (50:50)</text>
-            <!-- Fixed mirror M1 (bidirectional) -->
-            <line x1="316" y1="126" x2="316" y2="40" stroke="var(--c-blue-400)" stroke-width="1.8" marker-end="url(#arrFTIR-b)"/>
-            <line x1="324" y1="36" x2="324" y2="122" stroke="var(--c-blue-400)" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrFTIR-b)"/>
-            <rect x="288" y="24" width="64" height="10" rx="2" fill="var(--c-blue-50)" stroke="var(--c-blue-400)" stroke-width="1.5"/>
-            <text x="320" y="17" text-anchor="middle" font-size="10.5" fill="var(--c-blue-600)" font-weight="600">定镜 M1</text>
-            <text x="355" y="84" font-size="10" fill="var(--c-blue-600)">E(t)</text>
-            <!-- Moving mirror M2 (bidirectional + travel rail) -->
-            <line x1="326" y1="126" x2="492" y2="126" stroke="var(--c-amber-400)" stroke-width="1.8" marker-end="url(#arrFTIR-a)"/>
-            <line x1="494" y1="134" x2="330" y2="134" stroke="var(--c-amber-400)" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrFTIR-a)"/>
-            <rect x="496" y="92" width="10" height="76" rx="2" fill="var(--c-amber-50)" stroke="var(--c-amber-400)" stroke-width="1.5"/>
-            <text x="501" y="83" text-anchor="middle" font-size="10.5" fill="var(--c-amber-600)" font-weight="600">动镜 M2</text>
-            <line x1="455" y1="184" x2="545" y2="184" stroke="var(--c-amber-400)" stroke-width="1.2" stroke-dasharray="4,3"/>
-            <text x="500" y="198" text-anchor="middle" font-size="9.5" fill="var(--c-amber-600)">位移 ±Δx（OPD = 2Δx）</text>
-            <text x="415" y="118" text-anchor="middle" font-size="10" fill="var(--c-amber-600)">E(t − τ), τ = 2Δx/c</text>
-            <!-- Detector PD -->
-            <line x1="320" y1="138" x2="320" y2="226" stroke="var(--c-teal-400)" stroke-width="2.4" marker-end="url(#arrFTIR-t)"/>
-            <text x="372" y="192" font-size="10" fill="var(--c-teal-600)">E(t) + E(t − τ)</text>
-            <rect x="282" y="230" width="76" height="24" rx="6" fill="var(--c-teal-50)" stroke="var(--c-teal-400)" stroke-width="1.5"/>
-            <text x="320" y="246" text-anchor="middle" font-size="10.5" fill="var(--c-teal-600)" font-weight="600">探测器 PD</text>
-            <text x="475" y="246" text-anchor="middle" font-size="10" fill="var(--c-text-sec)">→ 干涉图 I(τ) → FFT → 功率谱 S(f)</text>
-          </svg>
-          <div class="diagram-caption">图 1. 迈克尔逊干涉仪光路示意图：OPD = 2Δx，延时 τ = 2Δx/c，经 FFT 反演得功率谱 S(f)</div>
-        </div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">光场表征的需求：从时域到频域</div><span class="topic-badge badge-theory">原理</span></div>
+ <div class="topic-body">
+ <p>光场的完整表征需要同时获取其<strong>时域结构</strong>（电场随时间的演化 $E(t)$）和<strong>频域结构</strong>（功率谱密度 $S(f) = |\tilde{E}(f)|^2$）。两者通过傅里叶变换相互联系：</p>
+ <div class="formula-box">$$\tilde{E}(f) = \int_{-\infty}^{+\infty} E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t \quad \Longleftrightarrow \quad S(f) = |\tilde{E}(f)|^2$$</div>
+ <p>然而，光载波频率高达数百太赫兹（$10^{14}$ Hz 量级），<strong>没有任何电子探测器或示波器能直接记录光场的瞬时振荡</strong>。光电探测器只能响应光强的时间积分（平方律探测），输出的是包络功率信号而非完整电场。因此，如何在不直接测量光场振荡的前提下获取其频谱信息，是光谱测量的核心物理挑战。</p>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">傅里叶变换光谱仪（FTIR）核心优势</div><span class="topic-badge badge-theory">原理</span></div>
-      <div class="topic-body">
-        <p>FTIR 由宽带光源、迈克尔逊干涉仪、光电探测器与信号反演单元构成。相比传统色散型光谱仪，FTIR 具有 <strong>Fellgett 优势</strong>（多通道同时探测，信噪比更高）和 <strong>Jacquinot 优势</strong>（圆形光阑通光量大），在中红外光谱分析领域占据主导地位。</p>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">自干涉机制：用延时作为探针</div><span class="topic-badge badge-theory">原理</span></div>
+ <div class="topic-body">
+ <p>迈克尔逊干涉仪将入射光经分束镜分为两路，其中一路引入可调延时 $\tau$（通过动镜位移实现），重新合束后送入光电探测器。干涉图 $I(\tau)$ 的交流分量恰好是光场电场的<strong>自相关函数</strong> $R_{EE}(\tau)$ 的两倍。根据<strong>维纳-辛钦定理</strong>，去直流后执行傅里叶变换即可无损还原功率谱密度：</p>
+ <div class="formula-box">$$I_{\text{AC}}(\tau) = 2\,R_{EE}(\tau) \quad \Longrightarrow \quad S_{\text{FTIR}}(f) = \tfrac{1}{2}\,\text{Re}\!\left\{\mathcal{F}\{I_{\text{AC}}(\tau)\}\right\} = S_{\text{true}}(f)$$</div>
+ <div class="diagram-box">
+ <svg width="100%" height="270" viewBox="0 0 680 270" style="max-width:680px;">
+ <defs>
+ <marker id="arrFTIR-p" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#7F77DD"/></marker>
+ <marker id="arrFTIR-b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#378ADD"/></marker>
+ <marker id="arrFTIR-a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#EF9F27"/></marker>
+ <marker id="arrFTIR-t" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#1D9E75"/></marker>
+ </defs>
+ <rect x="20" y="105" width="60" height="50" rx="6" fill="var(--c-purple-50)" stroke="var(--c-purple-400)" stroke-width="1.5"/>
+ <text x="50" y="134" text-anchor="middle" font-size="11" fill="var(--c-purple-600)" font-weight="600">宽带光源</text>
+ <line x1="80" y1="130" x2="296" y2="130" stroke="var(--c-purple-400)" stroke-width="2.4" marker-end="url(#arrFTIR-p)"/>
+ <text x="185" y="122" text-anchor="middle" font-size="10" fill="var(--c-purple-600)">入射场 E(t)</text>
+ <line x1="302" y1="112" x2="338" y2="148" stroke="var(--c-text-sec)" stroke-width="3"/>
+ <text x="278" y="162" text-anchor="middle" font-size="9.5" fill="var(--c-text-hint)">分束镜 BS (50:50)</text>
+ <line x1="316" y1="126" x2="316" y2="40" stroke="var(--c-blue-400)" stroke-width="1.8" marker-end="url(#arrFTIR-b)"/>
+ <line x1="324" y1="36" x2="324" y2="122" stroke="var(--c-blue-400)" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrFTIR-b)"/>
+ <rect x="288" y="24" width="64" height="10" rx="2" fill="var(--c-blue-50)" stroke="var(--c-blue-400)" stroke-width="1.5"/>
+ <text x="320" y="17" text-anchor="middle" font-size="10.5" fill="var(--c-blue-600)" font-weight="600">定镜 M1</text>
+ <text x="355" y="84" font-size="10" fill="var(--c-blue-600)">E(t)</text>
+ <line x1="326" y1="126" x2="492" y2="126" stroke="var(--c-amber-400)" stroke-width="1.8" marker-end="url(#arrFTIR-a)"/>
+ <line x1="494" y1="134" x2="330" y2="134" stroke="var(--c-amber-400)" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrFTIR-a)"/>
+ <rect x="496" y="92" width="10" height="76" rx="2" fill="var(--c-amber-50)" stroke="var(--c-amber-400)" stroke-width="1.5"/>
+ <text x="501" y="83" text-anchor="middle" font-size="10.5" fill="var(--c-amber-600)" font-weight="600">动镜 M2</text>
+ <line x1="455" y1="184" x2="545" y2="184" stroke="var(--c-amber-400)" stroke-width="1.2" stroke-dasharray="4,3"/>
+ <text x="500" y="198" text-anchor="middle" font-size="9.5" fill="var(--c-amber-600)">位移 ±Δx（OPD = 2Δx）</text>
+ <text x="415" y="118" text-anchor="middle" font-size="10" fill="var(--c-amber-600)">E(t − τ), τ = 2Δx/c</text>
+ <line x1="320" y1="138" x2="320" y2="226" stroke="var(--c-teal-400)" stroke-width="2.4" marker-end="url(#arrFTIR-t)"/>
+ <text x="372" y="192" font-size="10" fill="var(--c-teal-600)">E(t) + E(t − τ)</text>
+ <rect x="282" y="230" width="76" height="24" rx="6" fill="var(--c-teal-50)" stroke="var(--c-teal-400)" stroke-width="1.5"/>
+ <text x="320" y="246" text-anchor="middle" font-size="10.5" fill="var(--c-teal-600)" font-weight="600">探测器 PD</text>
+ <text x="475" y="246" text-anchor="middle" font-size="10" fill="var(--c-text-sec)">→ 干涉图 I(τ) → FFT → 功率谱 S(f)</text>
+ </svg>
+ <div class="diagram-caption">图 1. 迈克尔逊干涉仪光路示意图：OPD = 2Δx，延时 τ = 2Δx/c，经 FFT 反演得功率谱 S(f)</div>
+ </div>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">相干光源与非相干光源的统一描述</div><span class="topic-badge badge-theory">原理</span></div>
-      <div class="topic-body">
-        <p><strong>相干脉冲光源</strong>的干涉图交流分量是脉冲电场的确定性自相关函数；<strong>非相干连续光源</strong>（黑体、自发辐射）在 $|\tau| \lesssim \tau_c$ 内仍保持相位相关，在 $\tau=0$ 附近形成尖锐的<strong>中心爆峰（Central Burst）</strong>，增大积分平均次数 $M$ 可将散斑信噪比按 $\sqrt{M}$ 提升并严格收敛至理论功率谱。</p>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">傅里叶变换光谱仪（FTIR）核心优势与测量定位</div><span class="topic-badge badge-theory">原理</span></div>
+ <div class="topic-body">
+ <p>FTIR 由宽带光源、迈克尔逊干涉仪、光电探测器与信号反演单元构成。相比传统色散型光谱仪，FTIR 具有 <strong>Fellgett 优势</strong>（多通道同时探测，信噪比更高）和 <strong>Jacquinot 优势</strong>（圆形光阑通光量大），在中红外光谱分析领域占据主导地位；与单发色散傅里叶变换（DFT）相比，FTIR 通过机械或电光延时扫描换取更宽的波长适用范围与极高的波数精度。</p>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">有限扫描截断与分辨率极限</div><span class="topic-badge badge-theory">原理</span></div>
-      <div class="topic-body">
-        <p>动镜有限行程等价于乘以切趾窗 $W(\tau)$，导致频域卷积 $S_{\text{FTIR}}(f) = S_{\text{true}}(f) * \tilde{W}(f)$。理论分辨率极限由最大扫描延时决定：</p>
-        <div class="formula-box">$$\Delta f \approx \frac{1}{2\tau_{\max}} = \frac{c}{2\,\text{OPD}_{\max}} \quad \Rightarrow \quad \Delta\tilde{\nu} \approx \frac{1}{2\,\text{OPD}_{\max}}$$</div>
-      </div>
-    </div>
-  </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">相干光源与非相干光源的统一描述</div><span class="topic-badge badge-theory">原理</span></div>
+ <div class="topic-body">
+ <p><strong>相干脉冲光源</strong>的干涉图交流分量是脉冲电场的确定性自相关函数；<strong>非相干连续光源</strong>（黑体、自发辐射）在 $|\tau| \lesssim \tau_c$ 内仍保持相位相关，在 $\tau=0$ 附近形成尖锐的<strong>中心爆峰（Central Burst）</strong>，增大积分平均次数 $M$ 可将散斑信噪比按 $\sqrt{M}$ 提升并严格收敛至理论功率谱。</p>
+ </div>
+ </div>
 
-  <!-- ===== Derivation Panel (ALL 5 ORIGINAL DERIVATION CARDS PRESERVED + CARD 6 ALGORITHM) ===== -->
-  <div class="tab-panel" id="panel-derivation">
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">一、相干脉冲光源的时域表示与真实功率谱密度</div><span class="topic-badge badge-formula">公式</span></div>
-      <div class="topic-body">
-        <p>设入射到迈克尔逊干涉仪的实值脉冲光电场为慢变包络 $A(t)$ 与光载波的乘积：$E(t) = A(t)\cos(2\pi f_0 t)$。</p>
-        <table class="data-table">
-          <thead><tr><th>脉冲形态</th><th>包络表达式 $A(t)$</th><th>频谱特征</th></tr></thead>
-          <tbody>
-            <tr><td><strong>高斯脉冲</strong></td><td>$\exp\!\left[-2\ln 2 \cdot \left(\dfrac{t}{\tau_p}\right)^2\right]$</td><td>频谱仍为高斯型，无旁瓣</td></tr>
-            <tr><td><strong>双曲正割</strong></td><td>$\operatorname{sech}\!\left(1.7627\,\dfrac{t}{\tau_p}\right)$</td><td>孤子脉冲典型形态，频谱呈 $\operatorname{sech}^2$ 衰减</td></tr>
-            <tr><td><strong>洛伦兹型</strong></td><td>$\dfrac{1}{1 + (2t/\tau_p)^2}$</td><td>频谱呈指数衰减</td></tr>
-            <tr><td><strong>矩形脉冲</strong></td><td>$\operatorname{rect}\!\left(\dfrac{t}{\tau_p}\right)$</td><td>频谱为 $\operatorname{sinc}^2$ 函数，带显著旁瓣</td></tr>
-            <tr><td><strong>双色高斯脉冲</strong></td><td>$\tfrac{1}{2}A_{\text{gauss}}(t)\big[\cos(2\pi f_1 t)+\cos(2\pi f_2 t)\big]$</td><td>双峰频谱，用于检验分辨率极限</td></tr>
-          </tbody>
-        </table>
-        <div class="formula-box">$$\tilde{E}(f) = \mathcal{F}\{E(t)\} = \int_{-\infty}^{+\infty} E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t, \qquad S_{\text{true}}(f) = |\tilde{E}(f)|^2$$</div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">有限扫描截断与分辨率极限</div><span class="topic-badge badge-theory">原理</span></div>
+ <div class="topic-body">
+ <p>动镜有限行程等价于乘以切趾窗 $W(\tau)$，导致频域卷积 $S_{\text{FTIR}}(f) = S_{\text{true}}(f) * \tilde{W}(f)$。理论分辨率极限由最大扫描延时决定：</p>
+ <div class="formula-box">$$\Delta f \approx \frac{1}{2\tau_{\max}} = \frac{c}{2\,\text{OPD}_{\max}} \quad \Rightarrow \quad \Delta\tilde{\nu} \approx \frac{1}{2\,\text{OPD}_{\max}}$$</div>
+ </div>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">二、迈克尔逊干涉仪的延时叠加与光电探测积分</div><span class="topic-badge badge-formula">公式</span></div>
-      <div class="topic-body">
-        <p>脉冲光经 50:50 分束镜分为两束：定镜臂 $E_1(t) = \tfrac{1}{2}E(t)$ 与动镜臂 $E_2(t;\tau) = \tfrac{1}{2}E(t-\tau)$（$\tau = \frac{2\Delta x}{c}$）。将常数系数 $\frac{1}{4}$ 吸收至探测器光强归一化中，合束总电场为 $E_{\text{total}}(t;\tau) = E(t) + E(t-\tau)$，平方律时间积分输出干涉图：</p>
-        <div class="formula-box">$$I(\tau) = \int_{-\infty}^{+\infty} \big|E(t) + E(t - \tau)\big|^2\,\mathrm{d}t = 2\int |E(t)|^2\,\mathrm{d}t + 2\int E(t)E(t - \tau)\,\mathrm{d}t$$</div>
-        <div class="formula-box">$$I(\tau) = I_{\text{DC}} + I_{\text{AC}}(\tau), \quad I_{\text{DC}} = 2\int |E(t)|^2\,\mathrm{d}t, \quad I_{\text{AC}}(\tau) = 2\int E(t)E(t-\tau)\,\mathrm{d}t = 2\,R_{EE}(\tau)$$</div>
-        <p>在零光程差处（ZPD, $\tau = 0$），相长干涉达到极大值 $I(0) = 2\,I_{\text{DC}}$。</p>
-      </div>
-    </div>
+ <div class="tab-panel" id="panel-derivation">
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">一、相干脉冲光源的时域表示与真实功率谱密度</div><span class="topic-badge badge-formula">公式</span></div>
+ <div class="topic-body">
+ <p>设入射到迈克尔逊干涉仪的实值脉冲光电场为慢变包络 $A(t)$ 与光载波的乘积：$E(t) = A(t)\cos(2\pi f_0 t)$。</p>
+ <table class="data-table">
+ <thead><tr><th>脉冲形态</th><th>包络表达式 $A(t)$</th><th>频谱特征</th></tr></thead>
+ <tbody>
+ <tr><td><strong>高斯脉冲</strong></td><td>$\exp\!\left[-2\ln 2 \cdot \left(\dfrac{t}{\tau_p}\right)^2\right]$</td><td>频谱仍为高斯型，无旁瓣</td></tr>
+ <tr><td><strong>双曲正割</strong></td><td>$\operatorname{sech}\!\left(1.7627\,\dfrac{t}{\tau_p}\right)$</td><td>孤子脉冲典型形态，频谱呈 $\operatorname{sech}^2$ 衰减</td></tr>
+ <tr><td><strong>洛伦兹型</strong></td><td>$\dfrac{1}{1 + (2t/\tau_p)^2}$</td><td>频谱呈指数衰减</td></tr>
+ <tr><td><strong>矩形脉冲</strong></td><td>$\operatorname{rect}\!\left(\dfrac{t}{\tau_p}\right)$</td><td>频谱为 $\operatorname{sinc}^2$ 函数，带显著旁瓣</td></tr>
+ <tr><td><strong>双色高斯脉冲</strong></td><td>$\tfrac{1}{2}A_{\text{gauss}}(t)\big[\cos(2\pi f_1 t)+\cos(2\pi f_2 t)\big]$</td><td>双峰频谱，用于检验分辨率极限</td></tr>
+ </tbody>
+ </table>
+ <div class="formula-box">$$\tilde{E}(f) = \mathcal{F}\{E(t)\} = \int_{-\infty}^{+\infty} E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t, \qquad S_{\text{true}}(f) = |\tilde{E}(f)|^2$$</div>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">三、去直流与傅里叶变换光谱反演（自相关定理）</div><span class="topic-badge badge-formula">公式</span></div>
-      <div class="topic-body">
-        <p>对去直流后的 $I_{\text{AC}}(\tau) = I(\tau) - I_{\text{DC}}$ 执行傅里叶变换，交换积分次序并作变量替换 $u = t - \tau$：</p>
-        <div class="formula-box">$$\mathcal{F}\{I_{\text{AC}}(\tau)\} = 2\int E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t \int E(u)\,e^{+i 2\pi f u}\,\mathrm{d}u = 2\,\tilde{E}(f)\,\tilde{E}^*(f) = 2\,|\tilde{E}(f)|^2$$</div>
-        <p>由偶对称性 $I_{\text{AC}}(-\tau) = I_{\text{AC}}(\tau)$，其傅里叶变换为纯实数（余弦变换），严格证明：</p>
-        <div class="formula-box">$$S_{\text{FTIR}}(f) = \frac{1}{2}\operatorname{Re}\!\big\{\mathcal{F}\{I_{\text{AC}}(\tau)\}\big\} = \int_{0}^{+\infty} I_{\text{AC}}(\tau)\cos(2\pi f \tau)\,\mathrm{d}\tau = S_{\text{true}}(f)$$</div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">二、迈克尔逊干涉仪的延时叠加与光电探测积分</div><span class="topic-badge badge-formula">公式</span></div>
+ <div class="topic-body">
+ <p>脉冲光经 50:50 分束镜分为两束：定镜臂 $E_1(t) = \tfrac{1}{2}E(t)$ 与动镜臂 $E_2(t;\tau) = \tfrac{1}{2}E(t-\tau)$（$\tau = \frac{2\Delta x}{c}$）。将常数系数 $\frac{1}{4}$ 吸收至探测器光强归一化中，合束总电场为 $E_{\text{total}}(t;\tau) = E(t) + E(t-\tau)$，平方律时间积分输出干涉图：</p>
+ <div class="formula-box">$$I(\tau) = \int_{-\infty}^{+\infty} \big|E(t) + E(t - \tau)\big|^2\,\mathrm{d}t = 2\int |E(t)|^2\,\mathrm{d}t + 2\int E(t)E(t - \tau)\,\mathrm{d}t$$</div>
+ <div class="formula-box">$$I(\tau) = I_{\text{DC}} + I_{\text{AC}}(\tau), \quad I_{\text{DC}} = 2\int |E(t)|^2\,\mathrm{d}t, \quad I_{\text{AC}}(\tau) = 2\int E(t)E(t-\tau)\,\mathrm{d}t = 2\,R_{EE}(\tau)$$</div>
+ <p>在零光程差处（ZPD, $\tau = 0$），相长干涉达到极大值 $I(0) = 2\,I_{\text{DC}}$。</p>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">四、非相干连续光源的统计光学推导</div><span class="topic-badge badge-formula">公式</span></div>
-      <div class="topic-body">
-        <p>对于热光源或自发辐射光源，探测器测得系综平均干涉图 $I(\tau) = \big\langle |E(t) + E(t-\tau)|^2 \big\rangle = I_{\text{DC}}[1 + \gamma(\tau)]$，其中一阶时间自相关函数 $\Gamma(\tau) = \langle E(t)E(t-\tau)\rangle$ 满足<strong>维纳-辛钦定理</strong>：</p>
-        <div class="formula-box">$$\Gamma(\tau) = \int_{-\infty}^{+\infty} S(f)\,e^{i 2\pi f \tau}\,\mathrm{d}f \quad \Longleftrightarrow \quad S(f) = \int_{-\infty}^{+\infty} \Gamma(\tau)\,e^{-i 2\pi f \tau}\,\mathrm{d}\tau$$</div>
-        <p><strong>自发辐射光源（洛伦兹线型）</strong>与<strong>黑体辐射光源（普朗克定律）</strong>：</p>
-        <div class="formula-box">$$S_{\text{SE}}(f) \propto \frac{1}{1 + \left[\dfrac{2(f - f_0)}{\Delta f}\right]^2}, \qquad \tau_c = \frac{1}{\pi\,\Delta f}$$</div>
-        <div class="formula-box">$$S_{\text{BB}}(f, T) = \frac{2 h f^3}{c^2}\frac{1}{\exp\!\left(\dfrac{h f}{k_B T}\right) - 1}, \qquad f_{\text{peak}} \approx 2.82144\,\frac{k_B T}{h} \approx 0.05879\,T\;\text{(THz)}$$</div>
-        <p><strong>有限积分平均次数 $M$</strong>：单次短曝光（$M=1$）存在 $100\%$ 相对标准差的指数散斑涨落，对 $M$ 次独立相干片段累加平均后：</p>
-        <div class="formula-box">$$\overline{I_{\text{AC}}}(\tau) = \frac{1}{M}\sum_{m=1}^{M} I_{\text{AC}}^{(m)}(\tau) \quad \Longrightarrow \quad \text{SNR} \propto \sqrt{M}$$</div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">三、去直流与傅里叶变换光谱反演（自相关定理）</div><span class="topic-badge badge-formula">公式</span></div>
+ <div class="topic-body">
+ <p>对去直流后的 $I_{\text{AC}}(\tau) = I(\tau) - I_{\text{DC}}$ 执行傅里叶变换，交换积分次序并作变量替换 $u = t - \tau$：</p>
+ <div class="formula-box">$$\mathcal{F}\{I_{\text{AC}}(\tau)\} = 2\int E(t)\,e^{-i 2\pi f t}\,\mathrm{d}t \int E(u)\,e^{+i 2\pi f u}\,\mathrm{d}u = 2\,\tilde{E}(f)\,\tilde{E}^*(f) = 2\,|\tilde{E}(f)|^2$$</div>
+ <p>由偶对称性 $I_{\text{AC}}(-\tau) = I_{\text{AC}}(\tau)$，其傅里叶变换为纯实数（余弦变换），严格证明：</p>
+ <div class="formula-box">$$S_{\text{FTIR}}(f) = \frac{1}{2}\operatorname{Re}\!\big\{\mathcal{F}\{I_{\text{AC}}(\tau)\}\big\} = \int_{0}^{+\infty} I_{\text{AC}}(\tau)\cos(2\pi f \tau)\,\mathrm{d}\tau = S_{\text{true}}(f)$$</div>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">五、有限延时截断、切趾窗函数与分辨率极限</div><span class="topic-badge badge-formula">公式</span></div>
-      <div class="topic-body">
-        <div class="formula-box">$$I_{\text{AC,win}}(\tau) = I_{\text{AC}}(\tau)\cdot W(\tau), \qquad S_{\text{FTIR}}(f) = S_{\text{true}}(f) * \tilde{W}(f)$$</div>
-        <table class="data-table">
-          <thead><tr><th>窗函数</th><th>$W(\tau)$</th><th>$\tilde{W}(f)$（仪器线型 ILS）</th><th>特征</th></tr></thead>
-          <tbody>
-            <tr><td><strong>矩形窗 Boxcar</strong></td><td>$\operatorname{rect}\!\left(\frac{\tau}{2\tau_{\max}}\right)$</td><td>$2\tau_{\max}\,\operatorname{sinc}(2 f \tau_{\max})$</td><td>最窄主瓣，存在 $-22\%$ 负旁瓣振铃</td></tr>
-            <tr><td><strong>三角窗 Bartlett</strong></td><td>$1 - \frac{|\tau|}{\tau_{\max}}$</td><td>$\tau_{\max}\,\operatorname{sinc}^2(f \tau_{\max})$</td><td>消除负旁瓣，主瓣宽度略微展宽</td></tr>
-            <tr><td><strong>汉宁窗 Hann</strong></td><td>$\frac{1}{2}\left[1 + \cos\!\left(\frac{\pi \tau}{\tau_{\max}}\right)\right]$</td><td>旁瓣抑制 $-31.5$ dB</td><td>适用于高动态范围光谱测量</td></tr>
-          </tbody>
-        </table>
-        <div class="formula-box">$$\Delta f \approx \frac{1}{2\tau_{\max}}, \qquad \Delta\tilde{\nu} = \frac{\Delta f}{c} \approx \frac{1}{2\,\text{OPD}_{\max}}$$</div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">四、非相干连续光源的统计光学推导</div><span class="topic-badge badge-formula">公式</span></div>
+ <div class="topic-body">
+ <p>对于热光源或自发辐射光源，探测器测得系综平均干涉图 $I(\tau) = \big\langle |E(t) + E(t-\tau)|^2 \big\rangle = I_{\text{DC}}[1 + \gamma(\tau)]$，其中一阶时间自相关函数 $\Gamma(\tau) = \langle E(t)E(t-\tau)\rangle$ 满足<strong>维纳-辛钦定理</strong>：</p>
+ <div class="formula-box">$$\Gamma(\tau) = \int_{-\infty}^{+\infty} S(f)\,e^{i 2\pi f \tau}\,\mathrm{d}f \quad \Longleftrightarrow \quad S(f) = \int_{-\infty}^{+\infty} \Gamma(\tau)\,e^{-i 2\pi f \tau}\,\mathrm{d}\tau$$</div>
+ <p><strong>自发辐射光源（洛伦兹线型）</strong>与<strong>黑体辐射光源（普朗克定律）</strong>：</p>
+ <div class="formula-box">$$S_{\text{SE}}(f) \propto \frac{1}{1 + \left[\dfrac{2(f - f_0)}{\Delta f}\right]^2}, \qquad \tau_c = \frac{1}{\pi\,\Delta f}$$</div>
+ <div class="formula-box">$$S_{\text{BB}}(f, T) = \frac{2 h f^3}{c^2}\frac{1}{\exp\!\left(\dfrac{h f}{k_B T}\right) - 1}, \qquad f_{\text{peak}} \approx 2.82144\,\frac{k_B T}{h} \approx 0.05879\,T\;\text{(THz)}$$</div>
+ <p><strong>有限积分平均次数 $M$</strong>：单次短曝光（$M=1$）存在 $100\%$ 相对标准差的指数散斑涨落，对 $M$ 次独立相干片段累加平均后：</p>
+ <div class="formula-box">$$\overline{I_{\text{AC}}}(\tau) = \frac{1}{M}\sum_{m=1}^{M} I_{\text{AC}}^{(m)}(\tau) \quad \Longrightarrow \quad \text{SNR} \propto \sqrt{M}$$</div>
+ </div>
+ </div>
 
-    <div class="topic-card">
-      <div class="topic-header"><div class="topic-title">六、仿真算法：离散 FFT 反演与随机相位场合成</div><span class="topic-badge badge-sim">数值算法</span></div>
-      <div class="topic-body">
-        <ul>
-          <li><strong>确定性脉冲</strong>：在 $N=4096, \Delta t=0.5\,\text{fs}$ 网格上经循环移位与 Radix-2 FFT 计算 $S_{\text{true}}(f)$，逆 FFT 精确生成自相关干涉图 $I_{\text{AC}}(\tau)$，乘以切趾窗 $W(\tau)$ 后再次 FFT 得 $S_{\text{FTIR}}(f)$。</li>
-          <li><strong>非相干随机场</strong>：在频域用 Box-Muller 变换生成独立复高斯随机振幅，逆 FFT 合成平稳随机波形 $E(t)$；有限平均 $M$ 通过对各频点叠加 $M$ 个独立指数随机变量（Gamma 分布）模拟散斑收敛。</li>
-          <li><strong>定量评价</strong>：在显示频段内实时计算决定系数 $R^2$ 与均方根误差 $\text{RMSE}$。</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">五、有限延时截断、切趾窗函数与分辨率极限</div><span class="topic-badge badge-formula">公式</span></div>
+ <div class="topic-body">
+ <div class="formula-box">$$I_{\text{AC,win}}(\tau) = I_{\text{AC}}(\tau)\cdot W(\tau), \qquad S_{\text{FTIR}}(f) = S_{\text{true}}(f) * \tilde{W}(f)$$</div>
+ <table class="data-table">
+ <thead><tr><th>窗函数</th><th>$W(\tau)$</th><th>$\tilde{W}(f)$（仪器线型 ILS）</th><th>特征</th></tr></thead>
+ <tbody>
+ <tr><td><strong>矩形窗 Boxcar</strong></td><td>$\operatorname{rect}\!\left(\frac{\tau}{2\tau_{\max}}\right)$</td><td>$2\tau_{\max}\,\operatorname{sinc}(2 f \tau_{\max})$</td><td>最窄主瓣，存在 $-22\%$ 负旁瓣振铃</td></tr>
+ <tr><td><strong>三角窗 Bartlett</strong></td><td>$1 - \frac{|\tau|}{\tau_{\max}}$</td><td>$\tau_{\max}\,\operatorname{sinc}^2(f \tau_{\max})$</td><td>消除负旁瓣，主瓣宽度略微展宽</td></tr>
+ <tr><td><strong>汉宁窗 Hann</strong></td><td>$\frac{1}{2}\left[1 + \cos\!\left(\frac{\pi \tau}{\tau_{\max}}\right)\right]$</td><td>旁瓣抑制 $-31.5$ dB</td><td>适用于高动态范围光谱测量</td></tr>
+ </tbody>
+ </table>
+ <div class="formula-box">$$\Delta f \approx \frac{1}{2\tau_{\max}}, \qquad \Delta\tilde{\nu} = \frac{\Delta f}{c} \approx \frac{1}{2\,\text{OPD}_{\max}}$$</div>
+ </div>
+ </div>
 
-  <!-- ===== Simulation Panel ===== -->
-  <div class="tab-panel" id="panel-simulation">
-    <div class="ftir-sim">
-      <div class="ftir-metrics">
-        <div class="ftir-metric"><div class="ftir-metric-label">当前延时 τ / OPD</div><div class="ftir-metric-val"><span id="metric-tau" class="num" style="color:var(--c-amber-600)">0.0 fs</span><span class="unit">|</span><span id="metric-opd" class="unit" style="color:var(--c-text);font-weight:600">0.00 μm</span></div></div>
-        <div class="ftir-metric"><div class="ftir-metric-label">理论分辨率 Δf</div><div class="ftir-metric-val"><span id="metric-df" class="num">3.33 THz</span><span id="metric-wavenum" class="unit">(111 cm⁻¹)</span></div></div>
-        <div class="ftir-metric"><div class="ftir-metric-label">光谱吻合度 R²</div><div class="ftir-metric-val"><span id="metric-r2" class="num" style="color:var(--c-teal-600)">100.00%</span><span id="metric-r2-badge" class="unit">极高吻合</span></div></div>
-        <div class="ftir-metric"><div class="ftir-metric-label">均方根误差 RMSE</div><div class="ftir-metric-val"><span id="metric-rmse" class="num">0.0000</span></div></div>
-        <div id="physics-tip-box" class="ftir-tip ok"><span id="physics-tip-text">正在初始化物理引擎...</span></div>
-      </div>
-      <div class="ftir-layout">
-        <div class="ftir-left-col">
-          <div class="ftir-canvas-card">
-            <div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-purple-50);color:var(--c-purple-600);">A</span><span class="title">迈克尔逊干涉仪动态光路</span></div><span id="badge-opd-a" class="opd-badge">OPD = 0.00 μm</span></div>
-            <div class="ftir-canvas-wrap" style="height:210px"><canvas id="canvas-interferometer"></canvas></div>
-          </div>
-          <aside class="ftir-sidebar">
-            <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--c-border);padding-bottom:0.4rem;"><h3>实验参数控制</h3><button id="btn-reset" class="reset-link">重置默认</button></div>
-            <div class="ctrl-group">
-              <div class="ctrl-row"><span>光源类型</span><span id="label-shape-formula" style="font-family:monospace;font-size:10px;color:var(--c-purple-600)">Gaussian</span></div>
-              <div class="ftir-section-label">相干脉冲光源</div>
-              <div class="btn-grid">
-                <button class="ftir-btn" data-shape="gaussian">高斯脉冲<span class="sub">Gaussian</span></button>
-                <button class="ftir-btn" data-shape="sech">双曲正割<span class="sub">Sech</span></button>
-                <button class="ftir-btn" data-shape="lorentzian">洛伦兹型<span class="sub">Lorentzian</span></button>
-                <button class="ftir-btn" data-shape="square">矩形脉冲<span class="sub">Square</span></button>
-              </div>
-              <button class="ftir-btn ftir-btn-full" data-shape="dual" style="display:flex;justify-content:space-between;"><span>双色高斯脉冲 (f₀±15 THz)</span><span style="color:#dc2626;">分辨率测试</span></button>
-              <div class="ftir-section-label warm">非相干连续光源</div>
-              <div class="btn-grid">
-                <button class="ftir-btn" data-shape="spontaneous">自发辐射源<span class="sub">ASE · 随机相位</span></button>
-                <button class="ftir-btn" data-shape="blackbody">黑体辐射源<span class="sub">Planck 热辐射</span></button>
-              </div>
-            </div>
-            <div id="ctrl-taup" class="ctrl-group"><div class="ctrl-row"><label id="label-taup">脉冲宽度 τ<sub>p</sub></label><span id="val-taup" class="val">30 fs</span></div><input id="slider-taup" type="range" min="10" max="100" step="1" value="30"><div class="hint-row"><span id="hint-taup-left">10 fs</span><span id="hint-taup-right">100 fs</span></div></div>
-            <div id="ctrl-f0" class="ctrl-group"><div class="ctrl-row"><label>中心频率 f<sub>0</sub></label><span id="val-f0" class="val">100 THz</span></div><input id="slider-f0" type="range" min="60" max="140" step="1" value="100"></div>
-            <div id="ctrl-temp" class="ctrl-group" style="display:none;"><div class="ctrl-row"><label style="color:var(--c-amber-600)">黑体温度 T</label><span id="val-temp" class="val" style="color:var(--c-amber-600)">1500 K</span></div><input id="slider-temp" type="range" min="600" max="3000" step="50" value="1500" class="amber-slider"></div>
-            <div id="ctrl-incoherent" class="inc-box" style="display:none;"><div class="ctrl-row"><span>积分平均次数 M</span><button id="btn-reseed" class="reseed-btn">刷新相位</button></div><div class="btn-grid-4"><button class="ftir-btn ftir-btn-center" data-avg="1">M=1</button><button class="ftir-btn ftir-btn-center" data-avg="10">M=10</button><button class="ftir-btn ftir-btn-center" data-avg="50">M=50</button><button class="ftir-btn ftir-btn-center" data-avg="0">M=∞</button></div></div>
-            <div class="ctrl-group ctrl-divider"><div class="ctrl-row"><label>最大扫描延时 τ<sub>max</sub></label><span id="val-taumax" class="val">150 fs</span></div><input id="slider-taumax" type="range" min="20" max="300" step="2" value="150"></div>
-            <div class="scan-box"><div class="ctrl-row"><label>当前延时 τ</label><span id="val-tau" class="val" style="color:var(--c-amber-600)">0.0 fs</span></div><input id="slider-tau" type="range" min="-150" max="150" step="0.5" value="0" class="amber-slider"><div class="btn-row"><button id="btn-scan" class="ftir-btn btn-primary"><span id="text-scan">自动扫描</span></button><button id="btn-zero-tau" class="ftir-btn">归零 (ZPD)</button></div></div>
-            <div class="ctrl-group ctrl-divider"><div class="ctrl-row"><span>切趾窗函数</span></div><div class="btn-grid-3"><button class="ftir-btn ftir-btn-center" data-win="boxcar">矩形窗</button><button class="ftir-btn ftir-btn-center" data-win="hann">汉宁窗</button><button class="ftir-btn ftir-btn-center" data-win="triangular">三角窗</button></div></div>
-            <button id="btn-preset-res" class="ftir-btn ftir-btn-full ftir-btn-center" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">双峰分辨演示</button>
-          </aside>
-        </div>
-        <div class="ftir-charts-col">
-          <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">B</span><span class="title">时域电场延时叠加</span></div></div><div class="ftir-canvas-wrap" style="height:175px"><canvas id="canvas-timedomain"></canvas></div></div>
-          <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">C</span><span class="title">光电探测干涉图 I(τ)（可拖动）</span></div></div><div class="ftir-canvas-wrap draggable" style="height:195px"><canvas id="canvas-interferogram"></canvas></div></div>
-          <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:#fef2f2;color:#dc2626;">D</span><span class="title">反演光谱 S_FTIR 与源光谱 S_true 对比</span></div></div><div class="ftir-canvas-wrap" style="height:195px"><canvas id="canvas-spectrum"></canvas></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">六、仿真算法：离散 FFT 反演与随机相位场合成</div><span class="topic-badge badge-sim">数值算法</span></div>
+ <div class="topic-body">
+ <ul>
+ <li><strong>确定性脉冲</strong>：在 $N=4096, \Delta t=0.5\,\text{fs}$ 网格上经循环移位与 Radix-2 FFT 计算 $S_{\text{true}}(f)$，逆 FFT 精确生成自相关干涉图 $I_{\text{AC}}(\tau)$，乘以切趾窗 $W(\tau)$ 后再次 FFT 得 $S_{\text{FTIR}}(f)$。</li>
+ <li><strong>非相干随机场</strong>：在频域用 Box-Muller 变换生成独立复高斯随机振幅，逆 FFT 合成平稳随机波形 $E(t)$；有限平均 $M$ 通过对各频点叠加 $M$ 个独立指数随机变量（Gamma 分布）模拟散斑收敛。</li>
+ <li><strong>定量评价</strong>：在显示频段内实时计算决定系数 $R^2$ 与均方根误差 $\text{RMSE}$。</li>
+ </ul>
+ </div>
+ </div>
+ </div>
 
-    <div class="ref-section">
-    <div class="ref-title">参考文献</div>
-    <ol class="ref-list">
-      <li><span class="ref-num">[1]</span>Griffiths, P. R. &amp; de Haseth, J. A. <em>Fourier Transform Infrared Spectrometry</em>, 2nd ed. (Wiley, 2007).</li>
-      <li><span class="ref-num">[2]</span>Goodman, J. W. <em>Statistical Optics</em>, 2nd ed., Ch. 5: Temporal Coherence and the Wiener-Khinchin Theorem (Wiley, 2015).</li>
-      <li><span class="ref-num">[3]</span>Bell, R. J. <em>Introductory Fourier Transform Spectroscopy</em> (Academic Press, 1972).</li>
-    </ol>
-  </div>
+ <div class="tab-panel" id="panel-simulation">
+ <div class="ftir-sim">
+ <div class="ftir-metrics">
+ <div class="ftir-metric"><div class="ftir-metric-label">当前延时 τ / OPD</div><div class="ftir-metric-val"><span id="metric-tau" class="num" style="color:var(--c-amber-600)">0.0 fs</span><span class="unit">|</span><span id="metric-opd" class="unit" style="color:var(--c-text);font-weight:600">0.00 μm</span></div></div>
+ <div class="ftir-metric"><div class="ftir-metric-label">理论分辨率 Δf</div><div class="ftir-metric-val"><span id="metric-df" class="num">3.33 THz</span><span id="metric-wavenum" class="unit">(111 cm⁻¹)</span></div></div>
+ <div class="ftir-metric"><div class="ftir-metric-label">光谱吻合度 R²</div><div class="ftir-metric-val"><span id="metric-r2" class="num" style="color:var(--c-teal-600)">100.00%</span><span id="metric-r2-badge" class="unit">极高吻合</span></div></div>
+ <div class="ftir-metric"><div class="ftir-metric-label">均方根误差 RMSE</div><div class="ftir-metric-val"><span id="metric-rmse" class="num">0.0000</span></div></div>
+ <div id="physics-tip-box" class="ftir-tip ok"><span id="physics-tip-text">正在初始化物理引擎...</span></div>
+ </div>
+
+ <div class="ftir-layout">
+ <div class="ftir-left-col">
+ <div class="ftir-canvas-card">
+ <div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-purple-50);color:var(--c-purple-600);">A</span><span class="title">迈克尔逊干涉仪动态光路</span></div><span id="badge-opd-a" class="opd-badge">OPD = 0.00 μm</span></div>
+ <div class="ftir-canvas-wrap cv-a"><canvas id="canvas-interferometer"></canvas></div>
+ </div>
+
+ <aside class="ftir-sidebar">
+ <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--c-border);padding-bottom:0.4rem;"><h3>实验参数控制</h3><button id="btn-reset" class="reset-link">重置默认</button></div>
+ <div class="ctrl-group">
+ <div class="ctrl-row"><span>光源类型</span><span id="label-shape-formula" style="font-family:monospace;font-size:10px;color:var(--c-purple-600)">Gaussian</span></div>
+ <div class="ftir-section-label">相干脉冲光源</div>
+ <div class="btn-grid">
+ <button class="ftir-btn" data-shape="gaussian">高斯脉冲<span class="sub">Gaussian</span></button>
+ <button class="ftir-btn" data-shape="sech">双曲正割<span class="sub">Sech</span></button>
+ <button class="ftir-btn" data-shape="lorentzian">洛伦兹型<span class="sub">Lorentzian</span></button>
+ <button class="ftir-btn" data-shape="square">矩形脉冲<span class="sub">Square</span></button>
+ </div>
+ <button class="ftir-btn ftir-btn-full" data-shape="dual" style="display:flex;justify-content:space-between;"><span>双色高斯脉冲 (f₀±15 THz)</span><span style="color:#dc2626;">分辨率测试</span></button>
+ <div class="ftir-section-label warm">非相干连续光源</div>
+ <div class="btn-grid">
+ <button class="ftir-btn" data-shape="spontaneous">自发辐射源<span class="sub">ASE · 随机相位</span></button>
+ <button class="ftir-btn" data-shape="blackbody">黑体辐射源<span class="sub">Planck 热辐射</span></button>
+ </div>
+ </div>
+ <div id="ctrl-taup" class="ctrl-group"><div class="ctrl-row"><label id="label-taup">脉冲宽度 τ<sub>p</sub></label><span id="val-taup" class="val">30 fs</span></div><input id="slider-taup" type="range" min="10" max="100" step="1" value="30"><div class="hint-row"><span id="hint-taup-left">10 fs</span><span id="hint-taup-right">100 fs</span></div></div>
+ <div id="ctrl-f0" class="ctrl-group"><div class="ctrl-row"><label>中心频率 f<sub>0</sub></label><span id="val-f0" class="val">100 THz</span></div><input id="slider-f0" type="range" min="60" max="140" step="1" value="100"></div>
+ <div id="ctrl-temp" class="ctrl-group" style="display:none;"><div class="ctrl-row"><label style="color:var(--c-amber-600)">黑体温度 T</label><span id="val-temp" class="val" style="color:var(--c-amber-600)">1500 K</span></div><input id="slider-temp" type="range" min="600" max="3000" step="50" value="1500" class="amber-slider"></div>
+ <div id="ctrl-incoherent" class="inc-box" style="display:none;"><div class="ctrl-row"><span>积分平均次数 M</span><button id="btn-reseed" class="reseed-btn">刷新相位</button></div><div class="btn-grid-4"><button class="ftir-btn ftir-btn-center" data-avg="1">M=1</button><button class="ftir-btn ftir-btn-center" data-avg="10">M=10</button><button class="ftir-btn ftir-btn-center" data-avg="50">M=50</button><button class="ftir-btn ftir-btn-center" data-avg="0">M=∞</button></div></div>
+ <div class="ctrl-group ctrl-divider"><div class="ctrl-row"><label>最大扫描延时 τ<sub>max</sub></label><span id="val-taumax" class="val">150 fs</span></div><input id="slider-taumax" type="range" min="20" max="300" step="2" value="150"></div>
+ <div class="scan-box"><div class="ctrl-row"><label>当前延时 τ</label><span id="val-tau" class="val" style="color:var(--c-amber-600)">0.0 fs</span></div><input id="slider-tau" type="range" min="-150" max="150" step="0.5" value="0" class="amber-slider"><div class="btn-row"><button id="btn-scan" class="ftir-btn btn-primary"><span id="text-scan">自动扫描</span></button><button id="btn-zero-tau" class="ftir-btn">归零 (ZPD)</button></div></div>
+ <div class="ctrl-group ctrl-divider"><div class="ctrl-row"><span>切趾窗函数</span></div><div class="btn-grid-3"><button class="ftir-btn ftir-btn-center" data-win="boxcar">矩形窗</button><button class="ftir-btn ftir-btn-center" data-win="hann">汉宁窗</button><button class="ftir-btn ftir-btn-center" data-win="triangular">三角窗</button></div></div>
+ <button id="btn-preset-res" class="ftir-btn ftir-btn-full ftir-btn-center" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">双峰分辨演示</button>
+ </aside>
+ </div>
+
+ <div class="ftir-charts-col">
+ <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">B</span><span class="title">时域电场延时叠加</span></div></div><div class="ftir-canvas-wrap cv-b"><canvas id="canvas-timedomain"></canvas></div></div>
+ <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">C</span><span class="title">光电探测干涉图 I(τ)（可拖动）</span></div></div><div class="ftir-canvas-wrap draggable cv-c"><canvas id="canvas-interferogram"></canvas></div></div>
+ <div class="ftir-canvas-card"><div class="header-row"><div class="title-row"><span class="badge" style="background:#fef2f2;color:#dc2626;">D</span><span class="title">反演光谱 S_FTIR 与源光谱 S_true 对比</span></div></div><div class="ftir-canvas-wrap cv-d"><canvas id="canvas-spectrum"></canvas></div></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Griffiths, P. R. &amp; de Haseth, J. A. <em>Fourier Transform Infrared Spectrometry</em>, 2nd ed. (Wiley, 2007).</li>
+ <li><span class="ref-num">[2]</span>Goodman, J. W. <em>Statistical Optics</em>, 2nd ed., Ch. 5: Temporal Coherence and the Wiener-Khinchin Theorem (Wiley, 2015).</li>
+ <li><span class="ref-num">[3]</span>Bell, R. J. <em>Introductory Fourier Transform Spectroscopy</em> (Academic Press, 1972).</li>
+ <li><span class="ref-num">[4]</span>Connes, J. &amp; Connes, P. Near-infrared planetary spectra by Fourier spectroscopy. I. Instruments and results. <em>J. Opt. Soc. Am.</em> <strong>56</strong>, 896–913 (1966).</li>
+ <li><span class="ref-num">[5]</span>Cooley, J. W. &amp; Tukey, J. W. An algorithm for the machine calculation of complex Fourier series. <em>Math. Comput.</em> <strong>19</strong>, 297–301 (1965).</li>
+ <li><span class="ref-num">[6]</span>Born, M. &amp; Wolf, E. <em>Principles of Optics</em>, 7th ed., Ch. 7 &amp; Ch. 10: Elements of the Theory of Interference and Coherence (Cambridge Univ. Press, 1999).</li>
+ </ol>
+ </div>
+
 </div>
-<script src="ftir-sim.js"></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ var isSimActive = false;
+ var tabButtons = document.querySelectorAll('.tab-switch button');
+ var tabPanels = document.querySelectorAll('.tab-panel');
+
+ var N = 4096, HALF_N = N >> 1, DT = 0.5, DF = 1000 / (N * DT);
+ var C_UM_PER_FS = 0.299792458, F_DISPLAY_MAX = 220, DUAL_SPLIT = 15, H_OVER_KB_THZ = 47.99243;
+ var tAxis = new Float64Array(N);
+ for (var i = 0; i < N; i++) tAxis[i] = (i - HALF_N) * DT;
+ var E_src = new Float64Array(N), fftRe = new Float64Array(N), fftIm = new Float64Array(N);
+ var S_true = new Float64Array(HALF_N), S_ftir = new Float64Array(HALF_N);
+ var I_ac_raw = new Float64Array(N), I_norm = new Float64Array(N);
+
+ var state = {
+ shape: 'gaussian',
+ tauP: 30,
+ f0: 100,
+ tempK: 1500,
+ avgCount: 0,
+ rngSeed: 202605,
+ tauMax: 150,
+ tau: 0,
+ winType: 'boxcar',
+ isScanning: false,
+ scanDir: 1,
+ animTime: 0
+ };
+ var metrics = { r2: 1.0, rmse: 0.0, df: 3.33 };
+
+ function $(id) { return document.getElementById(id); }
+ var els = {
+ ctrlTauP: $('ctrl-taup'), ctrlF0: $('ctrl-f0'), ctrlTemp: $('ctrl-temp'), ctrlIncoherent: $('ctrl-incoherent'),
+ labelTauP: $('label-taup'), hintTauPLeft: $('hint-taup-left'), hintTauPRight: $('hint-taup-right'),
+ sliderTauP: $('slider-taup'), sliderF0: $('slider-f0'), sliderTemp: $('slider-temp'),
+ sliderTauMax: $('slider-taumax'), sliderTau: $('slider-tau'),
+ valTauP: $('val-taup'), valF0: $('val-f0'), valTemp: $('val-temp'), valTauMax: $('val-taumax'), valTau: $('val-tau'),
+ labelShapeFormula: $('label-shape-formula'), btnReseed: $('btn-reseed'),
+ btnScan: $('btn-scan'), textScan: $('text-scan'), btnZeroTau: $('btn-zero-tau'),
+ btnReset: $('btn-reset'), btnPresetRes: $('btn-preset-res'),
+ metricTau: $('metric-tau'), metricOpd: $('metric-opd'), metricDf: $('metric-df'), metricWavenum: $('metric-wavenum'),
+ metricR2: $('metric-r2'), metricR2Badge: $('metric-r2-badge'), metricRmse: $('metric-rmse'),
+ badgeOpdA: $('badge-opd-a'), tipBox: $('physics-tip-box'), tipText: $('physics-tip-text')
+ };
+ var canvases = {
+ interferometer: $('canvas-interferometer'),
+ timedomain: $('canvas-timedomain'),
+ interferogram: $('canvas-interferogram'),
+ spectrum: $('canvas-spectrum')
+ };
+
+ function isIncoherent(shape) { return shape === 'spontaneous' || shape === 'blackbody'; }
+
+ function createPRNG(seed) {
+ var a = seed >>> 0;
+ return function() {
+ a |= 0; a = (a + 0x6D2B79F5) | 0;
+ var t = Math.imul(a ^ (a >>> 15), 1 | a);
+ t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+ return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+ };
+ }
+
+ function fft(re, im, inverse) {
+ var n = re.length, j = 0;
+ for (var i = 0; i < n; i++) {
+ if (i < j) {
+ var tr = re[i]; re[i] = re[j]; re[j] = tr;
+ var ti = im[i]; im[i] = im[j]; im[j] = ti;
+ }
+ var m = n >> 1;
+ while (m >= 1 && j >= m) { j -= m; m >>= 1; }
+ j += m;
+ }
+ var sgn = inverse ? 1 : -1;
+ for (var len = 2; len <= n; len <<= 1) {
+ var half = len >> 1, ang = (sgn * 2 * Math.PI) / len, wLenRe = Math.cos(ang), wLenIm = Math.sin(ang);
+ for (var start = 0; start < n; start += len) {
+ var wRe = 1, wIm = 0;
+ for (var k = 0; k < half; k++) {
+ var uIdx = start + k, vIdx = uIdx + half;
+ var vRe = re[vIdx] * wRe - im[vIdx] * wIm, vIm = re[vIdx] * wIm + im[vIdx] * wRe;
+ re[vIdx] = re[uIdx] - vRe; im[vIdx] = im[uIdx] - vIm;
+ re[uIdx] += vRe; im[uIdx] += vIm;
+ var nextWRe = wRe * wLenRe - wIm * wLenIm;
+ wIm = wRe * wLenIm + wIm * wLenRe;
+ wRe = nextWRe;
+ }
+ }
+ }
+ if (inverse) {
+ for (var idx = 0; idx < n; idx++) { re[idx] /= n; im[idx] /= n; }
+ }
+ }
+
+ function evalPulseField(t, shape, tauP, f0) {
+ var w0 = 2 * Math.PI * 0.001 * f0;
+ if (shape === 'gaussian') {
+ var u = t / Math.max(1, tauP);
+ return Math.exp(-4 * Math.LN2 * u * u) * Math.cos(w0 * t);
+ }
+ if (shape === 'sech') {
+ var x = (1.762747174 * t) / Math.max(1, tauP);
+ var c = Math.cosh(x);
+ return (1 / (c * c)) * Math.cos(w0 * t);
+ }
+ if (shape === 'lorentzian') {
+ var u2 = (2 * t) / Math.max(1, tauP);
+ return (1 / (1 + u2 * u2)) * Math.cos(w0 * t);
+ }
+ if (shape === 'square') {
+ var env = Math.abs(t) <= 0.5 * tauP ? 1 : 0;
+ return env * Math.cos(w0 * t);
+ }
+ var u3 = t / Math.max(1, tauP);
+ var gEnv = Math.exp(-4 * Math.LN2 * u3 * u3);
+ var w1 = 2 * Math.PI * 0.001 * (f0 - DUAL_SPLIT);
+ var w2 = 2 * Math.PI * 0.001 * (f0 + DUAL_SPLIT);
+ return 0.5 * gEnv * (Math.cos(w1 * t) + Math.cos(w2 * t));
+ }
+
+ function evalWindow(tau, tauMax, winType) {
+ var a = Math.abs(tau);
+ if (a > tauMax) return 0;
+ var r = a / Math.max(1e-9, tauMax);
+ if (winType === 'hann') return 0.5 * (1 + Math.cos(Math.PI * r));
+ if (winType === 'triangular') return 1 - r;
+ return 1.0;
+ }
+
+ function recomputePhysics() {
+ var shape = state.shape, tauP = state.tauP, f0 = state.f0, tempK = state.tempK, avgCount = state.avgCount, rngSeed = state.rngSeed, tauMax = state.tauMax, winType = state.winType;
+ var psdRaw = new Float64Array(N), maxStrue = 1e-18;
+
+ if (!isIncoherent(shape)) {
+ for (var i = 0; i < N; i++) E_src[i] = evalPulseField(tAxis[i], shape, tauP, f0);
+ for (var i2 = 0; i2 < N; i2++) { fftRe[i2] = E_src[(i2 + HALF_N) & (N - 1)]; fftIm[i2] = 0; }
+ fft(fftRe, fftIm, false);
+ for (var k = 0; k < N; k++) {
+ var p = fftRe[k] * fftRe[k] + fftIm[k] * fftIm[k];
+ psdRaw[k] = p;
+ if (k < HALF_N && p > maxStrue) maxStrue = p;
+ }
+ for (var k2 = 0; k2 < HALF_N; k2++) S_true[k2] = psdRaw[k2] / maxStrue;
+ } else {
+ var rand = createPRNG(rngSeed), targetPSD = new Float64Array(HALF_N);
+ if (shape === 'blackbody') {
+ for (var k3 = 1; k3 < HALF_N; k3++) {
+ var f = k3 * DF, x = (H_OVER_KB_THZ * f) / tempK;
+ var val = x > 650 ? 0 : (f * f * f) / (Math.exp(x) - 1);
+ targetPSD[k3] = val;
+ if (val > maxStrue) maxStrue = val;
+ }
+ } else {
+ var dfLor = 1000 / (Math.PI * Math.max(1, tauP));
+ for (var k4 = 1; k4 < HALF_N; k4++) {
+ var f2 = k4 * DF, u2 = (2 * (f2 - f0)) / dfLor, val2 = 1 / (1 + u2 * u2);
+ targetPSD[k4] = val2;
+ if (val2 > maxStrue) maxStrue = val2;
+ }
+ }
+ for (var k5 = 0; k5 < HALF_N; k5++) S_true[k5] = targetPSD[k5] / maxStrue;
+ fftRe.fill(0); fftIm.fill(0);
+ for (var k6 = 1; k6 < HALF_N; k6++) {
+ var u1 = Math.max(1e-12, rand()), u2r = rand(), rad = Math.sqrt(-2 * Math.log(u1)), amp = Math.sqrt(S_true[k6]);
+ fftRe[k6] = amp * rad * Math.cos(2 * Math.PI * u2r);
+ fftIm[k6] = amp * rad * Math.sin(2 * Math.PI * u2r);
+ fftRe[N - k6] = fftRe[k6];
+ fftIm[N - k6] = -fftIm[k6];
+ }
+ fft(fftRe, fftIm, true);
+ var sumSq = 0;
+ for (var i3 = 0; i3 < N; i3++) sumSq += fftRe[i3] * fftRe[i3];
+ var normScale = 0.45 / (Math.sqrt(sumSq / N) || 1);
+ for (var i4 = 0; i4 < N; i4++) E_src[i4] = fftRe[(i4 + HALF_N) & (N - 1)] * normScale;
+ psdRaw.fill(0);
+ for (var k7 = 1; k7 < HALF_N; k7++) {
+ var pVal = S_true[k7];
+ if (avgCount > 0) {
+ var expSum = 0;
+ for (var m = 0; m < avgCount; m++) expSum += -Math.log(Math.max(1e-12, rand()));
+ pVal = S_true[k7] * (expSum / avgCount);
+ }
+ psdRaw[k7] = pVal;
+ psdRaw[N - k7] = pVal;
+ }
+ maxStrue = 1.0;
+ }
+
+ for (var i5 = 0; i5 < N; i5++) { fftRe[i5] = psdRaw[i5]; fftIm[i5] = 0; }
+ fft(fftRe, fftIm, true);
+ var eEnergy = Math.max(fftRe[0], 1e-18);
+ for (var i6 = 0; i6 < N; i6++) {
+ var rEE = fftRe[(i6 + HALF_N) & (N - 1)];
+ I_ac_raw[i6] = 2 * rEE;
+ I_norm[i6] = 1.0 + rEE / eEnergy;
+ }
+ for (var i7 = 0; i7 < N; i7++) {
+ var si = (i7 + HALF_N) & (N - 1);
+ fftRe[i7] = I_ac_raw[si] * evalWindow(tAxis[si], tauMax, winType);
+ fftIm[i7] = 0;
+ }
+ fft(fftRe, fftIm, false);
+ for (var k8 = 0; k8 < HALF_N; k8++) S_ftir[k8] = (0.5 * fftRe[k8]) / maxStrue;
+
+ var kMax = Math.min(HALF_N - 1, Math.floor(F_DISPLAY_MAX / DF)), meanTrue = 0;
+ for (var k9 = 0; k9 <= kMax; k9++) meanTrue += S_true[k9];
+ meanTrue /= (kMax + 1);
+ var ssRes = 0, ssTot = 0;
+ for (var k10 = 0; k10 <= kMax; k10++) {
+ var diff = S_ftir[k10] - S_true[k10];
+ ssRes += diff * diff;
+ var dtot = S_true[k10] - meanTrue;
+ ssTot += dtot * dtot;
+ }
+ metrics = { r2: ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1, rmse: Math.sqrt(ssRes / (kMax + 1)), df: 1000 / (2 * tauMax) };
+ updateMetricsUI();
+ }
+
+ function updateMetricsUI() {
+ var opdUm = state.tau * C_UM_PER_FS, wavenumRes = 1e4 / (2 * state.tauMax * C_UM_PER_FS), r2Pct = metrics.r2 * 100;
+ els.metricTau.textContent = (state.tau >= 0 ? '+' : '') + state.tau.toFixed(1) + ' fs';
+ els.metricOpd.textContent = (opdUm >= 0 ? '+' : '') + opdUm.toFixed(2) + ' μm';
+ els.badgeOpdA.textContent = 'OPD = ' + (opdUm >= 0 ? '+' : '') + opdUm.toFixed(2) + ' μm';
+ els.metricDf.textContent = metrics.df.toFixed(2) + ' THz';
+ els.metricWavenum.textContent = '(' + wavenumRes.toFixed(0) + ' cm⁻¹)';
+ els.metricR2.textContent = r2Pct.toFixed(2) + '%';
+ els.metricRmse.textContent = metrics.rmse.toFixed(4);
+ els.metricR2Badge.textContent = r2Pct >= 99 ? '极高吻合' : (r2Pct >= 92 ? '轻度展宽' : '截断失真');
+ els.tipText.textContent = r2Pct >= 99
+ ? '最大扫描延时充分覆盖相干时间，FTIR 反演光谱与真实功率谱高度重合。'
+ : '当前分辨率 Δf = ' + metrics.df.toFixed(2) + ' THz，增大 τ_max 或启用切趾窗可改善光谱还原度。';
+ els.tipBox.className = 'ftir-tip ' + (r2Pct >= 99 ? 'ok' : (r2Pct >= 92 ? 'info' : 'warn'));
+ }
+
+ function setupHiDPI(c) {
+ var rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+ var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+ if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+ c.width = Math.round(w * dpr);
+ c.height = Math.round(h * dpr);
+ }
+ var ctx = c.getContext('2d');
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ return { ctx: ctx, w: w, h: h };
+ }
+
+ function drawAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl) {
+ var plotW = Math.max(20, w - pad.l - pad.r), plotH = Math.max(20, h - pad.t - pad.b);
+ var mapX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * plotW; };
+ var mapY = function(y) { return pad.t + plotH * (1 - (y - yMin) / (yMax - yMin)); };
+ ctx.clearRect(0, 0, w, h);
+ ctx.fillStyle = '#faf9f7';
+ ctx.fillRect(0, 0, w, h);
+ ctx.strokeStyle = '#e5e2d9'; ctx.lineWidth = 0.7;
+ ctx.beginPath();
+ ctx.moveTo(pad.l, mapY(0)); ctx.lineTo(pad.l + plotW, mapY(0));
+ ctx.stroke();
+ ctx.strokeStyle = '#5f5e5a'; ctx.lineWidth = 1.1;
+ ctx.beginPath();
+ ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.lineTo(pad.l + plotW, pad.t + plotH);
+ ctx.stroke();
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText(xLbl, pad.l + plotW / 2, h - 4);
+ for (var g = 0; g <= 4; g++) {
+ var xv = xMin + (g / 4) * (xMax - xMin), xp = mapX(xv);
+ ctx.fillStyle = '#888780'; ctx.font = '9px monospace';
+ ctx.fillText(Math.abs(xv) < 1e-6 ? '0' : xv.toFixed(0), xp, pad.t + plotH + 12);
+ }
+ ctx.save();
+ ctx.translate(12, pad.t + plotH / 2);
+ ctx.rotate(-Math.PI / 2);
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '10px -apple-system,sans-serif';
+ ctx.fillText(yLbl, 0, 0);
+ ctx.restore();
+ return { plotW: plotW, plotH: plotH, mapX: mapX, mapY: mapY };
+ }
+
+ function drawInterferometer() {
+ var r = setupHiDPI(canvases.interferometer), ctx = r.ctx, w = r.w, h = r.h;
+ if (w <= 10) return;
+ ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var ci = Math.max(0, Math.min(N - 1, Math.round(state.tau / DT) + HALF_N)), currI = I_norm[ci];
+ var cx = w * 0.46, cy = h * 0.50, srcX = Math.max(40, w * 0.13), m1Y = Math.max(32, h * 0.16), pdY = Math.min(h - 26, h * 0.85);
+ var m2BaseX = Math.min(w - 48, w * 0.78), maxShiftPx = Math.min(32, Math.max(14, (w - m2BaseX) * 0.65));
+ var m2X = m2BaseX + (state.tau / Math.max(1, state.tauMax)) * maxShiftPx;
+
+ function db(x1, y1, x2, y2, c, lw) {
+ ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round';
+ ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+ }
+ var PURPLE = '#7F77DD', sbc = isIncoherent(state.shape) ? 'rgba(239,159,39,0.55)' : 'rgba(127,119,221,0.55)';
+ db(srcX + 20, cy, cx, cy, sbc, 3);
+ db(cx, cy, cx, m1Y + 6, 'rgba(55,138,221,0.5)', 2.5);
+ db(cx, cy, m2X - 6, cy, 'rgba(239,159,39,0.5)', 2.5);
+ db(cx, cy, cx, pdY - 12, 'rgba(29,158,117,' + Math.min(1, 0.25 + 0.37 * currI) + ')', 2.2 + currI * 1.4);
+
+ var tc = (state.animTime * 0.65) % 1;
+ function dp(x, y, c, rad) {
+ ctx.save(); ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 8;
+ ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+ }
+ if (isIncoherent(state.shape)) {
+ for (var s = 0; s < 4; s++) {
+ var ph = (tc + s * 0.25) % 1;
+ dp(srcX + 22 + (cx - srcX - 22) * ph, cy, '#EF9F27', 3);
+ var tr = ph < 0.5 ? ph * 2 : (1 - ph) * 2;
+ dp(cx, cy - (cy - (m1Y + 8)) * tr, '#378ADD', 2.8);
+ dp(cx + (m2X - 8 - cx) * tr, cy, '#EF9F27', 2.8);
+ dp(cx, cy + (pdY - 14 - cy) * ph, '#1D9E75', 2.6 + currI * 1.1);
+ }
+ } else if (tc < 0.32) {
+ var p = tc / 0.32;
+ dp(srcX + 22 + (cx - srcX - 22) * p, cy, PURPLE, 4.5);
+ } else if (tc < 0.72) {
+ var p2 = (tc - 0.32) / 0.40, tr2 = p2 < 0.5 ? p2 * 2 : (1 - p2) * 2;
+ dp(cx, cy - (cy - (m1Y + 8)) * tr2, '#378ADD', 3.8);
+ dp(cx + (m2X - 8 - cx) * tr2, cy, '#EF9F27', 3.8);
+ } else {
+ var p3 = (tc - 0.72) / 0.28;
+ dp(cx, cy + (pdY - 14 - cy) * p3, '#1D9E75', 3.5 + currI * 1.4);
+ }
+
+ ctx.save();
+ ctx.fillStyle = '#ffffff'; ctx.strokeStyle = isIncoherent(state.shape) ? '#EF9F27' : PURPLE; ctx.lineWidth = 1.6;
+ ctx.beginPath(); ctx.roundRect(srcX - 16, cy - 16, 36, 32, 6); ctx.fill(); ctx.stroke();
+ ctx.fillStyle = isIncoherent(state.shape) ? '#854F0B' : '#3C3489'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText('光源', srcX + 2, cy + 4);
+ ctx.restore();
+
+ ctx.save();
+ ctx.translate(cx, cy); ctx.rotate(-Math.PI / 4);
+ ctx.fillStyle = 'rgba(127,119,221,0.12)'; ctx.strokeStyle = '#5f5e5a'; ctx.lineWidth = 1.5;
+ ctx.fillRect(-20, -3, 40, 6); ctx.strokeRect(-20, -3, 40, 6);
+ ctx.restore();
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px "SF Mono",monospace'; ctx.textAlign = 'right';
+ ctx.fillText('BS (50:50)', cx - 16, cy + 25);
+
+ ctx.save();
+ ctx.fillStyle = '#378ADD'; ctx.fillRect(cx - 24, m1Y - 4, 48, 6);
+ ctx.fillStyle = '#B5D4F4'; ctx.fillRect(cx - 26, m1Y - 9, 52, 5);
+ ctx.fillStyle = '#185FA5'; ctx.font = '10.5px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText('定镜 M1', cx, m1Y - 13);
+ ctx.restore();
+
+ ctx.save();
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+ ctx.beginPath(); ctx.moveTo(m2BaseX - maxShiftPx - 6, cy + 30); ctx.lineTo(m2BaseX + maxShiftPx + 14, cy + 30); ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.strokeStyle = 'rgba(239,159,39,0.5)';
+ ctx.beginPath(); ctx.moveTo(m2BaseX, cy + 24); ctx.lineTo(m2BaseX, cy + 36); ctx.stroke();
+ ctx.fillStyle = '#888780'; ctx.font = '9px "SF Mono",monospace'; ctx.textAlign = 'center';
+ ctx.fillText('ZPD', m2BaseX, cy + 46);
+ ctx.fillStyle = '#EF9F27'; ctx.fillRect(m2X - 4, cy - 22, 6, 44);
+ ctx.fillStyle = '#FAC775'; ctx.fillRect(m2X + 2, cy - 24, 6, 48);
+ var dxUm = 0.5 * state.tau * C_UM_PER_FS;
+ ctx.fillStyle = '#854F0B'; ctx.font = '10.5px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText('动镜 M2', m2X + 2, cy - 30);
+ ctx.font = '9.5px "SF Mono",monospace'; ctx.fillStyle = '#EF9F27';
+ ctx.fillText('Δx=' + (dxUm >= 0 ? '+' : '') + dxUm.toFixed(1) + 'μm', m2X + 2, cy - 43);
+ ctx.restore();
+
+ ctx.save();
+ var gr = 9 + currI * 8, grad = ctx.createRadialGradient(cx, pdY, 2, cx, pdY, gr + 8);
+ grad.addColorStop(0, 'rgba(29,158,117,' + Math.min(0.95, 0.3 + 0.35 * currI) + ')');
+ grad.addColorStop(1, 'rgba(29,158,117,0)');
+ ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, pdY, gr + 8, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1D9E75'; ctx.lineWidth = 2;
+ ctx.beginPath(); ctx.arc(cx, pdY, 12, 0, Math.PI, false); ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.fillStyle = '#0F6E56'; ctx.font = '10.5px -apple-system,sans-serif'; ctx.textAlign = 'left';
+ ctx.fillText('探测器 PD', cx + 18, pdY + 2);
+ ctx.font = '9.5px "SF Mono",monospace'; ctx.fillStyle = '#1D9E75';
+ ctx.fillText('I/I_DC=' + currI.toFixed(2), cx + 18, pdY + 15);
+ ctx.restore();
+ }
+
+ function sampleFieldAt(t) {
+ if (!isIncoherent(state.shape)) return evalPulseField(t, state.shape, state.tauP, state.f0);
+ var idxF = ((t / DT + HALF_N) % N + N) % N, i0 = Math.floor(idxF), i1 = (i0 + 1) & (N - 1), frac = idxF - i0;
+ return E_src[i0] * (1 - frac) + E_src[i1] * frac;
+ }
+
+ function drawTimeDomain() {
+ var r = setupHiDPI(canvases.timedomain), ctx = r.ctx, w = r.w, h = r.h;
+ if (w <= 10) return;
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var pad = { l: 40, r: 12, t: 10, b: 28 };
+ var span = isIncoherent(state.shape) ? 120 : Math.max(110, Math.min(340, Math.abs(state.tau) + state.tauP * 2.4));
+ var ax = drawAxes(ctx, w, h, pad, -span, span, -2.2, 2.2, '时间 t (fs)', 'E(t)');
+ var samples = 600, tau = state.tau;
+
+ ctx.strokeStyle = 'rgba(55,138,221,0.55)'; ctx.lineWidth = 1.1; ctx.beginPath();
+ for (var i0 = 0; i0 < samples; i0++) {
+ var t0 = -span + (i0 / (samples - 1)) * (2 * span);
+ var px0 = ax.mapX(t0), py0 = ax.mapY(sampleFieldAt(t0));
+ if (i0 === 0) ctx.moveTo(px0, py0); else ctx.lineTo(px0, py0);
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = 'rgba(239,159,39,0.65)'; ctx.lineWidth = 1.1; ctx.setLineDash([3, 2]); ctx.beginPath();
+ for (var i1 = 0; i1 < samples; i1++) {
+ var t1 = -span + (i1 / (samples - 1)) * (2 * span);
+ var px1 = ax.mapX(t1), py1 = ax.mapY(sampleFieldAt(t1 - tau));
+ if (i1 === 0) ctx.moveTo(px1, py1); else ctx.lineTo(px1, py1);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+
+ ctx.strokeStyle = '#1D9E75'; ctx.lineWidth = 1.6; ctx.beginPath();
+ for (var i = 0; i < samples; i++) {
+ var t = -span + (i / (samples - 1)) * (2 * span);
+ var px = ax.mapX(t), py = ax.mapY(sampleFieldAt(t) + sampleFieldAt(t - tau));
+ if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+ }
+
+ var interferogramGeom = null;
+ function drawInterferogram() {
+ var r = setupHiDPI(canvases.interferogram), ctx = r.ctx, w = r.w, h = r.h;
+ if (w <= 10) return;
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var pad = { l: 40, r: 12, t: 10, b: 28 }, xMin = -state.tauMax, xMax = state.tauMax;
+ var ax = drawAxes(ctx, w, h, pad, xMin, xMax, -0.1, 2.15, '扫描延时 τ (fs)', 'I(τ)/I_DC');
+ interferogramGeom = { pad: pad, plotW: ax.plotW, xMin: xMin, xMax: xMax };
+
+ var iStart = Math.max(0, Math.floor(xMin / DT) + HALF_N), iEnd = Math.min(N - 1, Math.ceil(xMax / DT) + HALF_N);
+ ctx.strokeStyle = '#EF9F27'; ctx.lineWidth = 1.5; ctx.beginPath();
+ for (var i = iStart; i <= iEnd; i++) {
+ var px = ax.mapX(tAxis[i]), py = ax.mapY(I_norm[i]);
+ if (i === iStart) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+
+ var currX = ax.mapX(state.tau), currIdx = Math.max(0, Math.min(N - 1, Math.round(state.tau / DT) + HALF_N));
+ ctx.strokeStyle = '#7F77DD'; ctx.lineWidth = 1.5; ctx.beginPath();
+ ctx.moveTo(currX, pad.t); ctx.lineTo(currX, pad.t + ax.plotH); ctx.stroke();
+ ctx.fillStyle = '#7F77DD'; ctx.beginPath();
+ ctx.arc(currX, ax.mapY(I_norm[currIdx]), 4, 0, Math.PI * 2); ctx.fill();
+ }
+
+ function drawSpectrum() {
+ var r = setupHiDPI(canvases.spectrum), ctx = r.ctx, w = r.w, h = r.h;
+ if (w <= 10) return;
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var pad = { l: 40, r: 12, t: 10, b: 28 }, xMax = F_DISPLAY_MAX;
+ var ax = drawAxes(ctx, w, h, pad, 0, xMax, -0.25, 1.15, '频率 f (THz)', '归一化功率谱');
+ var kMax = Math.min(HALF_N - 1, Math.ceil(xMax / DF));
+
+ ctx.strokeStyle = '#7F77DD'; ctx.lineWidth = 2; ctx.beginPath();
+ for (var k = 0; k <= kMax; k++) {
+ var px = ax.mapX(k * DF), py = ax.mapY(S_ftir[k]);
+ if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]); ctx.beginPath();
+ for (var k2 = 0; k2 <= kMax; k2++) {
+ var px2 = ax.mapX(k2 * DF), py2 = ax.mapY(S_true[k2]);
+ if (k2 === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+
+ function renderAll() {
+ if (!isSimActive) return;
+ drawInterferometer();
+ drawTimeDomain();
+ drawInterferogram();
+ drawSpectrum();
+ }
+
+ function syncControlsUI() {
+ var incoh = isIncoherent(state.shape), isBB = state.shape === 'blackbody';
+ els.ctrlTauP.style.display = isBB ? 'none' : 'flex';
+ els.ctrlF0.style.display = isBB ? 'none' : 'flex';
+ els.ctrlTemp.style.display = isBB ? 'flex' : 'none';
+ els.ctrlIncoherent.style.display = incoh ? 'flex' : 'none';
+ if (state.shape === 'spontaneous') {
+ els.labelTauP.textContent = '相干时间 τ_c';
+ els.hintTauPLeft.textContent = '窄谱 (100 fs)';
+ els.hintTauPRight.textContent = '宽谱 (10 fs)';
+ } else {
+ els.labelTauP.textContent = '脉冲宽度 τ_p';
+ els.hintTauPLeft.textContent = '10 fs';
+ els.hintTauPRight.textContent = '100 fs';
+ }
+ var shapeLabels = {
+ gaussian: 'Gaussian', sech: 'Sech', lorentzian: 'Lorentzian',
+ square: 'Square', dual: 'Dual-Gaussian', spontaneous: 'ASE Lorentzian', blackbody: 'Planck BB'
+ };
+ els.labelShapeFormula.textContent = shapeLabels[state.shape] || state.shape;
+ els.valTauP.textContent = state.tauP + ' fs';
+ els.valF0.textContent = state.f0 + ' THz';
+ els.valTemp.textContent = state.tempK + ' K';
+ els.valTauMax.textContent = state.tauMax + ' fs';
+ els.sliderTau.min = -state.tauMax;
+ els.sliderTau.max = state.tauMax;
+ state.tau = Math.max(-state.tauMax, Math.min(state.tauMax, state.tau));
+ els.sliderTau.value = state.tau;
+ els.valTau.textContent = (state.tau >= 0 ? '+' : '') + state.tau.toFixed(1) + ' fs';
+ document.querySelectorAll('.ftir-btn[data-shape]').forEach(function(b) {
+ b.classList.remove('active-coh', 'active-inc');
+ if (b.dataset.shape === state.shape) b.classList.add(isIncoherent(b.dataset.shape) ? 'active-inc' : 'active-coh');
+ });
+ document.querySelectorAll('.ftir-btn[data-win]').forEach(function(b) {
+ b.classList.toggle('active-win', b.dataset.win === state.winType);
+ });
+ document.querySelectorAll('.ftir-btn[data-avg]').forEach(function(b) {
+ b.classList.toggle('active-avg', Number(b.dataset.avg) === state.avgCount);
+ });
+ els.textScan.textContent = state.isScanning ? '暂停扫描' : '自动扫描';
+ els.btnScan.classList.toggle('scanning', state.isScanning);
+ }
+
+ function refresh() { syncControlsUI(); recomputePhysics(); renderAll(); }
+
+ document.querySelectorAll('[data-shape]').forEach(function(b) {
+ b.addEventListener('click', function() {
+ var nextShape = b.dataset.shape;
+ if (state.isResDemo && nextShape !== 'dual') {
+ state.isResDemo = false;
+ state.tauMax = 150;
+ state.tau = 0;
+ if (nextShape === 'spontaneous') state.tauP = 25;
+ else if (state.tauP === 45) state.tauP = 30;
+ }
+ state.shape = nextShape;
+ refresh();
+ });
+ });
+ document.querySelectorAll('[data-win]').forEach(function(b) {
+ b.addEventListener('click', function() { state.winType = b.dataset.win; refresh(); });
+ });
+ document.querySelectorAll('[data-avg]').forEach(function(b) {
+ b.addEventListener('click', function() { state.avgCount = Number(b.dataset.avg); refresh(); });
+ });
+ els.sliderTauP.addEventListener('input', function(e) { state.tauP = Number(e.target.value); refresh(); });
+ els.sliderF0.addEventListener('input', function(e) { state.f0 = Number(e.target.value); refresh(); });
+ els.sliderTemp.addEventListener('input', function(e) { state.tempK = Number(e.target.value); refresh(); });
+ els.sliderTauMax.addEventListener('input', function(e) { state.isResDemo = false; state.tauMax = Number(e.target.value); refresh(); });
+ els.sliderTau.addEventListener('input', function(e) {
+ state.tau = Number(e.target.value);
+ els.valTau.textContent = (state.tau >= 0 ? '+' : '') + state.tau.toFixed(1) + ' fs';
+ updateMetricsUI(); drawInterferometer(); drawTimeDomain(); drawInterferogram();
+ });
+ els.btnReseed.addEventListener('click', function() {
+ state.rngSeed = (state.rngSeed + 7919) >>> 0;
+ recomputePhysics(); renderAll();
+ });
+ els.btnScan.addEventListener('click', function() { state.isScanning = !state.isScanning; syncControlsUI(); });
+ els.btnZeroTau.addEventListener('click', function() {
+ state.isScanning = false; state.tau = 0;
+ syncControlsUI(); updateMetricsUI(); renderAll();
+ });
+ els.btnReset.addEventListener('click', function() {
+ state = { shape: 'gaussian', tauP: 30, f0: 100, tempK: 1500, avgCount: 0, rngSeed: 202605, tauMax: 150, tau: 0, winType: 'boxcar', isScanning: false, scanDir: 1, animTime: 0, isResDemo: false };
+ refresh();
+ });
+ els.btnPresetRes.addEventListener('click', function() {
+ state.isResDemo = true;
+ state.shape = 'dual'; state.tauP = 45; state.f0 = 100; state.tauMax = 30; state.tau = 0; state.winType = 'boxcar'; state.isScanning = false;
+ refresh();
+ });
+
+ var isDrag = false;
+ function scrubTau(cx) {
+ if (!interferogramGeom) return;
+ var rect = canvases.interferogram.getBoundingClientRect(), g = interferogramGeom;
+ var ratio = Math.max(0, Math.min(1, (cx - rect.left - g.pad.l) / g.plotW));
+ state.tau = Math.round((g.xMin + ratio * (g.xMax - g.xMin)) * 2) / 2;
+ els.sliderTau.value = state.tau;
+ els.valTau.textContent = (state.tau >= 0 ? '+' : '') + state.tau.toFixed(1) + ' fs';
+ updateMetricsUI(); drawInterferometer(); drawTimeDomain(); drawInterferogram();
+ }
+ canvases.interferogram.addEventListener('mousedown', function(e) {
+ isDrag = true; state.isScanning = false; syncControlsUI(); scrubTau(e.clientX);
+ });
+ canvases.interferogram.addEventListener('touchstart', function(e) {
+ if (!e.touches || !e.touches.length) return;
+ isDrag = true; state.isScanning = false; syncControlsUI(); scrubTau(e.touches[0].clientX);
+ }, { passive: true });
+ window.addEventListener('mousemove', function(e) { if (isDrag) scrubTau(e.clientX); });
+ window.addEventListener('touchmove', function(e) {
+ if (isDrag && e.touches && e.touches.length) scrubTau(e.touches[0].clientX);
+ }, { passive: true });
+ window.addEventListener('mouseup', function() { isDrag = false; });
+ window.addEventListener('touchend', function() { isDrag = false; });
+
+ tabButtons.forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ tabButtons.forEach(function(b) { b.classList.remove('active'); });
+ tabPanels.forEach(function(p) { p.classList.remove('active'); });
+ btn.classList.add('active');
+ var target = btn.dataset.panel;
+ document.getElementById('panel-' + target).classList.add('active');
+ isSimActive = (target === 'simulation');
+ if (isSimActive) setTimeout(renderAll, 30);
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+ });
+ });
+
+ var lastTs = performance.now();
+ function animateLoop(ts) {
+ var dtSec = Math.min(0.05, (ts - lastTs) / 1000);
+ lastTs = ts;
+ if (isSimActive) {
+ state.animTime += dtSec;
+ if (state.isScanning) {
+ var speed = Math.max(20, (2 * state.tauMax) / 8);
+ state.tau += state.scanDir * speed * dtSec;
+ if (state.tau >= state.tauMax) { state.tau = state.tauMax; state.scanDir = -1; }
+ else if (state.tau <= -state.tauMax) { state.tau = -state.tauMax; state.scanDir = 1; }
+ els.sliderTau.value = state.tau;
+ els.valTau.textContent = (state.tau >= 0 ? '+' : '') + state.tau.toFixed(1) + ' fs';
+ updateMetricsUI(); drawTimeDomain(); drawInterferogram();
+ }
+ drawInterferometer();
+ }
+ requestAnimationFrame(animateLoop);
+ }
+
+ window.addEventListener('resize', renderAll);
+ window.addEventListener('load', function() {
+ syncControlsUI();
+ recomputePhysics();
+ requestAnimationFrame(animateLoop);
+ });
+})();
+</script>
 </body>
 </html>

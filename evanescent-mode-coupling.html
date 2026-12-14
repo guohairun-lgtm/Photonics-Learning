@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>倏逝波模式耦合与非线性波导耦合 - 光子学学习</title>
+<style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.cmt-sim { display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden; }
+.cmt-banner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 0.55rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-purple-600);
+}
+.cmt-banner-title { font-size: 13.4px; font-weight: 600; color: var(--c-purple-800); line-height: 1.4; }
+.cmt-pill {
+  font-size: 10.8px; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-weight: 600;
+  padding: 2.5px 9px; border-radius: 999px;
+  background: var(--c-teal-50); color: var(--c-teal-600); border: 0.5px solid var(--c-teal-100);
+}
+.cmt-pill.amber { background: var(--c-amber-50); color: var(--c-amber-600); border-color: var(--c-amber-100); }
+.cmt-pill.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.cmt-pill.purple { background: var(--c-purple-50); color: var(--c-purple-800); border-color: var(--c-purple-100); }
+
+.cmt-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.48rem; }
+.cmt-metric {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.45rem 0.58rem;
+}
+.cmt-metric-lbl { font-size: 10.4px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmt-metric-val {
+  font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.2px; font-weight: 600;
+  color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.cmt-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .cmt-layout { grid-template-columns: minmax(0, 1fr); } }
+.cmt-sidebar {
+  min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.68rem; display: flex; flex-direction: column; gap: 0.46rem;
+}
+.cmt-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.cmt-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.cmt-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.cmt-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.3rem; display: flex; justify-content: space-between; align-items: center; }
+.cmt-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.cmt-preset-btn {
+  min-width: 0; padding: 4.5px 5.5px; font-size: 9.9px; border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.cmt-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.cmt-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.cmt-preset-full { grid-column: 1 / -1; }
+.cmt-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.cmt-mode-btn {
+  min-width: 0; padding: 4.5px 5px; font-size: 10.2px; border: 0.5px solid var(--c-border-2);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
+}
+.cmt-mode-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.cmt-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.cmt-slider-grp:last-child { margin-bottom: 0; }
+.cmt-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.4px; color: var(--c-text-sec); }
+.cmt-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+.cmt-btn-row { display: flex; gap: 5px; }
+.cmt-action-btn {
+  flex: 1; padding: 5.5px 8px; font-size: 11px; font-weight: 500; border: 0.5px solid var(--c-border-2);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.cmt-action-btn.primary { background: var(--c-purple-600); color: #fff; border-color: var(--c-purple-600); }
+.cmt-action-btn.running { background: #e11d48 !important; border-color: #e11d48 !important; color: #fff; }
+
+.cmt-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
+.cmt-eq-bar {
+  width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+  border-radius: var(--radius); padding: 0.42rem 0.66rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 10.2px; color: var(--c-purple-800); line-height: 1.5; word-break: break-word;
+}
+.cmt-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .cmt-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.cmt-chart-card.full { grid-column: 1 / -1; }
+.cmt-chart-card.full .cmt-cv-wrap { height: 196px; }
+.cmt-chart-card {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.cmt-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 36px; justify-content: space-between; }
+.cmt-chart-title { font-size: 11.3px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmt-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.6px; color: var(--c-text-hint); min-height: 18px; }
+.cmt-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmt-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.cmt-cv-wrap { width: 100%; height: 222px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.cmt-cv-wrap.grab { cursor: grab; touch-action: none; }
+.cmt-cv-wrap.grab:active { cursor: grabbing; }
+.cmt-cv-wrap.clickable { cursor: crosshair; touch-action: none; }
+.cmt-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.cmt-tip {
+  padding: 0.54rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100);
+  color: var(--c-blue-600); font-size: 11.6px; line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+  <div class="section">
+    <div class="section-title"><span class="section-icon">16</span>倏逝波模式耦合与非线性波导耦合</div>
+    <p class="section-desc">发展脉络与应用 → 波动方程与自/互耦合系数推导 → 对称 / 非对称 / 色散局部对称（反交叉）模式频谱 → 一维波导阵列离散衍射 → 对称双波导 Kerr 非线性耦合、3D Bloch 球与 (q, p) 哈密顿量等势图交互仿真</p>
+  </div>
+
+  <div class="tab-switch">
+    <button class="active" data-panel="principle">原理阐述</button>
+    <button data-panel="derivation">理论推导</button>
+    <button data-panel="simulation">交互仿真</button>
+  </div>
+
+  <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+  <div class="tab-panel active" id="panel-principle">
+    <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+      <div class="topic-header"><div class="topic-title">倏逝波模式耦合技术的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+      <div class="topic-body">
+        <p><strong>技术演进：</strong>1950–1970 年代，Pierce、Miller、Marcuse 与 Yariv 将微波耦合波思想引入介质光波导，系统建立了基于倏逝场交叠的<strong>耦合模理论（Coupled-Mode Theory, CMT）</strong>，奠定了集成光子学无源分束与滤波器件的理论基石；1982 年，Jensen 提出非线性定向耦合器（NLDC），首次揭示 Kerr 非线性相移在临界功率 $P_c = 4\kappa/\gamma$ 处诱发全光自束缚切换；2000 年代以来，随着硅光（SOI）、氮化硅（$\text{Si}_3\text{N}_4$）与飞秒激光直写玻璃波导阵列工艺成熟，耦合波导体系不仅成为片上光互连与量子光子线路的核心单元，还成为研究离散衍射、宇称-时间（PT）对称与非线性 Bloch 球动力学的理想平台。</p>
+        <p><strong>应用领域：</strong>广泛应用于<strong>片上定向耦合器（3 dB 分束/合束器与偏振分束器）、波分复用/解复用交织器（WDM Interleaver）、电光/热光与全光非线性光开关、波导阵列离散光束整形以及片上量子纠缠分束线路</strong>。</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>倏逝波耦合的物理图像与典型集成波导器件</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">倏逝场交叠、定向耦合器与一维波导阵列</div><span class="topic-badge badge-theory">物理图像</span></div>
+        <div class="topic-body">
+          <p>当两根介质光波导（波导 1 与波导 2）平行靠拢至亚微米至微米量级间距 $g$ 时，导模在包层中按指数衰减的<strong>倏逝尾场（Evanescent Tail）</strong>将侵入邻近波导的芯层区域。邻近波导的高折射率芯层对本波导构成横向介电微扰 $\Delta\varepsilon(x,y)$，从而在两波导之间诱发周期性的相干能量交换——即<strong>倏逝波定向耦合（Evanescent Directional Coupling）</strong>。</p>
+          <p>若将多根相同波导以等间距平行排列构成<strong>一维均匀波导阵列（Waveguide Array）</strong>，光场从中心单根波导注入后，将通过最近邻倏逝耦合向两侧对称扩散，形成具有两个明亮外瓣的<strong>离散衍射（Discrete Diffraction）</strong>花样，其演化与紧束缚晶格中的电子量子隧穿严格数学同构。</p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 262" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+              <defs>
+                <marker id="arrC-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+                <marker id="arrC-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+              </defs>
+              <text x="410" y="19" text-anchor="middle" font-size="13.5" font-weight="600" fill="#3C3489">倏逝波模式耦合：定向耦合器、波导阵列离散衍射与非线性 Bloch 球映射</text>
+
+              <rect x="16" y="34" width="320" height="142" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="176" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3C3489">① 双波导定向耦合器（倏逝场交叠）</text>
+              <path d="M 32 76 C 65 76, 75 92, 102 92 L 246 92 C 273 92, 283 76, 316 76" fill="none" stroke="#534AB7" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 32 146 C 65 146, 75 130, 102 130 L 246 130 C 273 130, 283 146, 316 146" fill="none" stroke="#1D9E75" stroke-width="7" stroke-linecap="round"/>
+              <rect x="108" y="96" width="132" height="30" rx="4" fill="#EF9F27" opacity="0.22"/>
+              <path d="M 135 98 Q 152 111 135 124" fill="none" stroke="#854F0B" stroke-width="1.3" stroke-dasharray="3,2"/>
+              <path d="M 174 98 Q 191 111 174 124" fill="none" stroke="#854F0B" stroke-width="1.3" stroke-dasharray="3,2"/>
+              <path d="M 213 98 Q 230 111 213 124" fill="none" stroke="#854F0B" stroke-width="1.3" stroke-dasharray="3,2"/>
+              <text x="48" y="67" font-size="9.2" font-weight="600" fill="#534AB7">输入 P₁(0)</text>
+              <text x="304" y="67" text-anchor="end" font-size="9.2" fill="#534AB7">直通端 Bar</text>
+              <text x="304" y="162" text-anchor="end" font-size="9.2" fill="#0F6E56">交叉端 Cross</text>
+              <text x="176" y="114" text-anchor="middle" font-size="9" font-weight="600" fill="#854F0B">间距 g · 互耦合 κ₁₂</text>
+              <text x="176" y="165" text-anchor="middle" font-size="8.8" fill="#5f5e5a">L_c = π/(2κ)：全交叉 · L_c/2：3 dB 分束</text>
+
+              <rect x="348" y="34" width="224" height="142" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="460" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0F6E56">② 一维波导阵列（离散衍射）</text>
+              <g stroke="#d3d1c7" stroke-width="2.5">
+                <line x1="370" y1="68" x2="550" y2="68"/>
+                <line x1="370" y1="82" x2="550" y2="82"/>
+                <line x1="370" y1="96" x2="550" y2="96"/>
+                <line x1="370" y1="110" x2="550" y2="110" stroke="#534AB7" stroke-width="3.2"/>
+                <line x1="370" y1="124" x2="550" y2="124"/>
+                <line x1="370" y1="138" x2="550" y2="138"/>
+                <line x1="370" y1="152" x2="550" y2="152"/>
+              </g>
+              <path d="M 378 110 L 548 70 M 378 110 L 548 150" stroke="#EF9F27" stroke-width="1.8" stroke-dasharray="4,2"/>
+              <circle cx="378" cy="110" r="3.5" fill="#dc2626"/>
+              <text x="460" y="166" text-anchor="middle" font-size="8.8" fill="#5f5e5a">单波导注入 → J_n(2κz) 双瓣扩散</text>
+
+              <rect x="584" y="34" width="220" height="142" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="694" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#185FA5">③ 非线性耦合 Bloch 球映射</text>
+              <circle cx="694" cy="108" r="42" fill="#E6F1FB" fill-opacity="0.45" stroke="#378ADD" stroke-width="1.4"/>
+              <ellipse cx="694" cy="108" rx="42" ry="13" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2"/>
+              <ellipse cx="694" cy="108" rx="16" ry="42" fill="none" stroke="#0F6E56" stroke-width="1.6"/>
+              <ellipse cx="694" cy="82" rx="22" ry="8" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+              <circle cx="694" cy="66" r="3.5" fill="#534AB7"/>
+              <circle cx="694" cy="150" r="3.5" fill="#0F6E56"/>
+              <text x="742" y="69" font-size="8.6" font-weight="600" fill="#534AB7">WG1 (S_z=+1)</text>
+              <text x="742" y="153" font-size="8.6" font-weight="600" fill="#0F6E56">WG2 (S_z=−1)</text>
+              <text x="618" y="85" font-size="8.3" font-weight="600" fill="#dc2626">P&gt;P_c</text>
+              <text x="618" y="96" font-size="8.3" fill="#dc2626">自束缚</text>
+              <text x="694" y="166" text-anchor="middle" font-size="8.8" fill="#5f5e5a">临界功率 P_c = 4κ/γ 分岔</text>
+
+              <rect x="16" y="188" width="788" height="62" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="410" y="207" text-anchor="middle" font-size="10.8" font-weight="600" fill="#3C3489">四类核心耦合机制与典型光子器件应用</text>
+              <text x="115" y="232" text-anchor="middle" font-size="9.3" font-weight="600" fill="#0F6E56">完全对称耦合 (δ=0)</text>
+              <text x="115" y="244" text-anchor="middle" font-size="8.6" fill="#5f5e5a">100% 能量交换 · 3 dB 分束</text>
+              <text x="312" y="232" text-anchor="middle" font-size="9.3" font-weight="600" fill="#854F0B">非对称失谐耦合 (δ≠0)</text>
+              <text x="312" y="244" text-anchor="middle" font-size="8.6" fill="#5f5e5a">不完全交换 · 偏振/模式隔离</text>
+              <text x="512" y="232" text-anchor="middle" font-size="9.3" font-weight="600" fill="#185FA5">色散局部对称 (反交叉)</text>
+              <text x="512" y="244" text-anchor="middle" font-size="8.6" fill="#5f5e5a">窄带选频交织 · 波分复用</text>
+              <text x="708" y="232" text-anchor="middle" font-size="9.3" font-weight="600" fill="#dc2626">Kerr 非线性耦合 (γP₀)</text>
+              <text x="708" y="244" text-anchor="middle" font-size="8.6" fill="#5f5e5a">全光开关 · 脉冲整形/限幅</text>
+            </svg>
+            <div class="diagram-caption">图 1. 倏逝波定向耦合器、一维波导阵列离散衍射与对称双波导 Kerr 非线性耦合的 Bloch 球几何图像</div>
+          </div>
+
+          <p><strong>典型倏逝波耦合集成光子器件横向对比</strong>：</p>
+          <table class="data-table">
+            <thead><tr><th>典型器件</th><th>结构与失谐特征</th><th>核心物理机制</th><th>典型应用场景</th></tr></thead>
+            <tbody>
+              <tr><td><strong>对称定向耦合器</strong></td><td>双波导完全相同，$\delta \equiv 0$</td><td>偶/奇超模等幅激发，拍长 $L_c = \pi/(2\kappa)$</td><td>3 dB 分束/合束、马赫-曾德尔干涉仪（MZI）</td></tr>
+              <tr><td><strong>非对称 / 色散交织耦合器</strong></td><td>波导宽度不同，$\delta(\lambda)$ 仅在 $\lambda_0$ 处过零</td><td>$\lambda_0$ 处局部对称反交叉耦合，远离 $\lambda_0$ 失谐退耦</td><td>波分复用（WDM）滤波、波长交织、偏振分束</td></tr>
+              <tr><td><strong>一维均匀波导阵列</strong></td><td>$N$ 根等间距波导，$\kappa$ 均匀分布</td><td>离散空间衍射（$J_n(2\kappa z)$）与布洛赫振荡</td><td>光束整形、片上光互联、光学晶格量子模拟</td></tr>
+              <tr><td><strong>非线性定向耦合器（NLDC）</strong></td><td>对称双波导 + 强三阶 Kerr 介质（$\gamma$）</td><td>光强诱发失谐 $\gamma(P_1-P_2)$，$P_0 > P_c$ 时自束缚</td><td>超快全光开关、全光限幅、光脉冲整形</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>三类线性耦合机制与对称双波导非线性 Bloch 球图像</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">相对有效折射率反交叉（Avoided Crossing）与 Kerr 自束缚相变</div><span class="topic-badge badge-theory">核心机制</span></div>
+        <div class="topic-body">
+          <ul>
+            <li><strong>完全对称模式耦合（$\delta \equiv 0$）</strong>：两孤立波导具有相同的有效折射率 $n_{\text{eff},1} = n_{\text{eff},2}$。倏逝耦合将简并模式劈裂为<strong>偶对称超模（Even Supermode，折射率升高）</strong>与<strong>奇反对称超模（Odd Supermode，折射率降低）</strong>，两者折射率差 $\Delta n_{\text{gap}} = \kappa\lambda/\pi$ 恒定，能量可在两波导间实现 $100\%$ 周期往复交换。</li>
+            <li><strong>非对称失谐模式耦合（$\delta \ne 0$）</strong>：两波导结构不同导致相位失配 $\delta = (\tilde{\beta}_1 - \tilde{\beta}_2)/2 \ne 0$。超模场分布不再对称，最大能量转移效率降至 $\eta_{\max} = \kappa^2/(\kappa^2+\delta^2) < 1$，同时能量交换节拍变快（有效耦合长度缩短为 $L_b = \pi/(2\sqrt{\kappa^2+\delta^2})$）。</li>
+            <li><strong>色散引起的局部对称耦合（反交叉 Avoided Crossing）</strong>：当两根宽度/材料不同的波导具有不同的群折射率（$\Delta n_g \ne 0$）时，它们的孤立有效折射率色散曲线会在某一特定波长 $\lambda_0$ 处相交（$\delta(\lambda_0) = 0$）。在倏逝耦合作用下，两条模式曲线在 $\lambda_0$ 附近相互排斥形成经典的<strong>模式反交叉（Avoided Crossing）</strong>，仅在 $\lambda_0$ 附近窄带内发生强烈能量交换，从而实现波长选择性分束与交织。</li>
+            <li><strong>对称双波导中的 Kerr 非线性相移与 Bloch 球映射</strong>：在高光强下，输入光优先聚焦在波导 1 中，通过 Kerr 效应抬高波导 1 的有效折射率（$\Delta n_{\text{NL}} \propto \gamma P_1$），从而<strong>动态打破原本对称的双波导相位匹配</strong>。将双波导复振幅映射到单位 <strong>Bloch 球</strong>（北极 $S_z = +1$ 代表能量全在波导 1，南极 $S_z = -1$ 代表能量全在波导 2），耦合演化直观对应 Bloch 矢量 $\mathbf{S}(z)$ 的球面轨道及其 $(q, p)$ 哈密顿量等势线：
+              <ul>
+                <li><strong>弱非线性区（$P_0 < P_c = 4\kappa/\gamma$）</strong>：轨道仍连接南北两极，能量可在两波导间完整交换，但耦合周期随功率增大而急剧拉长；</li>
+                <li><strong>分界线临界态（$P_0 = P_c$）</strong>：轨道趋近赤道上的双曲不稳定不动点（Separatrix），系统处于极度敏感的全光开关临界点，微小功率扰动即可决定输出走向 Bar 端还是 Cross 端；</li>
+                <li><strong>自束缚区（$P_0 > P_c$）</strong>：Kerr 失谐彻底压制倏逝耦合，Bloch 轨道收缩为北半球（$S_z > 0$）的闭合小环，大部分光能被<strong>自束缚（Self-Trapping）</strong>在原输入波导 1 中无法跨入波导 2。</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: DERIVATION ===================== -->
+  <div class="tab-panel" id="panel-derivation">
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>从波动方程出发推导模式耦合方程（衔接第 6 章）</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">亥姆霍兹方程、微扰展开与自耦合 / 互耦合系数的物理意义</div><span class="topic-badge badge-formula">基础推导</span></div>
+        <div class="topic-body">
+          <p>承接第 6 章由麦克斯韦方程组导出的频域光波导矢量亥姆霍兹方程，对沿 $z$ 轴均匀的平行双波导耦合系统，总折射率分布 $n^2(x, y)$ 可按两种等价方式拆分为“单波导折射率 + 邻近波导微扰”：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            \nabla_\perp^2 \mathbf{E} + \frac{\partial^2 \mathbf{E}}{\partial z^2} + k_0^2 n^2(x, y)\mathbf{E} = 0 \\[6pt]
+            n^2(x, y) = n_1^2(x, y) + \Delta n_2^2(x, y) = n_2^2(x, y) + \Delta n_1^2(x, y)
+            \end{gathered}$$
+            <div class="formula-label">$\Delta n_2^2 = n^2 - n_1^2$ 仅在波导 2 芯层区域非零；$\Delta n_1^2 = n^2 - n_2^2$ 仅在波导 1 芯层区域非零</div>
+          </div>
+          <p>设两根孤立波导各自的归一化本征横模分布与传播常数满足本征方程 $\left[\nabla_\perp^2 + k_0^2 n_j^2(x,y)\right]\mathbf{e}_j(x,y) = \beta_j^2 \mathbf{e}_j(x,y)$（$j=1,2$），且归一化条件为 $\iint |\mathbf{e}_j|^2\,\mathrm{d}x\,\mathrm{d}y = 1$。在弱耦合近似下，将耦合波导总电场展开为两孤立本征模的慢变叠加：</p>
+          <div class="formula-box">
+            $$\mathbf{E}(x, y, z) = A_1(z)\,\mathbf{e}_1(x, y)\,e^{i\beta_1 z} + A_2(z)\,\mathbf{e}_2(x, y)\,e^{i\beta_2 z}$$
+          </div>
+          <p>将其代入总亥姆霍兹波动方程，利用孤立本征方程消去 $\nabla_\perp^2\mathbf{e}_j$ 项，并对慢变振幅应用<strong>慢变包络近似（SVEA）</strong> $|\frac{\mathrm{d}^2 A_j}{\mathrm{d}z^2}| \ll \beta_j |\frac{\mathrm{d}A_j}{\mathrm{d}z}|$，得：</p>
+          <div class="formula-box">
+            $$2i\beta_1 \frac{\mathrm{d}A_1}{\mathrm{d}z}\mathbf{e}_1 e^{i\beta_1 z} + 2i\beta_2 \frac{\mathrm{d}A_2}{\mathrm{d}z}\mathbf{e}_2 e^{i\beta_2 z} + k_0^2 \Delta n_2^2 A_1 \mathbf{e}_1 e^{i\beta_1 z} + k_0^2 \Delta n_1^2 A_2 \mathbf{e}_2 e^{i\beta_2 z} = 0$$
+          </div>
+          <p>分别以 $\mathbf{e}_1^*(x,y)$ 与 $\mathbf{e}_2^*(x,y)$ 在横截面上做内积积分，在弱交叠极限（$\iint \mathbf{e}_1^*\cdot\mathbf{e}_2\,\mathrm{d}x\,\mathrm{d}y \ll 1$）下忽略非正交交叉导数项，即得标准的<strong>双波导线性模式耦合方程</strong>：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            \frac{\mathrm{d}A_1}{\mathrm{d}z} = i\kappa_{11} A_1 + i\kappa_{12} A_2\, e^{i(\beta_2 - \beta_1)z}\; ;\qquad \frac{\mathrm{d}A_2}{\mathrm{d}z} = i\kappa_{22} A_2 + i\kappa_{21} A_1\, e^{-i(\beta_2 - \beta_1)z} \\[6pt]
+            \kappa_{11} \equiv \frac{k_0^2}{2\beta_1}\iint \Delta n_2^2(x,y)\,|\mathbf{e}_1|^2\,\mathrm{d}x\,\mathrm{d}y\; ;\qquad \kappa_{12} \equiv \frac{k_0^2}{2\beta_1}\iint \Delta n_1^2(x,y)\,\mathbf{e}_1^*\cdot\mathbf{e}_2\,\mathrm{d}x\,\mathrm{d}y \\[6pt]
+            \kappa_{22} \equiv \frac{k_0^2}{2\beta_2}\iint \Delta n_1^2(x,y)\,|\mathbf{e}_2|^2\,\mathrm{d}x\,\mathrm{d}y\; ;\qquad \kappa_{21} \equiv \frac{k_0^2}{2\beta_2}\iint \Delta n_2^2(x,y)\,\mathbf{e}_2^*\cdot\mathbf{e}_1\,\mathrm{d}x\,\mathrm{d}y
+            \end{gathered}$$
+            <div class="formula-label">自耦合系数 $\kappa_{ii}$ 与互耦合系数 $\kappa_{ij}$ 的精确横截面重叠积分表达式</div>
+          </div>
+          <ul>
+            <li><strong>自耦合系数 $\kappa_{11},\,\kappa_{22}$ 的物理意义</strong>：波导 $1$ 的倏逝尾场落在波导 $2$ 的高折射率微扰区 $\Delta n_2^2 > 0$ 内，使其自身传播常数被微幅抬高为<strong>修正传播常数 $\tilde{\beta}_i = \beta_i + \kappa_{ii}$</strong>。$\kappa_{ii}$ 仅改变本波导的有效折射率（在非对称波导中还会修正实际相位匹配波长），<strong>本身不引起波导间的能量交换</strong>。</li>
+            <li><strong>互耦合系数 $\kappa_{12},\,\kappa_{21}$ 的物理意义</strong>：衡量两波导倏逝模场在微扰区内的空间交叠强度，随波导间距 $g$ 近似呈指数衰减 $\kappa \propto e^{-\gamma_c g}$，直接决定能量交换速率与耦合长度 $L_c = \pi/(2\kappa)$。在无损互易介质中，总功率守恒 $\frac{\mathrm{d}}{\mathrm{d}z}(|A_1|^2 + |A_2|^2) = 0$ 严格要求 $\kappa_{12} = \kappa_{21}^* \equiv \kappa$。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>本征超模、相对有效折射率频谱与波导阵列离散衍射</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">三类线性耦合解析解、反交叉频谱与 $N$ 波导阵列方程</div><span class="topic-badge badge-formula">超模与阵列</span></div>
+        <div class="topic-body">
+          <p>引入中心参考传播常数 $\bar{\beta} = (\tilde{\beta}_1 + \tilde{\beta}_2)/2$ 与相位失配参量 $\delta = (\tilde{\beta}_1 - \tilde{\beta}_2)/2 = \frac{\pi}{\lambda}\Delta n_{\text{eff,iso}}(\lambda)$，令 $\psi_j(z) = A_j(z)e^{i(\beta_j - \bar{\beta})z}$，耦合方程化为对称哈密顿矩阵形式，其本征值（偶/奇超模传播常数）与<strong>相对有效折射率频谱</strong>为：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            i\frac{\mathrm{d}}{\mathrm{d}z}\begin{pmatrix}\psi_1 \\ \psi_2\end{pmatrix} = \begin{pmatrix}-\delta & -\kappa \\ -\kappa & +\delta\end{pmatrix}\begin{pmatrix}\psi_1 \\ \psi_2\end{pmatrix}\; ,\qquad \beta_{\pm} = \bar{\beta} \pm \sqrt{\delta^2 + \kappa^2} \\[6pt]
+            \Delta n_{\text{eff},\pm}(\lambda) \equiv \frac{\beta_{\pm} - \bar{\beta}}{k_0} = \pm \sqrt{\left(\frac{\Delta n_{\text{eff,iso}}(\lambda)}{2}\right)^2 + \left(\frac{\kappa\lambda}{2\pi}\right)^2}
+            \end{gathered}$$
+            <div class="formula-label">以 $\bar{\beta}$ 为参考零点的相对有效折射率频谱图：在 $\delta(\lambda_0)=0$ 处呈现最小反交叉劈裂 $\Delta n_{\text{gap}} = \kappa\lambda_0/\pi$</div>
+          </div>
+          <p>当光场全部从波导 1 注入（$|\psi_1(0)|^2 = P_0,\;\psi_2(0) = 0$）时，沿传输距离 $z$ 的线性功率交换解析解为：</p>
+          <div class="formula-box">
+            $$P_2(z) = P_0\,\frac{\kappa^2}{\kappa^2 + \delta^2}\sin^2\!\left(\sqrt{\kappa^2 + \delta^2}\,z\right)\; ;\qquad P_1(z) = P_0 - P_2(z)$$
+            <div class="formula-label">最大耦合效率 $\eta_{\max} = \frac{\kappa^2}{\kappa^2+\delta^2}$；仅当完全对称或色散局部对称（$\delta=0$）时 $\eta_{\max}=100\%$ 且全交叉长度 $L_c = \frac{\pi}{2\kappa}$</div>
+          </div>
+          <p><strong>色散局部对称模型</strong>：若两孤立波导存在静态折射率差 $\Delta n_0$ 与群折射率差 $\Delta n_g$，则失配随波长线性演化 $\Delta n_{\text{eff,iso}}(\lambda) = \Delta n_0 + \Delta n_g \frac{\lambda - \lambda_0}{\lambda_0}$，在交叉波长 $\lambda_c = \lambda_0(1 - \Delta n_0/\Delta n_g)$ 处自动实现局部对称反交叉耦合。</p>
+          <p><strong>一维均匀波导阵列（$N$ 根波导）</strong>：仅保留最近邻互耦合 $\kappa$ 时，阵列满足离散耦合模方程；无限大阵列单点注入 $\psi_n(0) = \delta_{n,0}$ 的解析解为第一类贝塞尔函数：</p>
+          <div class="formula-box">
+            $$i\frac{\mathrm{d}\psi_n}{\mathrm{d}z} + \kappa\left(\psi_{n-1} + \psi_{n+1}\right) = 0\; ;\qquad \psi_n(z) = i^n\,J_n(2\kappa z)\; ,\qquad |A_n(z)|^2 = J_n^2(2\kappa z)$$
+            <div class="formula-label">能量以最大空间角速度 $|n_{\max}| \approx 2\kappa z$ 向两侧弹道式扩散，形成经典双外瓣离散衍射图样</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">3</span>对称双波导 Kerr 非线性耦合（DNLS）与 Bloch 球映射</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">离散非线性薛定谔方程、哈密顿量、临界阈值 $P_c = 4\kappa/\gamma$ 与 RK4 算法</div><span class="topic-badge badge-sim">非线性与 Bloch 球</span></div>
+        <div class="topic-body">
+          <p>在无色散切片极限（$L_D \gg L$）下，计入波导芯层的三阶 Kerr 非线性自相位调制（非线性系数 $\gamma$），双波导耦合方程扩展为<strong>离散非线性薛定谔方程（DNLS）</strong>：</p>
+          <div class="formula-box">
+            $$i\frac{\mathrm{d}\psi_1}{\mathrm{d}z} = -\delta\,\psi_1 - \kappa\,\psi_2 - \gamma|\psi_1|^2\psi_1\; ;\qquad i\frac{\mathrm{d}\psi_2}{\mathrm{d}z} = +\delta\,\psi_2 - \kappa\,\psi_1 - \gamma|\psi_2|^2\psi_2$$
+          </div>
+          <p>守恒总功率为 $r \equiv |\psi_1|^2 + |\psi_2|^2 = P_0$。引入正则坐标 $(p, q)$ 与单位 <strong>Bloch 矢量</strong> $\mathbf{S} = (S_x, S_y, S_z)^T$（其中 $p \in [-1, 1]$ 为归一化功率不平衡度，$q = \phi_2 - \phi_1$ 为两波导相对相位）：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            \psi_1 = \sqrt{\frac{r(1+p)}{2}}\,e^{i(\alpha - q/2)}\; ;\qquad \psi_2 = \sqrt{\frac{r(1-p)}{2}}\,e^{i(\alpha + q/2)} \\[6pt]
+            S_x = \frac{2\operatorname{Re}(\psi_1^*\psi_2)}{r} = \sqrt{1-p^2}\cos q\; ,\qquad S_y = \frac{2\operatorname{Im}(\psi_1^*\psi_2)}{r} = \sqrt{1-p^2}\sin q\; ,\qquad S_z = p = \frac{|\psi_1|^2 - |\psi_2|^2}{r}
+            \end{gathered}$$
+          </div>
+          <p>由此可严格导出对称/非对称双波导的守恒<strong>哈密顿量</strong> $H(q, p)$ 与 <strong>Bloch 球非线性进动方程</strong>：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            H(q, p) = -2\kappa\sqrt{1 - p^2}\cos q - 2\delta\,p + \frac{1}{2}\gamma r\,(1 - p^2) \\[6pt]
+            \frac{\mathrm{d}\mathbf{S}}{\mathrm{d}z} = \mathbf{\Omega}_{\text{eff}}(\mathbf{S}) \times \mathbf{S}\; ,\qquad \mathbf{\Omega}_{\text{eff}}(\mathbf{S}) = \begin{pmatrix}-2\kappa \\ 0 \\ -(2\delta + \gamma r S_z)\end{pmatrix}
+            \end{gathered}$$
+            <div class="formula-label">线性极限（$\gamma=0$）下 $\mathbf{\Omega}_{\text{eff}}$ 为常矢量，轨迹为绕其旋转的圆；非线性项 $-\gamma r S_z\hat{\mathbf{z}}$ 使进动轴随 $S_z$ 动态偏转</div>
+          </div>
+          <p><strong>临界自束缚功率阈值推导（对称双波导 $\delta = 0$）</strong>：光场全从波导 1 注入时初态位于北极 $p(0)=1$，初态哈密顿量 $H_0 = 0$。若轨迹能抵达赤道 $p=0$，需满足 $H(q, 0) = -2\kappa\cos q + \frac{1}{2}\gamma r = 0$，即 $\cos q = \frac{\gamma r}{4\kappa}$。由 $|\cos q| \le 1$ 直接得到精确的<strong>临界开关功率阈值</strong>：</p>
+          <div class="formula-box">
+            $$P_c = r_c = \frac{4\kappa}{\gamma}$$
+            <div class="formula-label">$P_0 < P_c$：全交换（经赤道到达南极 $p=-1$）；$P_0 = P_c$：分界线趋近鞍点 $(q=0, p=0)$；$P_0 > P_c$：自束缚于 $p > 0$ 北半球</div>
+          </div>
+          <p><strong>数值求解算法</strong>：交互仿真器采用经典四阶龙格-库塔法（RK4）沿波导长度 $z \in [0, L]$（步数 $N_z = 320$）同步积分复振幅 $(\psi_1, \psi_2)$ 与 $N=21$ 波导阵列，并实时绘制 3D Bloch 球投影、对应的 $(q, p)$ 哈密顿量等势图（Marching Squares 等高线 + $H=H_0$ 分界等势线）以及 $P_0/P_c \in [0, 2.2]$ 范围内的非线性开关曲线。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 3: SIMULATION ===================== -->
+  <div class="tab-panel" id="panel-simulation">
+    <div class="sim-container cmt-sim">
+      <div class="cmt-banner">
+        <div class="cmt-banner-title">倏逝波定向耦合、波导阵列与非线性 Kerr-Bloch 球交互仿真器</div>
+        <div class="cmt-pill" id="cmt-status-pill">对称全交叉 · 线性区</div>
+      </div>
+
+      <div class="cmt-metrics">
+        <div class="cmt-metric"><div class="cmt-metric-lbl">线性耦合长度 L_c</div><div class="cmt-metric-val" id="cm-lc">1.57 mm</div></div>
+        <div class="cmt-metric"><div class="cmt-metric-lbl">最大线性转移效率 η_max</div><div class="cmt-metric-val" id="cm-eta" style="color:var(--c-teal-600);">100.0%</div></div>
+        <div class="cmt-metric"><div class="cmt-metric-lbl">反交叉最小劈裂 Δn_gap</div><div class="cmt-metric-val" id="cm-gap" style="color:#185FA5;">4.93×10⁻⁴</div></div>
+        <div class="cmt-metric"><div class="cmt-metric-lbl">临界功率 P_c = 4κ/γ</div><div class="cmt-metric-val" id="cm-pc" style="color:var(--c-amber-600);">400 W</div></div>
+        <div class="cmt-metric"><div class="cmt-metric-lbl">当前功率比 P₀ / P_c</div><div class="cmt-metric-val" id="cm-pratio">0.00×</div></div>
+        <div class="cmt-metric"><div class="cmt-metric-lbl">终端 Bar / Cross 输出</div><div class="cmt-metric-val" id="cm-out" style="color:var(--c-purple-800);">0.0% / 100.0%</div></div>
+      </div>
+
+      <div class="cmt-layout">
+        <aside class="cmt-sidebar">
+          <div class="cmt-ctrl-sec">
+            <div class="cmt-ctrl-head">器件结构模式</div>
+            <div class="cmt-mode-grid">
+              <button class="cmt-mode-btn active" id="cmode-dual" onclick="cmtSetGeom('dual')">双波导定向耦合</button>
+              <button class="cmt-mode-btn" id="cmode-array" onclick="cmtSetGeom('array')">1D 波导阵列 (N=21)</button>
+            </div>
+          </div>
+
+          <div class="cmt-ctrl-sec">
+            <div class="cmt-ctrl-head">七大典型物理场景预设</div>
+            <div class="cmt-preset-grid">
+              <button class="cmt-preset-btn active" id="cpre-sym" onclick="cmtPreset('sym')">① 对称全交叉<br><span style="font-size:8.6px;opacity:0.75;">δ=0 · L=L_c · 100%转移</span></button>
+              <button class="cmt-preset-btn" id="cpre-3db" onclick="cmtPreset('3db')">② 3 dB 分束器<br><span style="font-size:8.6px;opacity:0.75;">δ=0 · L=0.5L_c · 50:50</span></button>
+              <button class="cmt-preset-btn" id="cpre-asym" onclick="cmtPreset('asym')">③ 非对称失谐耦合<br><span style="font-size:8.6px;opacity:0.75;">Δn₀≠0 · 不完全交换</span></button>
+              <button class="cmt-preset-btn" id="cpre-disp" onclick="cmtPreset('disp')">④ 色散局部对称<br><span style="font-size:8.6px;opacity:0.75;">反交叉 · 波长交织</span></button>
+              <button class="cmt-preset-btn" id="cpre-array" onclick="cmtPreset('array')">⑤ 波导阵列衍射<br><span style="font-size:8.6px;opacity:0.75;">N=21 · J_n(2κz) 双瓣</span></button>
+              <button class="cmt-preset-btn" id="cpre-crit" onclick="cmtPreset('crit')">⑥ 非线性临界开关<br><span style="font-size:8.6px;opacity:0.75;">P₀≈P_c · 分界线鞍点</span></button>
+              <button class="cmt-preset-btn cmt-preset-full" id="cpre-trap" onclick="cmtPreset('trap')">⑦ 非线性自束缚态 (Self-Trapping · P₀ = 1.45 P_c · Bloch 北半球闭环)</button>
+            </div>
+          </div>
+
+          <div class="cmt-ctrl-sec">
+            <div class="cmt-btn-row">
+              <button class="cmt-action-btn primary" id="cbtn-anim" onclick="cmtToggleAnim()">▶ 动态演化演示</button>
+              <button class="cmt-action-btn" onclick="cmtPreset('sym')">重置</button>
+            </div>
+          </div>
+
+          <div class="cmt-ctrl-sec">
+            <div class="cmt-ctrl-head">耦合结构与色散参数</div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>互耦合系数 κ (mm⁻¹)</span><span class="val" id="cv-kappa">1.00 mm⁻¹</span></div>
+              <input type="range" id="cs-kappa" min="0.20" max="3.00" step="0.05" value="1.00">
+            </div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>耦合区长度 L (mm)</span><span class="val" id="cv-L">1.57 mm</span></div>
+              <input type="range" id="cs-L" min="0.20" max="6.00" step="0.05" value="1.57">
+            </div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>静态有效折射率差 Δn₀ (×10⁻⁴)</span><span class="val" id="cv-dn0">0.00</span></div>
+              <input type="range" id="cs-dn0" min="-10.0" max="10.0" step="0.2" value="0.0">
+            </div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>群折射率差 Δn_g (色散斜率)</span><span class="val" id="cv-dng" style="color:#185FA5;">0.000</span></div>
+              <input type="range" id="cs-dng" min="0.00" max="0.08" step="0.002" value="0.00">
+            </div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>工作波长 λ (nm)</span><span class="val" id="cv-lam" style="color:var(--c-teal-600);">1550 nm</span></div>
+              <input type="range" id="cs-lam" min="1500" max="1600" step="1" value="1550">
+            </div>
+          </div>
+
+          <div class="cmt-ctrl-sec">
+            <div class="cmt-ctrl-head">Kerr 非线性参数（对称双波导）</div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>归一化输入功率 P₀ / P_c</span><span class="val" id="cv-pratio" style="color:#e11d48;">0.00×</span></div>
+              <input type="range" id="cs-pratio" min="0.00" max="2.20" step="0.02" value="0.00">
+            </div>
+            <div class="cmt-slider-grp">
+              <div class="cmt-slider-row"><span>非线性系数 γ (W⁻¹m⁻¹)</span><span class="val" id="cv-gamma">10.0</span></div>
+              <input type="range" id="cs-gamma" min="1.0" max="50.0" step="1.0" value="10.0">
+            </div>
+          </div>
+        </aside>
+
+        <div class="cmt-main-col">
+          <div class="cmt-eq-bar" id="cmt-eq-bar">κ = 1.00 mm⁻¹ · L/L_c = 1.00 · 失配 δ/κ = 0.00 · 临界功率 P_c = 4κ/γ = 400.0 W · 当前 P₀ = 0.0 W</div>
+
+          <div class="cmt-charts-grid">
+            <div class="cmt-chart-card">
+              <div class="cmt-chart-head">
+                <div class="cmt-chart-title"><span class="cmt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">16A</span>模式频谱图：相对有效折射率 Δn_eff(λ)</div>
+                <div class="cmt-chart-sub"><span class="leg">紫/青实线：偶/奇超模 · 灰虚线：孤立波导 · 橙线：当前波长 λ</span></div>
+              </div>
+              <div class="cmt-cv-wrap"><canvas id="ccv-disp"></canvas></div>
+            </div>
+
+            <div class="cmt-chart-card">
+              <div class="cmt-chart-head">
+                <div class="cmt-chart-title" id="cmt-title-16b"><span class="cmt-badge">16B</span>波导间能量交换动力学 P₁(z), P₂(z)</div>
+                <div class="cmt-chart-sub"><span class="leg" id="cmt-leg-16b">紫：波导 1 (Bar) · 青：波导 2 (Cross) · 橙虚：当前 z 切片</span></div>
+              </div>
+              <div class="cmt-cv-wrap"><canvas id="ccv-dyn"></canvas></div>
+            </div>
+
+            <div class="cmt-chart-card">
+              <div class="cmt-chart-head">
+                <div class="cmt-chart-title"><span class="cmt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">16C</span>3D Bloch 球轨道映射（支持鼠标/触屏拖拽旋转）</div>
+                <div class="cmt-chart-sub"><span class="leg">北极 WG1 · 南极 WG2 · 橙箭：Ω_eff · 紫/红轨：S(z)</span></div>
+              </div>
+              <div class="cmt-cv-wrap grab"><canvas id="ccv-bloch"></canvas></div>
+            </div>
+
+            <div class="cmt-chart-card">
+              <div class="cmt-chart-head">
+                <div class="cmt-chart-title"><span class="cmt-badge" style="background:#fef2f2;color:#dc2626;">16D</span>(q, p) 哈密顿量等势图 H(q, p)（Bloch 相空间展开）</div>
+                <div class="cmt-chart-sub"><span class="leg">等高线：H(q, p) · 橙虚：H=H₀ 分界等势线 · 紫/红实线：演化轨迹</span></div>
+              </div>
+              <div class="cmt-cv-wrap"><canvas id="ccv-ham"></canvas></div>
+            </div>
+
+            <div class="cmt-chart-card full">
+              <div class="cmt-chart-head">
+                <div class="cmt-chart-title"><span class="cmt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">16E</span>非线性开关曲线 T_bar, T_cross vs P₀/P_c（点击/拖动调功率）</div>
+                <div class="cmt-chart-sub"><span class="leg">紫：T_bar（直通端） · 青：T_cross（交叉端） · 红虚：临界阈值 P_c = 4κ/γ</span></div>
+              </div>
+              <div class="cmt-cv-wrap clickable"><canvas id="ccv-switch"></canvas></div>
+            </div>
+          </div>
+
+          <div class="cmt-tip" id="cmt-tip">
+            <strong>对称定向耦合器（δ ≈ 0）：</strong>两波导相位匹配，Bloch 轨迹沿子午大圆连接南北两极实现 100% 往复交换。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
+  <div class="ref-section">
+    <div class="ref-title">参考文献</div>
+    <ol class="ref-list">
+      <li><span class="ref-num">[1]</span>Yariv, A. Coupled-mode theory for guided-wave optics. <em>IEEE J. Quantum Electron.</em> <strong>9</strong>, 919–933 (1973).</li>
+      <li><span class="ref-num">[2]</span>Haus, H. A. &amp; Huang, W. Coupled-mode theory. <em>Proc. IEEE</em> <strong>79</strong>, 1505–1518 (1991).</li>
+      <li><span class="ref-num">[3]</span>Jensen, S. M. The nonlinear coherent coupler. <em>IEEE J. Quantum Electron.</em> <strong>18</strong>, 1580–1583 (1982).</li>
+      <li><span class="ref-num">[4]</span>Christodoulides, D. N., Lederer, F. &amp; Silberberg, Y. Discretizing light behaviour in linear and nonlinear waveguide lattices. <em>Nature</em> <strong>424</strong>, 817–823 (2003).</li>
+      <li><span class="ref-num">[5]</span>Yariv, A. &amp; Yeh, P. <em>Photonics: Optical Electronics in Modern Communications</em>, 6th ed., Ch. 13 (Oxford Univ. Press, 2007).</li>
+      <li><span class="ref-num">[6]</span>Wang, J., Sadri, K. &amp; Rechtsman, M. C. Extreme sensitivity of nonlinear trajectories enhances optical spectral broadening. <em>arXiv:2607.28388</em> (2026).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+  'use strict';
+
+  var LAM0_NM = 1550.0;
+  var NZ = 320;
+  var N_ARR = 21;
+
+  var S = {
+    geom: 'dual',
+    kappa: 1.00,
+    L: 1.57,
+    dn0: 0.0,
+    dng: 0.0,
+    lam: 1550.0,
+    pRatio: 0.0,
+    gamma: 10.0
+  };
+
+  var camYaw = 0.62, camPitch = 0.36;
+  var animFrac = 1.0, isAnim = false, animId = null, isTabActive = false;
+  var swGeom = null;
+  var RES = null;
+
+  function dnIsoAt(lamNm) {
+    return S.dn0 * 1e-4 + S.dng * ((lamNm - LAM0_NM) / LAM0_NM);
+  }
+
+  function deltaAt(lamNm) {
+    return (Math.PI / (lamNm * 1e-6)) * dnIsoAt(lamNm);
+  }
+
+  function solveDualRK4(kappa, delta, gMm, P0, L, nSteps) {
+    var dz = L / nSteps;
+    var r = Math.max(1e-12, P0);
+    var p1R = Math.sqrt(r), p1I = 0.0, p2R = 0.0, p2I = 0.0;
+    var zArr = new Float64Array(nSteps + 1);
+    var P1 = new Float64Array(nSteps + 1), P2 = new Float64Array(nSteps + 1);
+    var Sx = new Float64Array(nSteps + 1), Sy = new Float64Array(nSteps + 1), Sz = new Float64Array(nSteps + 1);
+
+    function record(idx, zVal) {
+      var i1 = p1R * p1R + p1I * p1I;
+      var i2 = p2R * p2R + p2I * p2I;
+      var tot = i1 + i2 + 1e-30;
+      zArr[idx] = zVal;
+      P1[idx] = i1 / tot;
+      P2[idx] = i2 / tot;
+      Sx[idx] = 2.0 * (p1R * p2R + p1I * p2I) / tot;
+      Sy[idx] = 2.0 * (p1R * p2I - p1I * p2R) / tot;
+      Sz[idx] = (i1 - i2) / tot;
+    }
+
+    function rhs(a1r, a1i, a2r, a2i) {
+      var n1 = gMm * (a1r * a1r + a1i * a1i);
+      var n2 = gMm * (a2r * a2r + a2i * a2i);
+      var q1r = (delta + n1) * a1r + kappa * a2r;
+      var q1i = (delta + n1) * a1i + kappa * a2i;
+      var q2r = (-delta + n2) * a2r + kappa * a1r;
+      var q2i = (-delta + n2) * a2i + kappa * a1i;
+      return [-q1i, q1r, -q2i, q2r];
+    }
+
+    record(0, 0.0);
+    for (var s = 0; s < nSteps; s++) {
+      var k1 = rhs(p1R, p1I, p2R, p2I);
+      var k2 = rhs(p1R + 0.5 * dz * k1[0], p1I + 0.5 * dz * k1[1], p2R + 0.5 * dz * k1[2], p2I + 0.5 * dz * k1[3]);
+      var k3 = rhs(p1R + 0.5 * dz * k2[0], p1I + 0.5 * dz * k2[1], p2R + 0.5 * dz * k2[2], p2I + 0.5 * dz * k2[3]);
+      var k4 = rhs(p1R + dz * k3[0], p1I + dz * k3[1], p2R + dz * k3[2], p2I + dz * k3[3]);
+      p1R += (dz / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      p1I += (dz / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      p2R += (dz / 6.0) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      p2I += (dz / 6.0) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+      record(s + 1, (s + 1) * dz);
+    }
+    return { zArr: zArr, P1: P1, P2: P2, Sx: Sx, Sy: Sy, Sz: Sz };
+  }
+
+  function solveArrayRK4(kappa, gMm, P0, L, nSteps) {
+    var dz = L / nSteps;
+    var r = Math.max(1e-12, P0);
+    var re = new Float64Array(N_ARR), im = new Float64Array(N_ARR);
+    re[N_ARR >> 1] = Math.sqrt(r);
+    var heat = new Float64Array((nSteps + 1) * N_ARR);
+    var k1r = new Float64Array(N_ARR), k1i = new Float64Array(N_ARR);
+    var k2r = new Float64Array(N_ARR), k2i = new Float64Array(N_ARR);
+    var k3r = new Float64Array(N_ARR), k3i = new Float64Array(N_ARR);
+    var k4r = new Float64Array(N_ARR), k4i = new Float64Array(N_ARR);
+    var tr = new Float64Array(N_ARR), ti = new Float64Array(N_ARR);
+
+    function rhsArr(ar, ai, or, oi) {
+      for (var n = 0; n < N_ARR; n++) {
+        var nl = gMm * (ar[n] * ar[n] + ai[n] * ai[n]);
+        var qr = nl * ar[n], qi = nl * ai[n];
+        if (n > 0) { qr += kappa * ar[n - 1]; qi += kappa * ai[n - 1]; }
+        if (n < N_ARR - 1) { qr += kappa * ar[n + 1]; qi += kappa * ai[n + 1]; }
+        or[n] = -qi; oi[n] = qr;
+      }
+    }
+
+    for (var n0 = 0; n0 < N_ARR; n0++) heat[n0] = (re[n0] * re[n0] + im[n0] * im[n0]) / r;
+    for (var s = 0; s < nSteps; s++) {
+      rhsArr(re, im, k1r, k1i);
+      for (var i1 = 0; i1 < N_ARR; i1++) { tr[i1] = re[i1] + 0.5 * dz * k1r[i1]; ti[i1] = im[i1] + 0.5 * dz * k1i[i1]; }
+      rhsArr(tr, ti, k2r, k2i);
+      for (var i2 = 0; i2 < N_ARR; i2++) { tr[i2] = re[i2] + 0.5 * dz * k2r[i2]; ti[i2] = im[i2] + 0.5 * dz * k2i[i2]; }
+      rhsArr(tr, ti, k3r, k3i);
+      for (var i3 = 0; i3 < N_ARR; i3++) { tr[i3] = re[i3] + dz * k3r[i3]; ti[i3] = im[i3] + dz * k3i[i3]; }
+      rhsArr(tr, ti, k4r, k4i);
+      var rowOff = (s + 1) * N_ARR;
+      for (var i4 = 0; i4 < N_ARR; i4++) {
+        re[i4] += (dz / 6.0) * (k1r[i4] + 2 * k2r[i4] + 2 * k3r[i4] + k4r[i4]);
+        im[i4] += (dz / 6.0) * (k1i[i4] + 2 * k2i[i4] + 2 * k3i[i4] + k4i[i4]);
+        heat[rowOff + i4] = (re[i4] * re[i4] + im[i4] * im[i4]) / r;
+      }
+    }
+    return heat;
+  }
+
+  function recompute() {
+    var kappa = S.kappa;
+    var gMm = S.gamma * 1e-3;
+    var Pc = (4.0 * kappa) / gMm;
+    var P0 = S.pRatio * Pc;
+    var delta = deltaAt(S.lam);
+    var Lc = Math.PI / (2.0 * kappa);
+    var etaMax = (kappa * kappa) / (kappa * kappa + delta * delta);
+    var dnGap = (kappa * S.lam * 1e-6) / Math.PI;
+
+    var dual = (P0 <= 1e-9)
+      ? solveDualRK4(kappa, delta, 0.0, 1.0, S.L, NZ)
+      : solveDualRK4(kappa, delta, gMm, P0, S.L, NZ);
+    var arrHeat = (S.geom === 'array')
+      ? solveArrayRK4(kappa, P0 > 1e-9 ? gMm : 0.0, P0 > 1e-9 ? P0 : 1.0, S.L, NZ)
+      : null;
+
+    var M_SW = 110;
+    var swX = new Float64Array(M_SW), swBar = new Float64Array(M_SW), swCross = new Float64Array(M_SW);
+    for (var m = 0; m < M_SW; m++) {
+      var pr = (m / (M_SW - 1)) * 2.20;
+      swX[m] = pr;
+      var pTest = pr * Pc;
+      var out = solveDualRK4(kappa, delta, pr < 1e-6 ? 0.0 : gMm, pr < 1e-6 ? 1.0 : pTest, S.L, 120);
+      swBar[m] = out.P1[120];
+      swCross[m] = out.P2[120];
+    }
+
+    RES = {
+      kappa: kappa, gMm: gMm, Pc: Pc, P0: P0, delta: delta, Lc: Lc, etaMax: etaMax, dnGap: dnGap,
+      dual: dual, arrHeat: arrHeat, swX: swX, swBar: swBar, swCross: swCross
+    };
+  }
+
+  function setupCV(id) {
+    var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+    var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+    var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+    ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+    for (var i = 0; i <= 4; i++) {
+      var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2)), pad.l - 5, py + 3);
+      var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 100 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+    }
+    ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+    return { toX: toX, toY: toY, pw: pw, ph: ph };
+  }
+
+  function heatColor(v) {
+    v = Math.max(0, Math.min(1, Math.pow(v, 0.65)));
+    var stops = [
+      [0.00, 18, 16, 48],
+      [0.25, 76, 36, 138],
+      [0.52, 180, 56, 126],
+      [0.78, 240, 138, 48],
+      [1.00, 254, 248, 200]
+    ];
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (v <= stops[i + 1][0]) {
+        var f = (v - stops[i][0]) / (stops[i + 1][0] - stops[i][0]);
+        return [
+          Math.round(stops[i][1] + f * (stops[i + 1][1] - stops[i][1])),
+          Math.round(stops[i][2] + f * (stops[i + 1][2] - stops[i][2])),
+          Math.round(stops[i][3] + f * (stops[i + 1][3] - stops[i][3]))
+        ];
+      }
+    }
+    return [254, 248, 200];
+  }
+
+  function hamColor(t) {
+    t = Math.max(0, Math.min(1, t));
+    var st = [
+      [0.00, 30, 58, 138],
+      [0.28, 56, 139, 178],
+      [0.52, 238, 242, 246],
+      [0.76, 239, 159, 64],
+      [1.00, 185, 28, 28]
+    ];
+    for (var k = 0; k < st.length - 1; k++) {
+      if (t <= st[k + 1][0]) {
+        var f = (t - st[k][0]) / (st[k + 1][0] - st[k][0]);
+        return [
+          Math.round(st[k][1] + f * (st[k + 1][1] - st[k][1])),
+          Math.round(st[k][2] + f * (st[k + 1][2] - st[k][2])),
+          Math.round(st[k][3] + f * (st[k + 1][3] - st[k][3]))
+        ];
+      }
+    }
+    return [185, 28, 28];
+  }
+
+  function renderAll() {
+    if (!RES || !isTabActive) return;
+    var R = RES, pad = { l: 44, r: 13, t: 10, b: 27 };
+    var curIdx = Math.max(0, Math.min(NZ, Math.round(animFrac * NZ)));
+
+    document.getElementById('cm-lc').textContent = R.Lc.toFixed(2) + ' mm';
+    document.getElementById('cm-eta').textContent = (R.etaMax * 100).toFixed(1) + '%';
+    document.getElementById('cm-gap').textContent = (R.dnGap * 1e4).toFixed(2) + '×10⁻⁴';
+    document.getElementById('cm-pc').textContent = R.Pc >= 1000 ? (R.Pc / 1000).toFixed(2) + ' kW' : R.Pc.toFixed(1) + ' W';
+    document.getElementById('cm-pratio').textContent = S.pRatio.toFixed(2) + '×';
+    document.getElementById('cm-out').textContent = (R.dual.P1[NZ] * 100).toFixed(1) + '% / ' + (R.dual.P2[NZ] * 100).toFixed(1) + '%';
+
+    var pill = document.getElementById('cmt-status-pill');
+    pill.classList.remove('amber', 'red', 'purple');
+    if (S.geom === 'array') {
+      pill.textContent = '1D 波导阵列 · 离散衍射';
+      pill.classList.add('purple');
+    } else if (S.pRatio > 1.02) {
+      pill.textContent = '非线性自束缚态 (P₀ > P_c)';
+      pill.classList.add('red');
+    } else if (S.pRatio >= 0.94 && S.pRatio <= 1.02) {
+      pill.textContent = '分界线临界开关 (P₀ ≈ P_c)';
+      pill.classList.add('amber');
+    } else if (Math.abs(R.delta) > 0.15 * R.kappa) {
+      pill.textContent = S.dng > 0.005 ? '色散局部对称 · 失谐区' : '非对称失谐耦合';
+      pill.classList.add('amber');
+    } else {
+      pill.textContent = S.pRatio > 0.05 ? '非线性全交换 (P₀ < P_c)' : '对称相位匹配 · 100% 耦合';
+    }
+
+    document.getElementById('cmt-eq-bar').textContent =
+      'κ = ' + S.kappa.toFixed(2) + ' mm⁻¹ · L/L_c = ' + (S.L / R.Lc).toFixed(2) +
+      ' · 失配 δ/κ = ' + (R.delta / R.kappa).toFixed(2) +
+      ' · 临界功率 P_c = 4κ/γ = ' + (R.Pc >= 1000 ? (R.Pc / 1000).toFixed(2) + ' kW' : R.Pc.toFixed(1) + ' W') +
+      ' · 当前 P₀ = ' + (R.P0 >= 1000 ? (R.P0 / 1000).toFixed(2) + ' kW' : R.P0.toFixed(1) + ' W');
+
+    // 16A: Mode Dispersion Spectrum (Δn_eff vs λ)
+    var rA = setupCV('ccv-disp'), cA = rA.ctx;
+    var lamMin = 1500, lamMax = 1600;
+    var maxDn = 0.0;
+    for (var l = lamMin; l <= lamMax; l += 2) {
+      var dni = Math.abs(dnIsoAt(l)) * 0.5;
+      var dnc = (S.kappa * l * 1e-6) / (2.0 * Math.PI);
+      var dnp = Math.hypot(dni, dnc);
+      if (dnp > maxDn) maxDn = dnp;
+    }
+    var yLimA = Math.max(4.0, Math.ceil(maxDn * 1e4 * 1.25));
+    var axA = drawGrid(cA, rA.w, rA.h, pad, lamMin, lamMax, -yLimA, yLimA, '波长 λ (nm)', '相对 Δn_eff (×10⁻⁴)', 0, 1);
+    cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+    cA.strokeStyle = '#cbd5e1'; cA.lineWidth = 0.8;
+    cA.beginPath(); cA.moveTo(pad.l, axA.toY(0)); cA.lineTo(rA.w - pad.r, axA.toY(0)); cA.stroke();
+
+    function strokeDisp(fn, col, lw, dash) {
+      cA.strokeStyle = col; cA.lineWidth = lw; cA.setLineDash(dash || []); cA.beginPath();
+      for (var i = 0; i <= 100; i++) {
+        var lm = lamMin + (i / 100) * (lamMax - lamMin);
+        var val = fn(lm) * 1e4;
+        var px = axA.toX(lm), py = axA.toY(val);
+        if (i === 0) cA.moveTo(px, py); else cA.lineTo(px, py);
+      }
+      cA.stroke(); cA.setLineDash([]);
+    }
+    strokeDisp(function(lm) { return +0.5 * dnIsoAt(lm); }, '#94a3b8', 1.2, [4, 3]);
+    strokeDisp(function(lm) { return -0.5 * dnIsoAt(lm); }, '#94a3b8', 1.2, [4, 3]);
+    strokeDisp(function(lm) { return +Math.hypot(0.5 * dnIsoAt(lm), (S.kappa * lm * 1e-6) / (2.0 * Math.PI)); }, '#534AB7', 2.0, []);
+    strokeDisp(function(lm) { return -Math.hypot(0.5 * dnIsoAt(lm), (S.kappa * lm * 1e-6) / (2.0 * Math.PI)); }, '#1D9E75', 2.0, []);
+
+    var xLam = axA.toX(S.lam);
+    cA.strokeStyle = '#EF9F27'; cA.lineWidth = 1.5; cA.setLineDash([4, 2]);
+    cA.beginPath(); cA.moveTo(xLam, pad.t); cA.lineTo(xLam, pad.t + axA.ph); cA.stroke(); cA.setLineDash([]);
+    var curSup = Math.hypot(0.5 * dnIsoAt(S.lam), (S.kappa * S.lam * 1e-6) / (2.0 * Math.PI)) * 1e4;
+    cA.fillStyle = '#534AB7'; cA.beginPath(); cA.arc(xLam, axA.toY(curSup), 3.6, 0, Math.PI * 2); cA.fill();
+    cA.fillStyle = '#1D9E75'; cA.beginPath(); cA.arc(xLam, axA.toY(-curSup), 3.6, 0, Math.PI * 2); cA.fill();
+
+    if (S.dng > 0.002) {
+      var lamCross = LAM0_NM * (1.0 - (S.dn0 * 1e-4) / S.dng);
+      if (lamCross >= lamMin + 5 && lamCross <= lamMax - 5) {
+        var xCr = axA.toX(lamCross);
+        var gapHalf = (S.kappa * lamCross * 1e-6) / (2.0 * Math.PI) * 1e4;
+        cA.strokeStyle = '#dc2626'; cA.lineWidth = 1.3;
+        cA.beginPath(); cA.moveTo(xCr, axA.toY(-gapHalf)); cA.lineTo(xCr, axA.toY(gapHalf)); cA.stroke();
+        cA.fillStyle = '#dc2626'; cA.font = 'bold 8.8px monospace'; cA.textAlign = 'left';
+        cA.fillText('反交叉 λ₀=' + lamCross.toFixed(0) + 'nm', Math.min(rA.w - pad.r - 85, xCr + 4), axA.toY(0) - 4);
+      }
+    }
+    cA.restore();
+
+    // 16B: Energy Exchange Dynamics OR 1D Waveguide Array Heatmap
+    var rB = setupCV('ccv-dyn'), cB = rB.ctx;
+    if (S.geom === 'array' && R.arrHeat) {
+      document.getElementById('cmt-title-16b').innerHTML = '<span class="cmt-badge">16B</span>1D 波导阵列离散衍射空间光强 |A_n(z)|²';
+      document.getElementById('cmt-leg-16b').textContent = '纵轴：波导序号 n (−10 ~ +10) · 横轴：距离 z · 中心波导 n=0 注入';
+      var pwB = rB.w - pad.l - pad.r, phB = rB.h - pad.t - pad.b;
+      var off = document.createElement('canvas'); off.width = NZ + 1; off.height = N_ARR;
+      var octx = off.getContext('2d'), img = octx.createImageData(NZ + 1, N_ARR), dat = img.data;
+      for (var n = 0; n < N_ARR; n++) {
+        for (var s0 = 0; s0 <= NZ; s0++) {
+          var val = R.arrHeat[s0 * N_ARR + (N_ARR - 1 - n)];
+          var rgb = heatColor(val), idx = (n * (NZ + 1) + s0) * 4;
+          dat[idx] = rgb[0]; dat[idx + 1] = rgb[1]; dat[idx + 2] = rgb[2]; dat[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      cB.drawImage(off, pad.l, pad.t, pwB, phB);
+      cB.strokeStyle = 'rgba(255,255,255,0.22)'; cB.lineWidth = 0.6; cB.font = '9.2px monospace'; cB.fillStyle = '#888780';
+      for (var gi = 0; gi <= 4; gi++) {
+        var zv = (gi / 4) * S.L, pxZ = pad.l + (gi / 4) * pwB;
+        cB.beginPath(); cB.moveTo(pxZ, pad.t); cB.lineTo(pxZ, pad.t + phB); cB.stroke();
+        cB.textAlign = 'center'; cB.fillText(zv.toFixed(1), pxZ, rB.h - pad.b + 12);
+        var nv = -10 + gi * 5, pyN = pad.t + phB * (1 - gi / 4);
+        cB.textAlign = 'right'; cB.fillText(String(nv), pad.l - 5, pyN + 3);
+      }
+      var xCurArr = pad.l + animFrac * pwB;
+      cB.strokeStyle = '#EF9F27'; cB.lineWidth = 1.6;
+      cB.beginPath(); cB.moveTo(xCurArr, pad.t); cB.lineTo(xCurArr, pad.t + phB); cB.stroke();
+      cB.fillStyle = '#5f5e5a'; cB.font = '9.8px -apple-system,sans-serif'; cB.textAlign = 'center';
+      cB.fillText('传输距离 z (mm)', pad.l + pwB / 2, rB.h - 3);
+      cB.save(); cB.translate(11, pad.t + phB / 2); cB.rotate(-Math.PI / 2); cB.fillText('波导序号 n', 0, 0); cB.restore();
+    } else {
+      document.getElementById('cmt-title-16b').innerHTML = '<span class="cmt-badge">16B</span>波导间能量交换动力学 P₁(z), P₂(z)';
+      document.getElementById('cmt-leg-16b').textContent = '紫：波导 1 (Bar) · 青：波导 2 (Cross) · 橙虚：当前 z 切片';
+      var axB = drawGrid(cB, rB.w, rB.h, pad, 0, S.L, 0, 1.08, '传输距离 z (mm)', '归一化功率', 2, 2);
+      cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+      var strokeDyn = function(arr, col) {
+        cB.strokeStyle = col; cB.lineWidth = 2.0; cB.beginPath();
+        for (var i = 0; i <= NZ; i++) {
+          var px = axB.toX(R.dual.zArr[i]), py = axB.toY(arr[i]);
+          if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+        }
+        cB.stroke();
+      };
+      strokeDyn(R.dual.P1, '#534AB7');
+      strokeDyn(R.dual.P2, '#1D9E75');
+      var xCur = axB.toX(R.dual.zArr[curIdx]);
+      cB.strokeStyle = '#EF9F27'; cB.lineWidth = 1.4; cB.setLineDash([4, 3]);
+      cB.beginPath(); cB.moveTo(xCur, pad.t); cB.lineTo(xCur, pad.t + axB.ph); cB.stroke(); cB.setLineDash([]);
+      cB.fillStyle = '#534AB7'; cB.beginPath(); cB.arc(xCur, axB.toY(R.dual.P1[curIdx]), 4, 0, Math.PI * 2); cB.fill();
+      cB.fillStyle = '#1D9E75'; cB.beginPath(); cB.arc(xCur, axB.toY(R.dual.P2[curIdx]), 4, 0, Math.PI * 2); cB.fill();
+      cB.restore();
+    }
+
+    // 16C: Interactive 3D Bloch Sphere
+    var rC = setupCV('ccv-bloch'), cC = rC.ctx;
+    var cx = rC.w * 0.5, cy = rC.h * 0.51, rad = Math.min(rC.w, rC.h) * 0.39;
+    var cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    var cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+    function proj(x, y, z) {
+      var x1 = x * cosY - y * sinY;
+      var y1 = x * sinY + y * cosY;
+      var z2 = z * cosP - y1 * sinP;
+      var y2 = z * sinP + y1 * cosP;
+      return { px: cx + rad * x1, py: cy - rad * z2, depth: y2 };
+    }
+
+    var grad = cC.createRadialGradient(cx - rad * 0.3, cy - rad * 0.35, rad * 0.1, cx, cy, rad);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, '#ede9fe');
+    cC.fillStyle = grad;
+    cC.beginPath(); cC.arc(cx, cy, rad, 0, Math.PI * 2); cC.fill();
+    cC.strokeStyle = '#c4b5fd'; cC.lineWidth = 1.2; cC.stroke();
+
+    function drawCircle3D(fn, col, lw, dash) {
+      cC.strokeStyle = col; cC.lineWidth = lw; cC.setLineDash(dash || []); cC.beginPath();
+      for (var i = 0; i <= 72; i++) {
+        var th = (i / 72) * Math.PI * 2;
+        var pt = fn(th), pr = proj(pt[0], pt[1], pt[2]);
+        if (i === 0) cC.moveTo(pr.px, pr.py); else cC.lineTo(pr.px, pr.py);
+      }
+      cC.stroke(); cC.setLineDash([]);
+    }
+    drawCircle3D(function(t) { return [Math.cos(t), Math.sin(t), 0]; }, 'rgba(100,116,139,0.38)', 0.9, [3, 3]);
+    drawCircle3D(function(t) { return [Math.cos(t), 0, Math.sin(t)]; }, 'rgba(100,116,139,0.22)', 0.75, [2, 3]);
+    drawCircle3D(function(t) { return [0, Math.cos(t), Math.sin(t)]; }, 'rgba(100,116,139,0.22)', 0.75, [2, 3]);
+
+    var axes = [
+      { v: [1.18, 0, 0], lbl: 'S_x' },
+      { v: [0, 1.18, 0], lbl: 'S_y' },
+      { v: [0, 0, 1.16], lbl: 'WG1 (+1)' },
+      { v: [0, 0, -1.16], lbl: 'WG2 (−1)' }
+    ];
+    var pO = proj(0, 0, 0);
+    cC.strokeStyle = 'rgba(71,85,105,0.45)'; cC.lineWidth = 0.9;
+    axes.forEach(function(ax) {
+      var pE = proj(ax.v[0], ax.v[1], ax.v[2]);
+      cC.beginPath(); cC.moveTo(pO.px, pO.py); cC.lineTo(pE.px, pE.py); cC.stroke();
+      cC.fillStyle = '#475569'; cC.font = 'bold 9.2px monospace'; cC.textAlign = 'center';
+      cC.fillText(ax.lbl, pE.px, pE.py + (ax.v[2] < 0 ? 10 : -3));
+    });
+
+    var szCur = R.dual.Sz[curIdx];
+    var omX = -2.0 * R.kappa, omZ = -(2.0 * R.delta + R.gMm * R.P0 * szCur);
+    var omMag = Math.hypot(omX, omZ) + 1e-12;
+    var pOm = proj(0.95 * omX / omMag, 0, 0.95 * omZ / omMag);
+    cC.strokeStyle = '#EF9F27'; cC.lineWidth = 2.0;
+    cC.beginPath(); cC.moveTo(pO.px, pO.py); cC.lineTo(pOm.px, pOm.py); cC.stroke();
+    cC.fillStyle = '#EF9F27'; cC.beginPath(); cC.arc(pOm.px, pOm.py, 3.2, 0, Math.PI * 2); cC.fill();
+
+    var trajCol = S.pRatio > 1.02 ? '#dc2626' : (S.pRatio >= 0.94 ? '#d97706' : '#534AB7');
+    cC.lineWidth = 2.2;
+    for (var s = 1; s <= curIdx; s++) {
+      var q0 = proj(R.dual.Sx[s - 1], R.dual.Sy[s - 1], R.dual.Sz[s - 1]);
+      var q1 = proj(R.dual.Sx[s], R.dual.Sy[s], R.dual.Sz[s]);
+      cC.strokeStyle = q1.depth >= 0 ? trajCol : 'rgba(100,116,139,0.45)';
+      cC.beginPath(); cC.moveTo(q0.px, q0.py); cC.lineTo(q1.px, q1.py); cC.stroke();
+    }
+    var pCur = proj(R.dual.Sx[curIdx], R.dual.Sy[curIdx], R.dual.Sz[curIdx]);
+    cC.fillStyle = trajCol; cC.beginPath(); cC.arc(pCur.px, pCur.py, 5.0, 0, Math.PI * 2); cC.fill();
+    cC.strokeStyle = '#ffffff'; cC.lineWidth = 1.6; cC.stroke();
+
+    var pN = proj(0, 0, 1), pS = proj(0, 0, -1);
+    cC.fillStyle = '#534AB7'; cC.beginPath(); cC.arc(pN.px, pN.py, 3.2, 0, Math.PI * 2); cC.fill();
+    cC.fillStyle = '#1D9E75'; cC.beginPath(); cC.arc(pS.px, pS.py, 3.2, 0, Math.PI * 2); cC.fill();
+
+    // 16D: (q, p) Hamiltonian Equipotential / Contour Map H(q, p)
+    var rH = setupCV('ccv-ham'), cH = rH.ctx;
+    var padH = { l: 42, r: 12, t: 10, b: 27 };
+    var pwH = rH.w - padH.l - padH.r, phH = rH.h - padH.t - padH.b;
+    var toXH = function(q) { return padH.l + ((q + Math.PI) / (2.0 * Math.PI)) * pwH; };
+    var toYH = function(p) { return padH.t + phH - ((p + 1.0) / 2.0) * phH; };
+
+    var gNL = S.pRatio > 1e-6 ? (R.gMm * R.P0) : 0.0;
+    function evalHam(q, p) {
+      var oneMinusP2 = Math.max(0.0, 1.0 - p * p);
+      return -2.0 * R.kappa * Math.sqrt(oneMinusP2) * Math.cos(q) - 2.0 * R.delta * p + 0.5 * gNL * oneMinusP2;
+    }
+
+    var nQ = 96, nP = 64;
+    var hGrid = new Float64Array((nP + 1) * (nQ + 1));
+    var hMin = 1e30, hMax = -1e30;
+    for (var jp = 0; jp <= nP; jp++) {
+      var pv = -1.0 + (jp / nP) * 2.0;
+      for (var iq = 0; iq <= nQ; iq++) {
+        var qv = -Math.PI + (iq / nQ) * (2.0 * Math.PI);
+        var hv = evalHam(qv, pv);
+        hGrid[jp * (nQ + 1) + iq] = hv;
+        if (hv < hMin) hMin = hv;
+        if (hv > hMax) hMax = hv;
+      }
+    }
+    var hSpan = Math.max(1e-6, hMax - hMin);
+
+    var offH = document.createElement('canvas'); offH.width = nQ; offH.height = nP;
+    var octxH = offH.getContext('2d'), imgH = octxH.createImageData(nQ, nP), datH = imgH.data;
+    for (var jp2 = 0; jp2 < nP; jp2++) {
+      var rowSrc = (nP - 1 - jp2) * (nQ + 1);
+      for (var iq2 = 0; iq2 < nQ; iq2++) {
+        var tCol = (hGrid[rowSrc + iq2] - hMin) / hSpan;
+        var rgbH = hamColor(tCol), idxH = (jp2 * nQ + iq2) * 4;
+        datH[idxH] = rgbH[0]; datH[idxH + 1] = rgbH[1]; datH[idxH + 2] = rgbH[2]; datH[idxH + 3] = 205;
+      }
+    }
+    octxH.putImageData(imgH, 0, 0);
+    cH.drawImage(offH, padH.l, padH.t, pwH, phH);
+
+    function drawContourLevel(level, col, lw, dash) {
+      cH.strokeStyle = col; cH.lineWidth = lw; cH.setLineDash(dash || []); cH.beginPath();
+      for (var j = 0; j < nP; j++) {
+        var p0 = -1.0 + (j / nP) * 2.0, p1 = -1.0 + ((j + 1) / nP) * 2.0;
+        var r0 = j * (nQ + 1), r1 = (j + 1) * (nQ + 1);
+        for (var i = 0; i < nQ; i++) {
+          var v00 = hGrid[r0 + i] - level;
+          var v10 = hGrid[r0 + i + 1] - level;
+          var v11 = hGrid[r1 + i + 1] - level;
+          var v01 = hGrid[r1 + i] - level;
+          var q0 = -Math.PI + (i / nQ) * (2.0 * Math.PI), q1 = -Math.PI + ((i + 1) / nQ) * (2.0 * Math.PI);
+          var pts = [];
+          if ((v00 < 0) !== (v10 < 0)) pts.push([q0 + (q1 - q0) * (v00 / (v00 - v10)), p0]);
+          if ((v10 < 0) !== (v11 < 0)) pts.push([q1, p0 + (p1 - p0) * (v10 / (v10 - v11))]);
+          if ((v01 < 0) !== (v11 < 0)) pts.push([q0 + (q1 - q0) * (v01 / (v01 - v11)), p1]);
+          if ((v00 < 0) !== (v01 < 0)) pts.push([q0, p0 + (p1 - p0) * (v00 / (v00 - v01))]);
+          if (pts.length >= 2) {
+            cH.moveTo(toXH(pts[0][0]), toYH(pts[0][1]));
+            cH.lineTo(toXH(pts[1][0]), toYH(pts[1][1]));
+            if (pts.length === 4) {
+              cH.moveTo(toXH(pts[2][0]), toYH(pts[2][1]));
+              cH.lineTo(toXH(pts[3][0]), toYH(pts[3][1]));
+            }
+          }
+        }
+      }
+      cH.stroke(); cH.setLineDash([]);
+    }
+
+    cH.save(); cH.beginPath(); cH.rect(padH.l, padH.t, pwH, phH); cH.clip();
+    for (var lv = 1; lv <= 10; lv++) {
+      var hLv = hMin + (lv / 11) * hSpan;
+      drawContourLevel(hLv, 'rgba(30,41,59,0.34)', 0.85, []);
+    }
+    var h0Level = -2.0 * R.delta;
+    drawContourLevel(h0Level, '#f59e0b', 1.7, [4, 3]);
+
+    cH.strokeStyle = 'rgba(255,255,255,0.55)'; cH.lineWidth = 0.8; cH.setLineDash([2, 3]);
+    cH.beginPath(); cH.moveTo(padH.l, toYH(0)); cH.lineTo(padH.l + pwH, toYH(0)); cH.moveTo(toXH(0), padH.t); cH.lineTo(toXH(0), padH.t + phH); cH.stroke(); cH.setLineDash([]);
+
+    cH.strokeStyle = trajCol; cH.lineWidth = 2.2; cH.beginPath();
+    var prevQ = null;
+    for (var sh = 0; sh <= curIdx; sh++) {
+      var sxH = R.dual.Sx[sh], syH = R.dual.Sy[sh], szH = R.dual.Sz[sh];
+      if (Math.hypot(sxH, syH) < 1e-4) { prevQ = null; continue; }
+      var qCur = Math.atan2(syH, sxH);
+      var pxH = toXH(qCur), pyH = toYH(szH);
+      if (prevQ === null || Math.abs(qCur - prevQ) > Math.PI) cH.moveTo(pxH, pyH);
+      else cH.lineTo(pxH, pyH);
+      prevQ = qCur;
+    }
+    cH.stroke();
+    var sxNow = R.dual.Sx[curIdx], syNow = R.dual.Sy[curIdx], szNow = R.dual.Sz[curIdx];
+    var qNow = Math.hypot(sxNow, syNow) < 1e-4 ? 0.0 : Math.atan2(syNow, sxNow);
+    cH.fillStyle = trajCol; cH.beginPath(); cH.arc(toXH(qNow), toYH(szNow), 4.6, 0, Math.PI * 2); cH.fill();
+    cH.strokeStyle = '#ffffff'; cH.lineWidth = 1.5; cH.stroke();
+    cH.restore();
+
+    cH.strokeStyle = '#cbd5e1'; cH.lineWidth = 0.8; cH.strokeRect(padH.l, padH.t, pwH, phH);
+    cH.fillStyle = '#888780'; cH.font = '9px monospace';
+    var qTicks = [[-Math.PI, '-π'], [-0.5 * Math.PI, '-π/2'], [0, '0'], [0.5 * Math.PI, '+π/2'], [Math.PI, '+π']];
+    qTicks.forEach(function(qt) {
+      cH.textAlign = 'center';
+      cH.fillText(qt[1], toXH(qt[0]), rH.h - padH.b + 12);
+    });
+    [-1, -0.5, 0, 0.5, 1].forEach(function(pt) {
+      cH.textAlign = 'right';
+      cH.fillText(pt.toFixed(1), padH.l - 5, toYH(pt) + 3);
+    });
+    cH.fillStyle = '#5f5e5a'; cH.font = '9.8px -apple-system,sans-serif'; cH.textAlign = 'center';
+    cH.fillText('相对相位 q = φ₂ − φ₁ (rad)', padH.l + pwH / 2, rH.h - 3);
+    cH.save(); cH.translate(11, padH.t + phH / 2); cH.rotate(-Math.PI / 2); cH.fillText('功率不平衡 p = S_z', 0, 0); cH.restore();
+
+    // 16E: Nonlinear Switching Curve T_bar, T_cross vs P0 / Pc
+    var rD = setupCV('ccv-switch'), cD = rD.ctx;
+    var axD = drawGrid(cD, rD.w, rD.h, pad, 0, 2.20, 0, 1.08, '归一化输入功率 P₀ / P_c', '终端输出占比', 1, 2);
+    swGeom = { pad: pad, pw: axD.pw };
+    cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+    var xPc = axD.toX(1.0);
+    cD.strokeStyle = '#dc2626'; cD.lineWidth = 1.35; cD.setLineDash([4, 3]);
+    cD.beginPath(); cD.moveTo(xPc, pad.t); cD.lineTo(xPc, pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+    cD.fillStyle = '#dc2626'; cD.font = 'bold 8.8px monospace'; cD.textAlign = 'left';
+    cD.fillText('P_c = 4κ/γ', xPc + 4, pad.t + 12);
+
+    function strokeSw(arr, col) {
+      cD.strokeStyle = col; cD.lineWidth = 2.0; cD.beginPath();
+      for (var i = 0; i < R.swX.length; i++) {
+        var px = axD.toX(R.swX[i]), py = axD.toY(arr[i]);
+        if (i === 0) cD.moveTo(px, py); else cD.lineTo(px, py);
+      }
+      cD.stroke();
+    }
+    strokeSw(R.swBar, '#534AB7');
+    strokeSw(R.swCross, '#1D9E75');
+
+    var xNow = axD.toX(S.pRatio);
+    cD.strokeStyle = '#EF9F27'; cD.lineWidth = 1.4; cD.setLineDash([3, 2]);
+    cD.beginPath(); cD.moveTo(xNow, pad.t); cD.lineTo(xNow, pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+    cD.fillStyle = '#534AB7'; cD.beginPath(); cD.arc(xNow, axD.toY(R.dual.P1[NZ]), 4.2, 0, Math.PI * 2); cD.fill();
+    cD.fillStyle = '#1D9E75'; cD.beginPath(); cD.arc(xNow, axD.toY(R.dual.P2[NZ]), 4.2, 0, Math.PI * 2); cD.fill();
+    cD.restore();
+
+    var tip = document.getElementById('cmt-tip');
+    if (S.geom === 'array') {
+      tip.innerHTML = '<strong>一维波导阵列（离散衍射）：</strong>光场从中心波导 <code>n=0</code> 注入后，通过最近邻倏逝耦合向两侧按 <code>J_n²(2κz)</code> 扩散形成对称双外瓣；增大 <code>P₀/P_c</code> 引入 Kerr 非线性可观察光束向中心收缩的离散自聚焦效应。';
+    } else if (S.pRatio > 1.02) {
+      tip.innerHTML = '<strong>非线性自束缚态（P₀ = ' + S.pRatio.toFixed(2) + ' P_c > P_c）：</strong>强 Kerr 非线性相移动态破坏对称双波导相位匹配，图 16C（Bloch 球）与图 16D（<code>(q,p)</code> 等势图）中轨道被锁定在 <code>p = S_z > 0</code> 区域，绝大部分能量停留在输入波导 1（Bar 端输出 <code>' + (R.dual.P1[NZ] * 100).toFixed(1) + '%</code>）。';
+    } else if (S.pRatio >= 0.94 && S.pRatio <= 1.02) {
+      tip.innerHTML = '<strong>分界线临界开关态（P₀ ≈ P_c = 4κ/γ）：</strong>图 16D 哈密顿量等势图清晰呈现穿过赤道双曲鞍点 <code>(q=0, p=0)</code> 的橙色虚线分界线（Separatrix）；如图 16E 所示，在 <code>P₀/P_c = 1</code> 附近微小改变输入功率即可实现 Bar 端与 Cross 端的陡峭全光切换。';
+    } else if (S.dng > 0.005) {
+      tip.innerHTML = '<strong>色散诱导局部对称耦合（反交叉交织器）：</strong>图 16A 中两条波导在交叉波长处形成最小劈裂 <code>Δn_gap = ' + (R.dnGap * 1e4).toFixed(2) + '×10⁻⁴</code>；拖动波长滑块 <code>λ</code> 扫过交叉点，可直观观察能量转移效率由低到 100% 再回落的选频特性。';
+    } else if (Math.abs(R.delta) > 0.15 * R.kappa) {
+      tip.innerHTML = '<strong>非对称失谐耦合（δ/κ = ' + (R.delta / R.kappa).toFixed(2) + '）：</strong>静态折射率失配使最大能量转移效率受限于 <code>η_max = ' + (R.etaMax * 100).toFixed(1) + '%</code>，图 16D 中 <code>H=H₀</code> 等势线偏向一侧，轨道无法触及南极 <code>p = −1</code>。';
+    } else {
+      tip.innerHTML = '<strong>对称定向耦合器（δ ≈ 0）：</strong>两波导相位匹配，图 16C 与 16D 中轨道沿子午线连接南北两极实现 100% 往复交换；<code>L = L_c</code> 为全交叉，<code>L = 0.5 L_c</code> 为 3 dB 等比分束。向上拖动 <code>P₀/P_c</code> 滑块（或点击图 16E）可平滑观察等势线拓扑分岔至 Kerr 自束缚态。';
+    }
+  }
+
+  function refresh() { recompute(); renderAll(); }
+
+  function syncSliders() {
+    document.getElementById('cs-kappa').value = S.kappa; document.getElementById('cv-kappa').textContent = S.kappa.toFixed(2) + ' mm⁻¹';
+    document.getElementById('cs-L').value = S.L; document.getElementById('cv-L').textContent = S.L.toFixed(2) + ' mm';
+    document.getElementById('cs-dn0').value = S.dn0; document.getElementById('cv-dn0').textContent = (S.dn0 > 0 ? '+' : '') + S.dn0.toFixed(1);
+    document.getElementById('cs-dng').value = S.dng; document.getElementById('cv-dng').textContent = S.dng.toFixed(3);
+    document.getElementById('cs-lam').value = S.lam; document.getElementById('cv-lam').textContent = S.lam.toFixed(0) + ' nm';
+    document.getElementById('cs-pratio').value = S.pRatio; document.getElementById('cv-pratio').textContent = S.pRatio.toFixed(2) + '×';
+    document.getElementById('cs-gamma').value = S.gamma; document.getElementById('cv-gamma').textContent = S.gamma.toFixed(1);
+    document.getElementById('cmode-dual').classList.toggle('active', S.geom === 'dual');
+    document.getElementById('cmode-array').classList.toggle('active', S.geom === 'array');
+  }
+
+  function animLoop() {
+    if (!isAnim || !isTabActive) return;
+    animFrac = (animFrac + 0.008) % 1.0;
+    renderAll();
+    animId = requestAnimationFrame(animLoop);
+  }
+
+  window.cmtToggleAnim = function() {
+    isAnim = !isAnim;
+    var b = document.getElementById('cbtn-anim');
+    b.classList.toggle('running', isAnim);
+    b.textContent = isAnim ? '⏸ 暂停演化' : '▶ 动态演化演示';
+    if (isAnim) {
+      if (animFrac >= 0.99) animFrac = 0.0;
+      animId = requestAnimationFrame(animLoop);
+    } else if (animId) cancelAnimationFrame(animId);
+  };
+
+  window.cmtSetGeom = function(g) {
+    S.geom = g;
+    if (g === 'array' && S.L < 2.5) S.L = 3.5;
+    syncSliders(); refresh();
+  };
+
+  window.cmtPreset = function(name) {
+    var cfgs = {
+      sym:   { geom: 'dual',  kappa: 1.00, L: 1.57, dn0: 0.0, dng: 0.000, lam: 1550, pRatio: 0.00, gamma: 10.0 },
+      '3db': { geom: 'dual',  kappa: 1.00, L: 0.79, dn0: 0.0, dng: 0.000, lam: 1550, pRatio: 0.00, gamma: 10.0 },
+      asym:  { geom: 'dual',  kappa: 1.00, L: 3.14, dn0: 5.0, dng: 0.000, lam: 1550, pRatio: 0.00, gamma: 10.0 },
+      disp:  { geom: 'dual',  kappa: 1.00, L: 1.57, dn0: 0.0, dng: 0.045, lam: 1550, pRatio: 0.00, gamma: 10.0 },
+      array: { geom: 'array', kappa: 1.20, L: 3.60, dn0: 0.0, dng: 0.000, lam: 1550, pRatio: 0.00, gamma: 10.0 },
+      crit:  { geom: 'dual',  kappa: 1.00, L: 3.14, dn0: 0.0, dng: 0.000, lam: 1550, pRatio: 0.98, gamma: 10.0 },
+      trap:  { geom: 'dual',  kappa: 1.00, L: 3.14, dn0: 0.0, dng: 0.000, lam: 1550, pRatio: 1.45, gamma: 10.0 }
+    };
+    Object.assign(S, cfgs[name]);
+    animFrac = 1.0;
+    ['sym', '3db', 'asym', 'disp', 'array', 'crit', 'trap'].forEach(function(id) {
+      document.getElementById('cpre-' + id).classList.toggle('active', id === name);
+    });
+    syncSliders(); refresh();
+  };
+
+  function bind(id, key) {
+    document.getElementById('cs-' + id).addEventListener('input', function(e) {
+      S[key] = parseFloat(e.target.value);
+      syncSliders(); refresh();
+    });
+  }
+  bind('kappa', 'kappa');
+  bind('L', 'L');
+  bind('dn0', 'dn0');
+  bind('dng', 'dng');
+  bind('lam', 'lam');
+  bind('pratio', 'pRatio');
+  bind('gamma', 'gamma');
+
+  var blochCv = document.getElementById('ccv-bloch');
+  var isOrbit = false, lastX = 0, lastY = 0;
+  blochCv.addEventListener('mousedown', function(e) { isOrbit = true; lastX = e.clientX; lastY = e.clientY; });
+  blochCv.addEventListener('touchstart', function(e) {
+    if (e.touches && e.touches.length) { isOrbit = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }
+  }, { passive: true });
+  window.addEventListener('mousemove', function(e) {
+    if (!isOrbit) return;
+    camYaw += (e.clientX - lastX) * 0.012;
+    camPitch = Math.max(-1.2, Math.min(1.2, camPitch + (e.clientY - lastY) * 0.012));
+    lastX = e.clientX; lastY = e.clientY;
+    renderAll();
+  });
+  window.addEventListener('touchmove', function(e) {
+    if (!isOrbit || !e.touches || !e.touches.length) return;
+    camYaw += (e.touches[0].clientX - lastX) * 0.012;
+    camPitch = Math.max(-1.2, Math.min(1.2, camPitch + (e.touches[0].clientY - lastY) * 0.012));
+    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    renderAll();
+  }, { passive: true });
+  window.addEventListener('mouseup', function() { isOrbit = false; });
+  window.addEventListener('touchend', function() { isOrbit = false; });
+
+  var swCv = document.getElementById('ccv-switch');
+  var isSwDrag = false;
+  function updatePowerFromX(clientX) {
+    if (!swGeom) return;
+    var rect = swCv.getBoundingClientRect();
+    var frac = (clientX - rect.left - swGeom.pad.l) / Math.max(10, swGeom.pw);
+    var pr = Math.max(0.0, Math.min(2.20, Math.round(frac * 2.20 * 50) / 50));
+    if (Math.abs(pr - S.pRatio) > 1e-4) {
+      S.pRatio = pr;
+      syncSliders(); refresh();
+    }
+  }
+  swCv.addEventListener('mousedown', function(e) { isSwDrag = true; updatePowerFromX(e.clientX); });
+  swCv.addEventListener('touchstart', function(e) {
+    if (e.touches && e.touches.length) { isSwDrag = true; updatePowerFromX(e.touches[0].clientX); }
+  }, { passive: true });
+  window.addEventListener('mousemove', function(e) { if (isSwDrag) updatePowerFromX(e.clientX); });
+  window.addEventListener('touchmove', function(e) {
+    if (isSwDrag && e.touches && e.touches.length) updatePowerFromX(e.touches[0].clientX);
+  }, { passive: true });
+  window.addEventListener('mouseup', function() { isSwDrag = false; });
+  window.addEventListener('touchend', function() { isSwDrag = false; });
+
+  function activateTab(targetName) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + targetName);
+    });
+    isTabActive = (targetName === 'simulation');
+    if (isTabActive) {
+      syncSliders();
+      if (!RES) recompute();
+      renderAll();
+      setTimeout(renderAll, 35);
+      setTimeout(renderAll, 140);
+    } else if (isAnim) {
+      window.cmtToggleAnim();
+    }
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch(function() {});
+    }
+  }
+
+  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = this.getAttribute('data-panel');
+      if (target) activateTab(target);
+    });
+  });
+
+  function initCMT() {
+    syncSliders();
+    recompute();
+    if (isTabActive) renderAll();
+  }
+  initCMT();
+  window.addEventListener('DOMContentLoaded', initCMT);
+  window.addEventListener('load', initCMT);
+  window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>

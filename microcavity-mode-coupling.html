@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>微腔模式耦合：避免模式交叉、耦合 LLE 与 Kerr 非线性倾斜 - 光子学学习</title>
+<style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.mc-sim { display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden; }
+.mc-banner {
+ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+ padding: 0.55rem 0.78rem; border-radius: var(--radius);
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-purple-600);
+}
+.mc-banner-title { font-size: 13.4px; font-weight: 600; color: var(--c-purple-800); line-height: 1.4; }
+.mc-pill {
+ font-size: 10.8px; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-weight: 600;
+ padding: 2.5px 9px; border-radius: 999px;
+ background: var(--c-teal-50); color: var(--c-teal-600); border: 0.5px solid var(--c-teal-100);
+}
+.mc-pill.purple { background: var(--c-purple-50); color: var(--c-purple-800); border-color: var(--c-purple-100); }
+.mc-pill.amber { background: var(--c-amber-50); color: var(--c-amber-600); border-color: var(--c-amber-100); }
+.mc-pill.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.mc-scen-bar {
+ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem;
+}
+@media (max-width: 760px) { .mc-scen-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mc-scen-btn {
+ padding: 0.48rem 0.62rem; border-radius: var(--radius); border: 1px solid var(--c-border-2);
+ background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; font-family: inherit;
+ text-align: left; transition: all 0.16s; display: flex; flex-direction: column; gap: 2px;
+}
+.mc-scen-btn:hover { border-color: var(--c-purple-400); background: var(--c-purple-50); }
+.mc-scen-btn.active {
+ border-color: var(--c-purple-600); background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+ color: var(--c-purple-800); box-shadow: 0 1px 4px rgba(83,74,183,0.12);
+}
+.mc-scen-btn .s-t { font-size: 11.2px; font-weight: 700; }
+.mc-scen-btn .s-s { font-size: 9.5px; color: var(--c-text-hint); line-height: 1.3; }
+.mc-scen-btn.active .s-s { color: var(--c-purple-600); }
+
+.mc-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.48rem; }
+.mc-metric {
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.45rem 0.58rem;
+}
+.mc-metric-lbl { font-size: 10.2px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-metric-val {
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.0px; font-weight: 600;
+ color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.mc-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .mc-layout { grid-template-columns: minmax(0, 1fr); } }
+.mc-sidebar {
+ min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.68rem; display: flex; flex-direction: column; gap: 0.46rem;
+}
+.mc-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.mc-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.mc-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.mc-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.3rem; display: flex; justify-content: space-between; align-items: center; }
+.mc-dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.mc-mode-btn {
+ min-width: 0; padding: 4.5px 4px; font-size: 9.6px; border: 0.5px solid var(--c-border-2);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
+}
+.mc-mode-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.mc-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.mc-preset-btn {
+ min-width: 0; padding: 4.5px 5.5px; font-size: 9.5px; border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.mc-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.mc-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.mc-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.mc-slider-grp:last-child { margin-bottom: 0; }
+.mc-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.2px; color: var(--c-text-sec); }
+.mc-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+
+.mc-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
+.mc-eq-bar {
+ width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+ border-radius: var(--radius); padding: 0.42rem 0.66rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+ font-size: 10.1px; color: var(--c-purple-800); line-height: 1.5; word-break: break-word;
+}
+.mc-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .mc-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.mc-chart-card {
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.mc-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 36px; justify-content: space-between; }
+.mc-chart-title { font-size: 11.3px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.4px; color: var(--c-text-hint); min-height: 18px; }
+.mc-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-chart-sub .btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.mc-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.mc-mini-btn { font-size: 9.2px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; }
+.mc-mini-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); font-weight: 600; }
+.mc-cv-wrap { width: 100%; height: 226px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.mc-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.mc-tip {
+ padding: 0.54rem 0.78rem; border-radius: var(--radius);
+ background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100);
+ color: var(--c-blue-600); font-size: 11.6px; line-height: 1.6;
+}
+.mc-tip.warn { background: #fef2f2; border-color: #fecaca; color: #be123c; }
+</style>
+</head>
+<body>
+<div class="main">
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">18</span>微腔模式耦合：避免模式交叉、耦合 LLE 与 Kerr 非线性倾斜</div>
+ <p class="section-desc">发展脉络与应用 → 同腔双模族与双耦合微腔的四大耦合/泵浦情景 → 模式耦合 Lugiato–Lefever 方程（含色散与 Kerr 非线性）推导与集成色散频谱 → 冷腔频率偏差–失谐量参考图、双谐振透射谱与 Kerr 峰倾斜交互仿真</p>
+ </div>
+
+ <div class="tab-switch">
+ <button class="active" data-panel="principle">原理阐述</button>
+ <button data-panel="derivation">理论推导</button>
+ <button data-panel="simulation">交互仿真</button>
+ </div>
+
+ <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+ <div class="tab-panel active" id="panel-principle">
+ <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">微腔模式耦合技术的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>1999–2004 年，Yariv 与 Haus 等人建立了耦合谐振腔光波导（CROW）与微腔光子分子（Photonic Molecule）的耦合模理论；2014–2016 年，Herr、Liu、Xue 等人在高 $Q$ 光学微腔光频梳实验中揭示了同一微腔内不同横向模式族之间的<strong>避免模式交叉（Avoided Mode Crossing, AMX）</strong>对孤子色散波、正常色散暗脉冲及泵浦转换效率的关键调控作用；2019–2024 年，随着双耦合微腔（Photonic Dimer）与集成热光微调技术的成熟，研究者实现了全电控模式劈裂、高转换效率正常色散孤子微梳（$>40\%$）、孤子分子态、PT 对称与奇异点（EP）增强传感。</p>
+ <p><strong>应用领域：</strong>广泛应用于<strong>正常色散微腔暗脉冲/平顶光频梳激发、高泵浦转换效率微梳、片上可重构光滤波与电磁诱导透明（EIT）慢光延迟线、非互易全光开关/隔离器、光子分子量子纠缠态以及超灵敏片上微腔传感</strong>。</p>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>双模式族耦合的物理架构与外部泵浦情景分类</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">同腔双模族 vs 双耦合微腔 · 单泵浦 vs 双泵浦</div><span class="topic-badge badge-theory">物理图像</span></div>
+ <div class="topic-body">
+ <p>光学微腔中的模式耦合既可以发生在<strong>同一微腔内部的两族本征模式</strong>之间（如主模 $\text{TE}_{00}$ 与高阶模 $\text{TE}_{10}$ / $\text{TM}_{00}$，或顺/逆时针 CW/CCW 行波模式，由弯曲波导、耦合区或侧壁粗糙度引入模间耦合 $G$），也可以发生在<strong>两个空间邻近的独立微腔</strong>之间（主腔 $A$ 与辅助腔 $B$ 通过倏逝场耦合，可通过辅助腔微加热器独立电控冷腔频率偏差 $\Delta\omega_0 = \omega_{0,b} - \omega_{0,a}$）。按外部泵浦激励方式，工程中可分为以下四类典型情景：</p>
+ <ul>
+ <li><strong>情景 I：单腔双模 / 单泵浦（仅主模 $a$ 接总线泵浦，$F_a \ne 0, F_b = 0$）</strong>：辅助模 $b$ 不与外部总线耦合（仅存在本征损耗 $\kappa_{0,b}$）。典型如同一微腔中低损高阶杂散模 AMX 或单总线双微腔（辅腔为暗腔）。总线透射谱呈现经典的<strong>类 EIT 透明窗</strong>或双谐振吸收谷；当 $\Delta\omega_0 = 0$ 时劈裂宽度为 $2G$。</li>
+ <li><strong>情景 II：双耦合微腔 / 单泵浦双端口（主腔 Through + 辅腔 Drop）</strong>：仅泵浦主腔 $A$，但辅助腔 $B$ 耦合有独立输出波导（Drop 端口）。主腔 Through 端呈现双反射/透射谷，辅腔 Drop 端则输出高选择性的双峰（或临界耦合平顶）下路带通光谱。</li>
+ <li><strong>情景 III：同腔双模共享总线 / 相干双泵浦（$F_a \ne 0, F_b \ne 0$，共享同一单模总线）</strong>：同一根总线波导同时激励微腔内的两族本征模式，透射场为两模式出射场的相干叠加 $s_{\text{out}} = s_{\text{in}} - \sqrt{\kappa_{\text{ex},a}}A - \sqrt{\kappa_{\text{ex},b}}e^{-i\Delta\phi_p}B$，且总线本身会在两模式间引入<strong>间接辐射（耗散）耦合</strong> $\Gamma_{ab} = \frac{1}{2}\sqrt{\kappa_{\text{ex},a}\kappa_{\text{ex},b}}e^{-i\Delta\phi_p}$。随相对相位 $\Delta\phi_p$ 变化，透射谱呈现强烈的<strong>非对称法诺（Fano）线型</strong>与超模选择性激发。</li>
+ <li><strong>情景 IV：双耦合微腔双总线 / 独立双泵浦（$F_a \ne 0, F_b \ne 0$，双路独立泵浦）</strong>：主腔 $A$ 与辅腔 $B$ 各自连接独立总线并接收相干泵浦（无间接耗散耦合）。通过调节两路泵浦的幅度比 $f_b/f_a$ 与相对相位 $\Delta\phi_p$，当 $\Delta\phi_p = 0$ 时可纯激发<strong>对称超模</strong>（另一超模完全暗态），$\Delta\phi_p = \pi$ 时则纯激发<strong>反对称超模</strong>。</li>
+ </ul>
+
+ <div class="diagram-box">
+ <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+ <defs>
+ <marker id="arrM-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+ <marker id="arrM-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+ <marker id="arrM-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+ <marker id="arrM-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+ </defs>
+ <text x="410" y="19" text-anchor="middle" font-size="13.2" font-weight="600" fill="#3C3489">微腔双模式族耦合的四种典型物理构型与泵浦情景</text>
+
+ <!-- Panel 1 -->
+ <rect x="14" y="34" width="190" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="109" y="51" text-anchor="middle" font-size="10.0" font-weight="600" fill="#3C3489">① 同腔双模 · 单泵浦</text>
+ <circle cx="109" cy="100" r="34" fill="none" stroke="#534AB7" stroke-width="4.5"/>
+ <circle cx="109" cy="100" r="28" fill="none" stroke="#0F6E56" stroke-width="2" stroke-dasharray="4,2"/>
+ <line x1="34" y1="142" x2="184" y2="142" stroke="#534AB7" stroke-width="2.5" marker-end="url(#arrM-p)"/>
+ <text x="109" y="96" text-anchor="middle" font-size="8.6" font-weight="600" fill="#534AB7">TE₀₀ (a)</text>
+ <text x="109" y="109" text-anchor="middle" font-size="8.4" font-weight="600" fill="#0F6E56">↕ G · TE₁₀ (b)</text>
+ <text x="109" y="160" text-anchor="middle" font-size="8.2" fill="#5f5e5a">仅主模接总线 (F_a≠0, F_b=0)</text>
+ <text x="109" y="175" text-anchor="middle" font-size="8.2" fill="#5f5e5a">类 EIT 透明窗 / AMX 分裂</text>
+
+ <!-- Panel 2 -->
+ <rect x="214" y="34" width="190" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="309" y="51" text-anchor="middle" font-size="10.0" font-weight="600" fill="#0F6E56">② 双耦合微腔 · 单泵浦</text>
+ <circle cx="276" cy="100" r="26" fill="#EEEDFE" fill-opacity="0.5" stroke="#534AB7" stroke-width="2.2"/>
+ <circle cx="342" cy="100" r="26" fill="#E1F5EE" fill-opacity="0.6" stroke="#0F6E56" stroke-width="2.2"/>
+ <line x1="230" y1="136" x2="322" y2="136" stroke="#534AB7" stroke-width="2.2" marker-end="url(#arrM-p)"/>
+ <line x1="388" y1="64" x2="296" y2="64" stroke="#0F6E56" stroke-width="1.8" stroke-dasharray="3,2" marker-end="url(#arrM-t)"/>
+ <text x="276" y="103" text-anchor="middle" font-size="8.8" font-weight="600" fill="#534AB7">腔 A</text>
+ <text x="342" y="103" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0F6E56">腔 B</text>
+ <text x="309" y="92" text-anchor="middle" font-size="8.2" font-weight="700" fill="#d97706">G</text>
+ <text x="358" y="60" text-anchor="middle" font-size="7.8" fill="#0F6E56">Drop(可选)</text>
+ <text x="309" y="160" text-anchor="middle" font-size="8.2" fill="#5f5e5a">电控微加热器调谐 Δω₀</text>
+ <text x="309" y="175" text-anchor="middle" font-size="8.2" fill="#5f5e5a">Through 双谷 + Drop 双峰</text>
+
+ <!-- Panel 3 -->
+ <rect x="414" y="34" width="190" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="509" y="51" text-anchor="middle" font-size="10.0" font-weight="600" fill="#854F0B">③ 共享总线 · 相干双泵浦</text>
+ <circle cx="509" cy="100" r="34" fill="none" stroke="#534AB7" stroke-width="4.5"/>
+ <circle cx="509" cy="100" r="28" fill="none" stroke="#d97706" stroke-width="2.2"/>
+ <line x1="434" y1="142" x2="584" y2="142" stroke="#d97706" stroke-width="2.6" marker-end="url(#arrM-a)"/>
+ <text x="509" y="95" text-anchor="middle" font-size="8.4" font-weight="600" fill="#534AB7">κ_ex,a &amp; κ_ex,b</text>
+ <text x="509" y="109" text-anchor="middle" font-size="8.2" font-weight="600" fill="#d97706">含间接辐射耦合 Γ_ab</text>
+ <text x="509" y="160" text-anchor="middle" font-size="8.2" fill="#5f5e5a">单总线相干叠加出射场</text>
+ <text x="509" y="175" text-anchor="middle" font-size="8.2" fill="#5f5e5a">非对称法诺 (Fano) 干涉线型</text>
+
+ <!-- Panel 4 -->
+ <rect x="614" y="34" width="192" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="710" y="51" text-anchor="middle" font-size="10.0" font-weight="600" fill="#be123c">④ 双微腔双总线 · 双泵浦</text>
+ <circle cx="676" cy="100" r="25" fill="#EEEDFE" fill-opacity="0.5" stroke="#534AB7" stroke-width="2.2"/>
+ <circle cx="744" cy="100" r="25" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+ <line x1="630" y1="135" x2="722" y2="135" stroke="#534AB7" stroke-width="2.2" marker-end="url(#arrM-p)"/>
+ <line x1="698" y1="65" x2="790" y2="65" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrM-r)"/>
+ <text x="676" y="103" text-anchor="middle" font-size="8.6" font-weight="600" fill="#534AB7">腔 A (F_a)</text>
+ <text x="744" y="103" text-anchor="middle" font-size="8.6" font-weight="600" fill="#dc2626">腔 B (F_b)</text>
+ <text x="710" y="92" text-anchor="middle" font-size="8.2" font-weight="700" fill="#d97706">G</text>
+ <text x="710" y="160" text-anchor="middle" font-size="8.2" fill="#5f5e5a">独立双路泵浦 (相位差 Δφ_p)</text>
+ <text x="710" y="175" text-anchor="middle" font-size="8.2" fill="#5f5e5a">Δφ=0/π 选激对称/反对称超模</text>
+
+ <!-- Bottom Bar -->
+ <rect x="14" y="198" width="792" height="42" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="410" y="216" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3C3489">Kerr 非线性耦合效应：高腔内功率诱发红失谐自相位调制（−|u|², −η_g|v|²），使双杂化谐振峰向右倾斜并出现双稳迟滞</text>
+ <text x="410" y="232" text-anchor="middle" font-size="8.9" fill="#5f5e5a">冷腔偏差 Δ₀ = 0 时两超模对称劈裂（±J）　｜　Δ₀ ≠ 0 时杂化权重失衡，两峰高度、线宽与 Kerr 倾斜程度均呈现显著非对称</text>
+ </svg>
+ <div class="diagram-caption">图 1. 微腔模式耦合的四类核心物理构型（同腔双模族 / 双耦合微腔；单泵浦 / 共享总线双泵浦 / 双总线独立双泵浦）</div>
+ </div>
+
+ <table class="data-table">
+ <thead><tr><th>耦合与泵浦情景</th><th>物理实现</th><th>间接耗散耦合 $\Gamma_{ab}$</th><th>冷腔透射谱特征</th><th>Kerr 非线性特征</th></tr></thead>
+ <tbody>
+ <tr><td><strong>① 同腔双模 / 单泵浦</strong></td><td>单微腔 $\text{TE}_{00}\leftrightarrow\text{TE}_{10}$ AMX</td><td>无（辅模为暗模）</td><td>类 EIT 透明窗 / 对称双谷</td><td>双峰向红失谐倾斜，暗模参与度决定两峰倾斜比</td></tr>
+ <tr><td><strong>② 双腔单泵浦双端口</strong></td><td>主腔 Through + 辅腔 Drop</td><td>无（双总线隔离）</td><td>Through 双谷 + Drop 双峰</td><td>Drop 端口呈现陡峭非对称倾斜带通峰与迟滞跳变</td></tr>
+ <tr><td><strong>③ 共享总线相干双泵浦</strong></td><td>同腔两模共耦合单总线</td><td><strong>存在</strong>（$\frac{1}{2}\sqrt{\kappa_{\text{ex},a}\kappa_{\text{ex},b}}e^{\mp i\Delta\phi_p}$）</td><td>强烈非对称法诺（Fano）干涉线型</td><td>法诺峰谷随功率红移变形，无内损时 $|t|^2 \equiv 1$</td></tr>
+ <tr><td><strong>④ 双腔双总线双泵浦</strong></td><td>光子分子双路相干激励</td><td>无（双总线隔离）</td><td>$\Delta\phi_p=0/\pi$ 选激对称/反对称超模</td><td>可控单超模/双超模独立倾斜与非线性相位切换</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>避免模式交叉（AMX）与模式耦合集成色散频谱</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">两模式族色散杂化、能隙打开与局部等效色散反转</div><span class="topic-badge badge-theory">集成色散图像</span></div>
+ <div class="topic-body">
+ <p>在宽带微腔光频梳中，两族本征模式 $a, b$ 通常具有不同的自由光谱区（$D_{1,a} \ne D_{1,b}$）与群速色散（$D_{2,a}, D_{2,b}$）。以主模族 $a$ 的等距栅格 $\omega_{0,a} + D_{1,a}\mu$ 为参考系绘制<strong>集成色散谱 $D_{\text{int}}(\mu) = \omega_\mu - (\omega_{0,a} + D_{1,a}\mu)$</strong>：未耦合时，主模族为抛物线 $D_{\text{int},a}(\mu) = \frac{1}{2}D_{2,a}\mu^2$，而辅助模族因群速失配 $\Delta D_1 = D_{1,b} - D_{1,a}$ 呈倾斜曲线 $D_{\text{int},b}(\mu) = \Delta\omega_0 + \Delta D_1\mu + \frac{1}{2}D_{2,b}\mu^2$。</p>
+ <p>当两曲线在某模式序数 $\mu_c$ 处相交时，模间耦合 $G$ 使简并解除，杂化为上下两个<strong>超模色散分支 $D_{\text{int},\pm}(\mu)$</strong>，在交叉点打开宽度为 $2G$ 的能隙：</p>
+ <ul>
+ <li><strong>正常色散微腔（$D_{2,a} < 0$）</strong>：AMX 下分支在交叉点左侧、上分支在交叉点右侧分别出现局部向上弯曲（等效二阶色散 $D_{2,\text{eff}} > 0$），从而在原本不支持调制不稳定性（MI）的正常色散腔中局部诱导出反常色散区，成为激发<strong>暗脉冲（Dark Pulse）与高效率平顶微梳</strong>的核心物理机制。</li>
+ <li><strong>反常色散微腔（$D_{2,a} > 0$）</strong>：交叉点附近的色散突变会打破孤子色散线与冷腔模谱的平滑相交，诱发额外的<strong>局部色散波辐射（Dispersive Wave）</strong>；强交叉甚至可能撕裂单孤子态。</li>
+ </ul>
+
+ <div class="diagram-box">
+ <svg viewBox="0 0 820 226" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+ <text x="410" y="18" text-anchor="middle" font-size="13.0" font-weight="600" fill="#3C3489">模式耦合集成色散频谱图 D_int(μ)：避免模式交叉（AMX）与局部色散反转</text>
+
+ <!-- Left: Anomalous Dispersion + AMX -->
+ <rect x="20" y="30" width="380" height="184" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="210" y="47" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3C3489">(a) 反常色散主腔 (D₂,ₐ &gt; 0) 与辅模族交叉</text>
+ <!-- Axes -->
+ <line x1="56" y1="138" x2="376" y2="138" stroke="#94a3b8" stroke-width="1"/>
+ <line x1="210" y1="56" x2="210" y2="196" stroke="#94a3b8" stroke-width="1"/>
+ <text x="374" y="150" text-anchor="end" font-size="8.5" fill="#5f5e5a">相对模序 μ</text>
+ <text x="60" y="66" text-anchor="start" font-size="8.5" fill="#5f5e5a">D_int(μ)</text>
+ <!-- Uncoupled parabola a (dashed) -->
+ <path d="M 70 68 Q 210 208 350 68" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+ <!-- Uncoupled tilted line b (dashed) -->
+ <line x1="168" y1="194" x2="326" y2="58" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+ <!-- Hybridized upper branch + (purple) -->
+ <path d="M 70 66 Q 158 148 228 128 Q 272 108 324 58" fill="none" stroke="#534AB7" stroke-width="2.4"/>
+ <!-- Hybridized lower branch - (teal) -->
+ <path d="M 168 194 Q 230 144 268 134 Q 312 118 350 70" fill="none" stroke="#0F6E56" stroke-width="2.4"/>
+ <!-- Gap arrow -->
+ <line x1="248" y1="117" x2="248" y2="140" stroke="#dc2626" stroke-width="1.6"/>
+ <text x="254" y="131" font-size="8.8" font-weight="700" fill="#dc2626">2G</text>
+ <text x="95" y="76" font-size="8.4" font-weight="600" fill="#534AB7">上超模 D_int,+</text>
+ <text x="292" y="168" font-size="8.4" font-weight="600" fill="#0F6E56">下超模 D_int,−</text>
+
+ <!-- Right: Normal Dispersion + AMX -->
+ <rect x="420" y="30" width="380" height="184" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="610" y="47" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0F6E56">(b) 正常色散主腔 (D₂,ₐ &lt; 0) 诱导局部反常色散区</text>
+ <line x1="456" y1="112" x2="776" y2="112" stroke="#94a3b8" stroke-width="1"/>
+ <line x1="610" y1="56" x2="610" y2="196" stroke="#94a3b8" stroke-width="1"/>
+ <text x="774" y="124" text-anchor="end" font-size="8.5" fill="#5f5e5a">相对模序 μ</text>
+ <text x="460" y="66" text-anchor="start" font-size="8.5" fill="#5f5e5a">D_int(μ)</text>
+ <!-- Uncoupled downward parabola a (dashed) -->
+ <path d="M 470 184 Q 610 42 750 184" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+ <!-- Uncoupled tilted line b (dashed) -->
+ <line x1="538" y1="194" x2="682" y2="56" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
+ <!-- Local anomalous highlight box -->
+ <rect x="582" y="76" width="56" height="44" rx="5" fill="#FEF3C7" fill-opacity="0.7" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="3,2"/>
+ <!-- Upper branch + -->
+ <path d="M 470 182 Q 560 98 610 92 Q 642 88 682 56" fill="none" stroke="#534AB7" stroke-width="2.4"/>
+ <!-- Lower branch - -->
+ <path d="M 538 194 Q 586 144 624 128 Q 684 124 750 184" fill="none" stroke="#0F6E56" stroke-width="2.4"/>
+ <text x="610" y="71" text-anchor="middle" font-size="8.2" font-weight="600" fill="#b45309">局部 D₂,eff &gt; 0 (支持暗孤子)</text>
+ <text x="720" y="88" text-anchor="middle" font-size="8.4" font-weight="600" fill="#534AB7">上超模 D_int,+</text>
+ <text x="692" y="182" text-anchor="middle" font-size="8.4" font-weight="600" fill="#0F6E56">下超模 D_int,−</text>
+ </svg>
+ <div class="diagram-caption">图 2. 两模式族耦合前（虚线）与耦合后（实线）的集成色散频谱 $D_{\text{int}}(\mu)$：交叉点打开 $2G$ 能隙并在正常色散腔中诱导局部反常色散</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===================== TAB 2: DERIVATION ===================== -->
+ <div class="tab-panel" id="panel-derivation">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>冷腔模式耦合与集成色散频谱解析表达式</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">两模式族色散展开与超模本征频率杂化</div><span class="topic-badge badge-formula">冷腔超模谱</span></div>
+ <div class="topic-body">
+ <p>设微腔中两族耦合模式 $a$（主模族）与 $b$（辅模族）在参考模序 $\mu = 0$ 附近的本征角频率按泰勒级数展开至二阶色散项：</p>
+ <div class="formula-box">
+ $$\begin{gathered}
+ \omega_{\mu,a} = \omega_{0,a} + D_{1,a}\mu + \frac{1}{2}D_{2,a}\mu^2 = \omega_{0,a} + D_{1,a}\mu + D_{\text{int},a}(\mu) \\[6pt]
+ \omega_{\mu,b} = \omega_{0,b} + D_{1,b}\mu + \frac{1}{2}D_{2,b}\mu^2 = \omega_{0,a} + D_{1,a}\mu + \underbrace{\Big(\Delta\omega_0 + \Delta D_1\,\mu + \frac{1}{2}D_{2,b}\mu^2\Big)}_{D_{\text{int},b}(\mu)}
+ \end{gathered}$$
+ <div class="formula-label">$\Delta\omega_0 = \omega_{0,b} - \omega_{0,a}$ 为参考模序处的冷腔独自谐振频率偏差；$\Delta D_1 = D_{1,b} - D_{1,a}$ 为两模式族自由光谱区（群速）失配</div>
+ </div>
+ <p>在角动量（纵模序数 $\mu$）守恒下，两模式族以耦合速率 $G$ 发生线性耦合，冷腔哈密顿量对角化给出上下两个杂化超模分支的集成色散频谱：</p>
+ <div class="formula-box">
+ $$D_{\text{int},\pm}(\mu) = \frac{D_{\text{int},a}(\mu) + D_{\text{int},b}(\mu)}{2} \pm \sqrt{\left(\frac{D_{\text{int},a}(\mu) - D_{\text{int},b}(\mu)}{2}\right)^2 + |G|^2}$$
+ <div class="formula-label">在单模序 $\mu = 0$ 处（忽略色散，以 $\kappa_a/2$ 归一化），冷腔超模的归一化失谐轨迹为 $\alpha_\pm(\Delta_0) = -\dfrac{\Delta_0}{2} \pm \sqrt{\left(\dfrac{\Delta_0}{2}\right)^2 + J^2}$，即交互仿真图 `18A` 的理论参考线</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>模式耦合 Lugiato–Lefever 方程（Coupled LLE）详细推导</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">频域耦合模方程 → 傅里叶变换 → 时域耦合 LLE（含色散与 Kerr，不含 XPM）</div><span class="topic-badge badge-formula">核心推导</span></div>
+ <div class="topic-body">
+ <p><strong>步骤 1：频域非线性耦合模方程</strong>。设外泵浦激光角频率为 $\omega_p$，在随泵浦旋转的参考系中，两模式族第 $\mu$ 个纵模的慢变复振幅分别为 $A_\mu(t)$ 与 $B_\mu(t)$。计入各自总损耗率 $\kappa_j = \kappa_{0,j} + \kappa_{\text{ex},j}$、冷腔失谐 $\delta_a = \omega_{0,a} - \omega_p$、$\delta_b = \delta_a + \Delta\omega_0$、模间耦合 $G$ 以及各自的 Kerr 四波混频非线性（单光子 Kerr 频移 $g_{0,j} = \frac{\hbar\omega_0^2 c n_2}{n_0^2 V_{\text{eff},j}}$，暂不考虑两模式族之间的交叉相位调制 XPM）：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\mathrm{d}A_\mu}{\mathrm{d}t} &= -\left(\frac{\kappa_a}{2} + i\delta_a + i D_{\text{int},a}(\mu)\right)A_\mu + i G\,B_\mu + i g_{0,a}\!\!\sum_{\mu_1+\mu_2-\mu_3=\mu}\!\! A_{\mu_1}A_{\mu_2}A_{\mu_3}^* + \sqrt{\kappa_{\text{ex},a}}\,s_{\text{in},a}\,\delta_{\mu,0} \\[6pt]
+ \frac{\mathrm{d}B_\mu}{\mathrm{d}t} &= -\left(\frac{\kappa_b}{2} + i\delta_a + i D_{\text{int},b}(\mu)\right)B_\mu + i G^*\,A_\mu + i g_{0,b}\!\!\sum_{\mu_1+\mu_2-\mu_3=\mu}\!\! B_{\mu_1}B_{\mu_2}B_{\mu_3}^* + \sqrt{\kappa_{\text{ex},b}}\,s_{\text{in},b}\,\delta_{\mu,0}
+ \end{aligned}$$
+ </div>
+ <p><strong>步骤 2：离散傅里叶变换至共动角坐标时域</strong>。在随主模族 $a$ 群速共动的微腔角坐标 $\theta = \phi - D_{1,a} t \in [-\pi, \pi]$ 上定义腔内总光场包络：</p>
+ <div class="formula-box">
+ $$\psi_a(\theta, t) = \sum_{\mu} A_\mu(t)\,e^{i\mu\theta}\; ,\qquad \psi_b(\theta, t) = \sum_{\mu} B_\mu(t)\,e^{i\mu\theta}$$
+ </div>
+ <p>利用傅里叶微分性质 $\sum_\mu \mu\,B_\mu e^{i\mu\theta} = -i\frac{\partial \psi_b}{\partial \theta}$、$\sum_\mu \mu^2\psi_\mu e^{i\mu\theta} = -\frac{\partial^2 \psi}{\partial \theta^2}$ 以及离散卷积定理 $\sum_\mu\!\left(\sum_{\mu_1+\mu_2-\mu_3=\mu} A_{\mu_1}A_{\mu_2}A_{\mu_3}^*\right)e^{i\mu\theta} = |\psi_a(\theta,t)|^2\psi_a(\theta,t)$，将频域方程两边乘以 $e^{i\mu\theta}$ 并对 $\mu$ 求和，即得<strong>含色散与 Kerr 非线性的模式耦合 Lugiato–Lefever 方程组</strong>：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\partial \psi_a}{\partial t} &= -\left(\frac{\kappa_a}{2} + i\delta_a\right)\psi_a + i\frac{D_{2,a}}{2}\frac{\partial^2 \psi_a}{\partial \theta^2} + i g_{0,a}|\psi_a|^2\psi_a + i G\,\psi_b + \sqrt{\kappa_{\text{ex},a}}\,s_{\text{in},a} \\[6pt]
+ \frac{\partial \psi_b}{\partial t} &= -\left(\frac{\kappa_b}{2} + i(\delta_a + \Delta\omega_0)\right)\psi_b - \Delta D_1\frac{\partial \psi_b}{\partial \theta} + i\frac{D_{2,b}}{2}\frac{\partial^2 \psi_b}{\partial \theta^2} + i g_{0,b}|\psi_b|^2\psi_b + i G^*\,\psi_a + \sqrt{\kappa_{\text{ex},b}}\,s_{\text{in},b}
+ \end{aligned}$$
+ <div class="formula-label">$-\Delta D_1 \partial_\theta \psi_b$ 项描述两模式族之间的群速走离（Walk-off）；若两模式共享同一单模总线波导，则耦合项 $i G$ 需附加间接辐射耦合 $-\frac{1}{2}\sqrt{\kappa_{\text{ex},a}\kappa_{\text{ex},b}}e^{\mp i\Delta\phi_p}$</div>
+ </div>
+ <p><strong>步骤 3：无量纲归一化耦合 LLE</strong>。引入归一化慢时间 $\tau = \frac{\kappa_a}{2}t$、失谐量 $\alpha = \frac{2\delta_a}{\kappa_a}$、冷腔频偏 $\Delta_0 = \frac{2\Delta\omega_0}{\kappa_a}$、耦合强度 $J = \frac{2G}{\kappa_a}$、损耗比 $\gamma = \frac{\kappa_b}{\kappa_a}$、Kerr 系数比 $\eta_g = \frac{g_{0,b}}{g_{0,a}}$ 及归一化场强 $u = \sqrt{\frac{2g_{0,a}}{\kappa_a}}\psi_a,\; v = \sqrt{\frac{2g_{0,a}}{\kappa_a}}\psi_b$，方程化简为标准无量纲形式：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\partial u}{\partial \tau} &= -(1 + i\alpha)u + i\frac{d_{2,a}}{2}\frac{\partial^2 u}{\partial \theta^2} + i|u|^2 u + (i J - \Gamma_{ab})\,v + f_a \\[6pt]
+ \frac{\partial v}{\partial \tau} &= -\big(\gamma + i(\alpha + \Delta_0)\big)v - d_1\frac{\partial v}{\partial \theta} + i\frac{d_{2,b}}{2}\frac{\partial^2 v}{\partial \theta^2} + i\eta_g |v|^2 v + (i J - \Gamma_{ba})\,u + f_b\,e^{i\Delta\phi_p}
+ \end{aligned}$$
+ <div class="formula-label">单泵浦或双独立总线时 $\Gamma_{ab} = \Gamma_{ba} = 0$；共享单总线相干双泵浦时 $\Gamma_{ab} = \sqrt{\eta_{\text{ex},a}\eta_{\text{ex},b}\gamma}\,e^{-i\Delta\phi_p} = \Gamma_{ba}^*$，严格保证无内损时的能量守恒</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">3</span>无色散双模 Kerr 稳态响应与分情景透射谱公式</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">静态双模非线性代数方程、Kerr 谐振峰倾斜与输出端口关系</div><span class="topic-badge badge-sim">衔接交互仿真</span></div>
+ <div class="topic-body">
+ <p>忽略色散与群速走离（仅考虑 $\mu = 0$ 处两个耦合腔模，即 $\partial_\theta = 0$）并令 $\partial_\tau = 0$，得到无色散双模 Kerr 耦合的稳态代数方程组：</p>
+ <div class="formula-box">
+ $$\begin{gathered}
+ \big[1 + i(\alpha - |u|^2)\big]u + (-i J + \Gamma_{ab})\,v = f_a \\[4pt]
+ \big[\gamma + i(\alpha + \Delta_0 - \eta_g |v|^2)\big]v + (-i J + \Gamma_{ba})\,u = f_b\,e^{i\Delta\phi_p}
+ \end{gathered}$$
+ </div>
+ <p>由输入-输出理论，各耦合情景下的归一化功率透射谱分别为（设外耦合比 $\eta_{\text{ex},j} = \kappa_{\text{ex},j}/\kappa_j \in (0,1)$）：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ &\text{① 单泵浦主总线（含双腔 Through 端）：} && T_{\text{thru}}(\alpha) = \left|1 - \frac{2\eta_{\text{ex},a}\,u}{f_a}\right|^2\; ,\qquad T_{\text{drop}}(\alpha) = 4\eta_{\text{ex},a}\eta_{\text{ex},b}\gamma\left|\frac{v}{f_a}\right|^2 \\[6pt]
+ &\text{② 同腔双模共享单总线（相干双泵浦）：} && T_{\text{shared}}(\alpha) = \left|1 - \frac{2\sqrt{\eta_{\text{ex},a}}\,u + 2\sqrt{\eta_{\text{ex},b}\gamma}\,e^{-i\Delta\phi_p}v}{F_{\text{in}}}\right|^2 \\[6pt]
+ &\text{③ 双微腔双总线（各自独立泵浦）：} && T_A(\alpha) = \left|1 - \frac{2\eta_{\text{ex},a}\,u}{f_a}\right|^2\; ,\qquad T_B(\alpha) = \left|1 - \frac{2\eta_{\text{ex},b}\gamma\,v}{f_b e^{i\Delta\phi_p}}\right|^2
+ \end{aligned}$$
+ <div class="formula-label">由于 Kerr 自相位调制项 $-|u|^2, -\eta_g |v|^2$ 等效降低腔模冷腔谐振频率，随泵浦增强两个杂化谐振峰均向红失谐（$\alpha$ 增大）方向发生倾斜，超过双稳阈值后出现蓝→红正向扫频与红→蓝反向扫频的迟滞跳变</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===================== TAB 3: SIMULATION ===================== -->
+ <div class="tab-panel" id="panel-simulation">
+ <div class="sim-container mc-sim">
+ <div class="mc-banner">
+ <div class="mc-banner-title">微腔模式耦合与 Kerr 非线性双谐振交互仿真器（无色散双模耦合 + 集成色散参考）</div>
+ <div class="mc-pill" id="mc-status-pill">① 同腔双模 / 单泵浦 · Kerr 双峰倾斜</div>
+ </div>
+
+ <!-- 4 Coupling Scenarios -->
+ <div class="mc-scen-bar">
+ <button class="mc-scen-btn active" id="mscen-single" onclick="mcSetScen('single')">
+ <span class="s-t">① 同腔双模 · 单泵浦</span>
+ <span class="s-s">仅模 a 接总线 (F_b=0) · 暗模 AMX / EIT</span>
+ </button>
+ <button class="mc-scen-btn" id="mscen-drop" onclick="mcSetScen('drop')">
+ <span class="s-t">② 双腔单泵浦 · Add-Drop</span>
+ <span class="s-s">主腔 Through + 辅腔 Drop 双端口输出</span>
+ </button>
+ <button class="mc-scen-btn" id="mscen-shared" onclick="mcSetScen('shared')">
+ <span class="s-t">③ 共享总线 · 双泵浦</span>
+ <span class="s-s">单总线激励两模 (含 Γ_ab) · Fano 干涉</span>
+ </button>
+ <button class="mc-scen-btn" id="mscen-dual" onclick="mcSetScen('dual')">
+ <span class="s-t">④ 双腔双总线 · 双泵浦</span>
+ <span class="s-s">两腔独立泵浦 (Δφ_p) · 超模选择性激发</span>
+ </button>
+ </div>
+
+ <div class="mc-metrics">
+ <div class="mc-metric"><div class="mc-metric-lbl">冷腔频率偏差 Δ₀</div><div class="mc-metric-val" id="mm-val-1">0.00</div></div>
+ <div class="mc-metric"><div class="mc-metric-lbl">冷腔超模劈裂 α₊ − α₋</div><div class="mc-metric-val" id="mm-val-2" style="color:#185FA5;">6.00 (2J)</div></div>
+ <div class="mc-metric"><div class="mc-metric-lbl">下/上超模冷腔位置</div><div class="mc-metric-val" id="mm-val-3" style="color:var(--c-teal-600);">-3.00 / +3.00</div></div>
+ <div class="mc-metric"><div class="mc-metric-lbl">主模最大功率 |u|²_max</div><div class="mc-metric-val" id="mm-val-4" style="color:var(--c-amber-600);">4.80</div></div>
+ <div class="mc-metric"><div class="mc-metric-lbl">辅模最大功率 |v|²_max</div><div class="mc-metric-val" id="mm-val-5">4.80</div></div>
+ <div class="mc-metric"><div class="mc-metric-lbl">Kerr 倾斜 / 迟滞状态</div><div class="mc-metric-val" id="mm-val-6" style="color:#dc2626;">双稳态迟滞</div></div>
+ </div>
+
+ <div class="mc-layout">
+ <aside class="mc-sidebar">
+ <div class="mc-ctrl-sec">
+ <div class="mc-ctrl-head">六大典型微腔耦合案例</div>
+ <div class="mc-preset-grid">
+ <button class="mc-preset-btn active" id="mpre-sym_kerr" onclick="mcPreset('sym_kerr')">① 简并对称双峰倾斜<br><span style="font-size:8.2px;opacity:0.75;">Δ₀=0 · 强 Kerr 双稳迟滞</span></button>
+ <button class="mc-preset-btn" id="mpre-asym_amx" onclick="mcPreset('asym_amx')">② 失谐非对称 AMX<br><span style="font-size:8.2px;opacity:0.75;">Δ₀=+3.2 · 倾斜不对称</span></button>
+ <button class="mc-preset-btn" id="mpre-eit_lin" onclick="mcPreset('eit_lin')">③ 弱泵浦类 EIT 窗<br><span style="font-size:8.2px;opacity:0.75;">低损辅模 γ=0.25 · 线性</span></button>
+ <button class="mc-preset-btn" id="mpre-drop_kerr" onclick="mcPreset('drop_kerr')">④ 双腔 Drop 倾斜峰<br><span style="font-size:8.2px;opacity:0.75;">Through 双谷 + Drop 倾斜</span></button>
+ <button class="mc-preset-btn" id="mpre-fano" onclick="mcPreset('fano')">⑤ 共享总线 Fano 倾斜<br><span style="font-size:8.2px;opacity:0.75;">Δφ=0.45π · 非对称干涉</span></button>
+ <button class="mc-preset-btn" id="mpre-supermode" onclick="mcPreset('supermode')">⑥ 双泵浦单超模选激<br><span style="font-size:8.2px;opacity:0.75;">Δφ=π · 纯反对称超模</span></button>
+ </div>
+ </div>
+
+ <div class="mc-ctrl-sec">
+ <div class="mc-ctrl-head">冷腔耦合与频率偏差参数</div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>冷腔频率偏差 Δ₀ (ω_b−ω_a)</span><span class="val" id="mv-d0" style="color:#d97706;">0.00</span></div>
+ <input type="range" id="ms-d0" min="-8.0" max="8.0" step="0.2" value="0.0">
+ </div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>模间耦合强度 J = 2G/κ_a</span><span class="val" id="mv-j">3.00</span></div>
+ <input type="range" id="ms-j" min="0.2" max="6.0" step="0.1" value="3.0">
+ </div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>损耗比 γ = κ_b / κ_a</span><span class="val" id="mv-gam">1.00</span></div>
+ <input type="range" id="ms-gam" min="0.20" max="2.50" step="0.05" value="1.00">
+ </div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>主模外耦合比 η_ex,a</span><span class="val" id="mv-etaa" style="color:var(--c-teal-600);">0.50 (临界)</span></div>
+ <input type="range" id="ms-etaa" min="0.15" max="0.90" step="0.05" value="0.50">
+ </div>
+ <div class="mc-slider-grp" id="mgrp-etab" style="display:none;">
+ <div class="mc-slider-row"><span>辅模外耦合比 η_ex,b</span><span class="val" id="mv-etab" style="color:#185FA5;">0.50</span></div>
+ <input type="range" id="ms-etab" min="0.10" max="0.90" step="0.05" value="0.50">
+ </div>
+ </div>
+
+ <div class="mc-ctrl-sec">
+ <div class="mc-ctrl-head">外部泵浦与 Kerr 非线性参数</div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>泵浦驱动强度 F_in</span><span class="val" id="mv-fin" style="color:#dc2626;">3.60</span></div>
+ <input type="range" id="ms-fin" min="0.20" max="5.20" step="0.10" value="3.60">
+ </div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>辅模 Kerr 系数比 η_g = g_b/g_a</span><span class="val" id="mv-etag">1.00</span></div>
+ <input type="range" id="ms-etag" min="0.00" max="2.00" step="0.10" value="1.00">
+ </div>
+ <div class="mc-slider-grp" id="mgrp-rf" style="display:none;">
+ <div class="mc-slider-row"><span>辅腔泵浦幅度比 f_b / f_a</span><span class="val" id="mv-rf">1.00</span></div>
+ <input type="range" id="ms-rf" min="0.00" max="1.50" step="0.05" value="1.00">
+ </div>
+ <div class="mc-slider-grp" id="mgrp-phi" style="display:none;">
+ <div class="mc-slider-row"><span>相对泵浦相位 Δφ_p / π</span><span class="val" id="mv-phi" style="color:var(--c-purple-800);">0.00 π</span></div>
+ <input type="range" id="ms-phi" min="-1.00" max="1.00" step="0.05" value="0.00">
+ </div>
+ </div>
+
+ <div class="mc-ctrl-sec">
+ <div class="mc-ctrl-head">图 18D 集成色散参考设置</div>
+ <div class="mc-dual-grid">
+ <button class="mc-mode-btn active" id="mdisp-anom" onclick="mcSetDisp('anom')">反常色散 (D₂&gt;0)</button>
+ <button class="mc-mode-btn" id="mdisp-norm" onclick="mcSetDisp('norm')">正常色散 (D₂&lt;0)</button>
+ </div>
+ </div>
+ </aside>
+
+ <div class="mc-main-col">
+ <div class="mc-eq-bar" id="mc-eq-bar">① 同腔双模单泵浦 · Δ₀ = 0.00 · J = 3.00 · F_in = 3.60 · 双杂化峰均发生 Kerr 红失谐倾斜与双稳迟滞</div>
+
+ <div class="mc-charts-grid">
+ <div class="mc-chart-card">
+ <div class="mc-chart-head">
+ <div class="mc-chart-title"><span class="mc-badge">18A</span>失谐量 α — 冷腔频率偏差 Δ₀ 参考图（与 18B/18C 横轴对齐）</div>
+ <div class="mc-chart-sub"><span class="leg">紫/青实：冷腔超模 α₊, α₋ · 橙横虚：当前 Δ₀ · 红点：Kerr 右移峰顶</span></div>
+ </div>
+ <div class="mc-cv-wrap"><canvas id="mcv-map"></canvas></div>
+ </div>
+
+ <div class="mc-chart-card">
+ <div class="mc-chart-head">
+ <div class="mc-chart-title" id="mt-18b"><span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>耦合模式双谐振透射谱 T(α)</div>
+ <div class="mc-chart-sub">
+ <span class="leg" id="mleg-18b">灰虚：冷腔线性 · 青实：蓝→红正向 · 橙虚：红→蓝反向</span>
+ <span class="btns">
+ <button class="mc-mini-btn active" id="mbtn-lin" onclick="mcSetDb(false)">线性</button>
+ <button class="mc-mini-btn" id="mbtn-db" onclick="mcSetDb(true)">dB</button>
+ </span>
+ </div>
+ </div>
+ <div class="mc-cv-wrap"><canvas id="mcv-trans"></canvas></div>
+ </div>
+
+ <div class="mc-chart-card">
+ <div class="mc-chart-head">
+ <div class="mc-chart-title"><span class="mc-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">18C</span>双模腔内功率谱 |u(α)|², |v(α)|²（Kerr 倾斜）</div>
+ <div class="mc-chart-sub"><span class="leg">紫：主模 |u|²（实正向/虚反向）· 青：辅模 |v|²（实正向/虚反向）</span></div>
+ </div>
+ <div class="mc-cv-wrap"><canvas id="mcv-power"></canvas></div>
+ </div>
+
+ <div class="mc-chart-card">
+ <div class="mc-chart-head">
+ <div class="mc-chart-title"><span class="mc-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">18D</span>模式耦合集成色散频谱参考 D_int(μ)</div>
+ <div class="mc-chart-sub"><span class="leg">灰虚：未耦合两模族 · 紫/青实：耦合杂化超模（能隙 2J）</span></div>
+ </div>
+ <div class="mc-cv-wrap"><canvas id="mcv-disp"></canvas></div>
+ </div>
+ </div>
+
+ <div class="mc-tip" id="mc-tip">
+ <strong>Kerr 倾斜观察提示：</strong>向左或向右拖动 <code>冷腔频率偏差 Δ₀</code>，观察图 18A 中橙色参考线沿避免模式交叉轨迹移动，同时图 18B/18C 中的双谐振峰随 Kerr 自相位调制向红失谐方向倾斜并在超过阈值后产生迟滞跳变。
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Herr, T. et al. Mode spectrum and temporal soliton formation in optical microresonators. <em>Phys. Rev. Lett.</em> <strong>113</strong>, 123901 (2014).</li>
+ <li><span class="ref-num">[2]</span>Xue, X. et al. Mode-locked dark pulse Kerr combs in normal-dispersion microresonators. <em>Nature Photon.</em> <strong>9</strong>, 594–600 (2015).</li>
+ <li><span class="ref-num">[3]</span>Liu, Y. et al. Investigation of mode coupling in normal-dispersion silicon nitride microresonators for Kerr frequency comb generation. <em>Optica</em> <strong>1</strong>, 137–144 (2014).</li>
+ <li><span class="ref-num">[4]</span>Tikan, A. et al. Emergent nonlinear phenomena in a driven dissipative photonic dimer. <em>Nature Phys.</em> <strong>17</strong>, 604–610 (2021).</li>
+ <li><span class="ref-num">[5]</span>Helgason, Ó. B. et al. Dissipative solitons in photonic molecules. <em>Nature Photon.</em> <strong>15</strong>, 305–310 (2021).</li>
+ <li><span class="ref-num">[6]</span>Suh, W., Wang, Z. &amp; Fan, S. Temporal coupled-mode theory and the presence of non-orthogonal modes in lossless multimode cavities. <em>IEEE J. Quantum Electron.</em> <strong>40</strong>, 1511–1518 (2004).</li>
+ </ol>
+ </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ var S = {
+ scen: 'single', // 'single' | 'drop' | 'shared' | 'dual'
+ d0: 0.0, // cold-cavity frequency offset Delta_0 = 2*(w_b - w_a)/kappa_a
+ J: 3.0, // coupling rate J = 2G/kappa_a
+ gamma: 1.0, // loss ratio kappa_b / kappa_a
+ etaA: 0.50, // external coupling ratio kappa_ex,a / kappa_a
+ etaB: 0.50, // external coupling ratio kappa_ex,b / kappa_b
+ Fin: 3.60, // pump driving strength
+ etaG: 1.00, // Kerr ratio g_b / g_a
+ rf: 1.00, // dual-bus pump amplitude ratio f_b / f_a
+ phiPi: 0.00, // relative pump phase / pi
+ dispType: 'anom', // 'anom' | 'norm'
+ useDb: false
+ };
+
+ var isTabActive = false;
+ var RES = null;
+
+ // Solve 4x4 real linear system A*x = b via Gaussian elimination with partial pivoting
+ function solve4x4(M, b) {
+ var A = [
+ [M[0], M[1], M[2], M[3], b[0]],
+ [M[4], M[5], M[6], M[7], b[1]],
+ [M[8], M[9], M[10], M[11], b[2]],
+ [M[12], M[13], M[14], M[15], b[3]]
+ ];
+ for (var col = 0; col < 4; col++) {
+ var piv = col, maxV = Math.abs(A[col][col]);
+ for (var r = col + 1; r < 4; r++) {
+ var av = Math.abs(A[r][col]);
+ if (av > maxV) { maxV = av; piv = r; }
+ }
+ if (maxV < 1e-13) return null;
+ if (piv !== col) { var tmp = A[col]; A[col] = A[piv]; A[piv] = tmp; }
+ var diag = A[col][col];
+ for (var r2 = col + 1; r2 < 4; r2++) {
+ var fac = A[r2][col] / diag;
+ for (var c = col; c < 5; c++) A[r2][c] -= fac * A[col][c];
+ }
+ }
+ var x = [0, 0, 0, 0];
+ for (var i = 3; i >= 0; i--) {
+ var sum = A[i][4];
+ for (var j = i + 1; j < 4; j++) sum -= A[i][j] * x[j];
+ x[i] = sum / A[i][i];
+ }
+ return x;
+ }
+
+ // Exact Routh-Hurwitz stability criterion for 4x4 matrix A = -Jmat (all Re(eig) < 0)
+ function isStable4x4(J) {
+ // A = -J
+ var a00 = -J[0], a01 = -J[1], a02 = -J[2], a03 = -J[3];
+ var a10 = -J[4], a11 = -J[5], a12 = -J[6], a13 = -J[7];
+ var a20 = -J[8], a21 = -J[9], a22 = -J[10], a23 = -J[11];
+ var a30 = -J[12], a31 = -J[13], a32 = -J[14], a33 = -J[15];
+
+ // Characteristic polynomial: s^4 + c1*s^3 + c2*s^2 + c3*s + c4 = 0
+ // c1 = -tr(A)
+ var c1 = -(a00 + a11 + a22 + a33);
+ if (c1 <= 1e-9) return false;
+
+ // c2 = sum of 2x2 principal minors
+ var m01 = a00*a11 - a01*a10, m02 = a00*a22 - a02*a20, m03 = a00*a33 - a03*a30;
+ var m12 = a11*a22 - a12*a21, m13 = a11*a33 - a13*a31, m23 = a22*a33 - a23*a32;
+ var c2 = m01 + m02 + m03 + m12 + m13 + m23;
+ if (c2 <= 1e-9) return false;
+
+ // c3 = -sum of 3x3 principal minors
+ function det3(r0, r1, r2, M) {
+ var b00 = M[r0*4+r0], b01 = M[r0*4+r1], b02 = M[r0*4+r2];
+ var b10 = M[r1*4+r0], b11 = M[r1*4+r1], b12 = M[r1*4+r2];
+ var b20 = M[r2*4+r0], b21 = M[r2*4+r1], b22 = M[r2*4+r2];
+ return b00*(b11*b22 - b12*b21) - b01*(b10*b22 - b12*b20) + b02*(b10*b21 - b11*b20);
+ }
+ var Aflat = [a00,a01,a02,a03, a10,a11,a12,a13, a20,a21,a22,a23, a30,a31,a32,a33];
+ var c3 = -(det3(0,1,2,Aflat) + det3(0,1,3,Aflat) + det3(0,2,3,Aflat) + det3(1,2,3,Aflat));
+ if (c3 <= 1e-9) return false;
+
+ // c4 = det(A)
+ var d0 = a11*(a22*a33 - a23*a32) - a12*(a21*a33 - a23*a31) + a13*(a21*a32 - a22*a31);
+ var d1 = a10*(a22*a33 - a23*a32) - a12*(a20*a33 - a23*a30) + a13*(a20*a32 - a22*a30);
+ var d2 = a10*(a21*a33 - a23*a31) - a11*(a20*a33 - a23*a30) + a13*(a20*a31 - a21*a30);
+ var d3 = a10*(a21*a32 - a22*a31) - a11*(a20*a32 - a22*a30) + a12*(a20*a31 - a21*a30);
+ var c4 = a00*d0 - a01*d1 + a02*d2 - a03*d3;
+ if (c4 <= 1e-9) return false;
+
+ if (c1 * c2 - c3 <= 1e-9) return false;
+ if (c1 * c2 * c3 - c3 * c3 - c1 * c1 * c4 <= 1e-9) return false;
+ return true;
+ }
+
+ function buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI) {
+ var Ia = ur*ur + ui*ui, Ib = vr*vr + vi*vi;
+ var zaR = 1.0, zaI = alpha - Ia;
+ var zbR = gam, zbI = alpha + d0 - etaG * Ib;
+ var cabR = gabR, cabI = -Jc + gabI;
+ var cbaR = gbaR, cbaI = -Jc + gbaI;
+ // d(za*u)/dur = za - 2i*ur*(ur + i*ui) = (zaR + 2*ur*ui) + i*(zaI - 2*ur*ur)
+ // d(za*u)/dui = i*za - 2i*ui*(ur + i*ui) = (-zaI + 2*ui*ui) + i*(zaR - 2*ur*ui)
+ return [
+ zaR + 2*ur*ui, -zaI + 2*ui*ui, cabR, -cabI,
+ zaI - 2*ur*ur, zaR - 2*ur*ui, cabI, cabR,
+ cbaR, -cbaI, zbR + 2*etaG*vr*vi, -zbI + 2*etaG*vi*vi,
+ cbaI, cbaR, zbI - 2*etaG*vr*vr, zbR - 2*etaG*vr*vi
+ ];
+ }
+
+ function solveLinear2x2(alpha, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI) {
+ var M = [
+ 1.0, -alpha, gabR, Jc - gabI,
+ alpha, 1.0, -Jc + gabI, gabR,
+ gbaR, Jc - gbaI, gam, -(alpha + d0),
+ -Jc + gbaI, gbaR, alpha + d0, gam
+ ];
+ var x = solve4x4(M, [faR, faI, fbR, fbI]);
+ return x || [0, 0, 0, 0];
+ }
+
+ function solveNewton(alpha, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, u0r, u0i, v0r, v0i) {
+ var ur = u0r, ui = u0i, vr = v0r, vi = v0i;
+ var cabR = gabR, cabI = -Jc + gabI, cbaR = gbaR, cbaI = -Jc + gbaI;
+ for (var it = 0; it < 22; it++) {
+ var Ia = ur*ur + ui*ui, Ib = vr*vr + vi*vi;
+ var zaI = alpha - Ia, zbI = alpha + d0 - etaG * Ib;
+ var FaR = ur - zaI*ui + cabR*vr - cabI*vi - faR;
+ var FaI = ui + zaI*ur + cabR*vi + cabI*vr - faI;
+ var FbR = gam*vr - zbI*vi + cbaR*ur - cbaI*ui - fbR;
+ var FbI = gam*vi + zbI*vr + cbaR*ui + cbaI*ur - fbI;
+ if (Math.abs(FaR) + Math.abs(FaI) + Math.abs(FbR) + Math.abs(FbI) < 1e-9) {
+ var Jm = buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI);
+ return { ur: ur, ui: ui, vr: vr, vi: vi, ok: true, stable: isStable4x4(Jm) };
+ }
+ var Jmat = buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI);
+ var dx = solve4x4(Jmat, [-FaR, -FaI, -FbR, -FbI]);
+ if (!dx) return { ur: ur, ui: ui, vr: vr, vi: vi, ok: false, stable: false };
+ var norm = Math.hypot(dx[0], dx[1], dx[2], dx[3]);
+ var sc = Math.min(1.0, 1.4 / (norm + 1e-12));
+ ur += dx[0]*sc; ui += dx[1]*sc; vr += dx[2]*sc; vi += dx[3]*sc;
+ if (ur*ur + ui*ui + vr*vr + vi*vi > 400) return { ur: 0, ui: 0, vr: 0, vi: 0, ok: false, stable: false };
+ }
+ return { ur: ur, ui: ui, vr: vr, vi: vi, ok: false, stable: false };
+ }
+
+ function relaxRK4(alpha, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, ur, ui, vr, vi) {
+ var dt = 0.035;
+ var cabR = -gabR, cabI = Jc - gabI, cbaR = -gbaR, cbaI = Jc - gbaI;
+ for (var s = 0; s < 140; s++) {
+ var Ia1 = ur*ur + ui*ui, Ib1 = vr*vr + vi*vi;
+ var da1 = alpha - Ia1, db1 = alpha + d0 - etaG*Ib1;
+ var k1ur = -ur + da1*ui + cabR*vr - cabI*vi + faR;
+ var k1ui = -ui - da1*ur + cabR*vi + cabI*vr + faI;
+ var k1vr = -gam*vr + db1*vi + cbaR*ur - cbaI*ui + fbR;
+ var k1vi = -gam*vi - db1*vr + cbaR*ui + cbaI*ur + fbI;
+
+ var u2r = ur + 0.5*dt*k1ur, u2i = ui + 0.5*dt*k1ui, v2r = vr + 0.5*dt*k1vr, v2i = vi + 0.5*dt*k1vi;
+ var da2 = alpha - (u2r*u2r + u2i*u2i), db2 = alpha + d0 - etaG*(v2r*v2r + v2i*v2i);
+ var k2ur = -u2r + da2*u2i + cabR*v2r - cabI*v2i + faR;
+ var k2ui = -u2i - da2*u2r + cabR*v2i + cabI*v2r + faI;
+ var k2vr = -gam*v2r + db2*v2i + cbaR*u2r - cbaI*u2i + fbR;
+ var k2vi = -gam*v2i - db2*v2r + cbaR*u2i + cbaI*u2r + fbI;
+
+ ur += dt * k2ur; ui += dt * k2ui; vr += dt * k2vr; vi += dt * k2vi;
+ if (ur*ur + ui*ui + vr*vr + vi*vi > 200) break;
+ }
+ return [ur, ui, vr, vi];
+ }
+
+ function evalTransmission(ur, ui, vr, vi, params) {
+ var sc = params.scen;
+ if (sc === 'single' || sc === 'drop') {
+ // T_thru = |1 - 2*etaA*u/fa|^2
+ var cA = (2.0 * params.etaA) / (params.faR + 1e-12);
+ var trR = 1.0 - cA * ur, trI = -cA * ui;
+ var Tthru = Math.max(0.0, trR*trR + trI*trI);
+ var Tdrop = (sc === 'drop') ? Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr*vr + vi*vi) / (params.faR*params.faR + 1e-12)) : 0.0;
+ return { T1: Tthru, T2: Tdrop };
+ } else if (sc === 'shared') {
+ // t = 1 - (2*sqrt(etaA)*u + 2*sqrt(etaB*gam)*exp(-i*phi)*v) / Fin
+ var sA = 2.0 * Math.sqrt(params.etaA) / (params.Fin + 1e-12);
+ var sB = 2.0 * Math.sqrt(params.etaB * params.gam) / (params.Fin + 1e-12);
+ var cp = Math.cos(params.phi), sp = Math.sin(params.phi);
+ // exp(-i*phi)*v = (cp - i*sp)*(vr + i*vi) = (cp*vr + sp*vi) + i*(cp*vi - sp*vr)
+ var trR2 = 1.0 - sA * ur - sB * (cp * vr + sp * vi);
+ var trI2 = -sA * ui - sB * (cp * vi - sp * vr);
+ return { T1: Math.max(0.0, trR2*trR2 + trI2*trI2), T2: 0.0 };
+ } else {
+ // dual-bus independent ports: T_A and T_B (can exceed 1 / >0 dB when net power couples across buses)
+ var cA2 = (2.0 * params.etaA) / (params.faR + 1e-12);
+ var tAR = 1.0 - cA2 * ur, tAI = -cA2 * ui;
+ var T1 = Math.max(0.0, tAR*tAR + tAI*tAI);
+ var T2 = 1.0;
+ var fbAbs = Math.hypot(params.fbR, params.fbI);
+ if (fbAbs > 1e-6) {
+ // 2*etaB*gam * v / fb
+ var mul = (2.0 * params.etaB * params.gam) / (fbAbs * fbAbs);
+ var qR = mul * (vr * params.fbR + vi * params.fbI);
+ var qI = mul * (vi * params.fbR - vr * params.fbI);
+ T2 = Math.max(0.0, (1.0 - qR)*(1.0 - qR) + qI*qI);
+ } else {
+ // When f_b = 0 in dual-bus mode, port B acts as a Drop port normalized to F_a
+ T2 = Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr*vr + vi*vi) / (params.faR*params.faR + 1e-12));
+ }
+ return { T1: T1, T2: T2 };
+ }
+ }
+
+ function recompute() {
+ var gam = S.gamma, Jc = S.J, d0 = S.d0, etaG = S.etaG, phi = S.phiPi * Math.PI;
+ var faR = 0, faI = 0, fbR = 0, fbI = 0, gabR = 0, gabI = 0, gbaR = 0, gbaI = 0;
+
+ if (S.scen === 'single' || S.scen === 'drop') {
+ faR = S.Fin;
+ } else if (S.scen === 'shared') {
+ faR = Math.sqrt(S.etaA) * S.Fin;
+ var fbMag = Math.sqrt(S.etaB * gam) * S.Fin;
+ fbR = fbMag * Math.cos(phi); fbI = fbMag * Math.sin(phi);
+ var gMag = Math.sqrt(S.etaA * S.etaB * gam);
+ gabR = gMag * Math.cos(phi); gabI = -gMag * Math.sin(phi);
+ gbaR = gMag * Math.cos(phi); gbaI = +gMag * Math.sin(phi);
+ } else {
+ faR = S.Fin;
+ var fbM = S.rf * S.Fin;
+ fbR = fbM * Math.cos(phi); fbI = fbM * Math.sin(phi);
+ }
+
+ var params = {
+ scen: S.scen, etaA: S.etaA, etaB: S.etaB, gam: gam, Fin: S.Fin, phi: phi,
+ faR: faR, faI: faI, fbR: fbR, fbI: fbI
+ };
+
+ // Cold-cavity supermode detunings alpha_pm = -d0/2 +- sqrt((d0/2)^2 + J^2)
+ var rad = Math.hypot(0.5 * d0, Jc);
+ var aMinus = -0.5 * d0 - rad, aPlus = -0.5 * d0 + rad;
+ var aMin = Math.min(-7.5, aMinus - 3.5);
+ var aMax = Math.max(11.5, aPlus + 6.5 + 0.35 * S.Fin * S.Fin);
+
+ var N = 320;
+ var aArr = new Float64Array(N);
+ var Tlin = new Float64Array(N), Tlin2 = new Float64Array(N);
+ var Tfwd = new Float64Array(N), Tfwd2 = new Float64Array(N);
+ var Tbwd = new Float64Array(N), Tbwd2 = new Float64Array(N);
+ var Iaf = new Float64Array(N), Ibf = new Float64Array(N);
+ var Iab = new Float64Array(N), Ibb = new Float64Array(N);
+
+ for (var i = 0; i < N; i++) {
+ var al = aMin + (i / (N - 1)) * (aMax - aMin);
+ aArr[i] = al;
+ var lin = solveLinear2x2(al, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
+ var tl = evalTransmission(lin[0], lin[1], lin[2], lin[3], params);
+ Tlin[i] = tl.T1; Tlin2[i] = tl.T2;
+ }
+
+ function runSweep(dir) {
+ var ur = 0, ui = 0, vr = 0, vi = 0;
+ for (var step = 0; step < N; step++) {
+ var idx = dir > 0 ? step : (N - 1 - step);
+ var al = aArr[idx];
+ var sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, ur, ui, vr, vi);
+ if (!sol.ok || !sol.stable) {
+ var lin = solveLinear2x2(al, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
+ sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, lin[0], lin[1], lin[2], lin[3]);
+ if (!sol.ok || !sol.stable) {
+ var rl = relaxRK4(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, lin[0], lin[1], lin[2], lin[3]);
+ sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, rl[0], rl[1], rl[2], rl[3]);
+ if (!sol.ok) { sol.ur = rl[0]; sol.ui = rl[1]; sol.vr = rl[2]; sol.vi = rl[3]; }
+ }
+ }
+ ur = sol.ur; ui = sol.ui; vr = sol.vr; vi = sol.vi;
+ var tr = evalTransmission(ur, ui, vr, vi, params);
+ if (dir > 0) {
+ Iaf[idx] = ur*ur + ui*ui; Ibf[idx] = vr*vr + vi*vi;
+ Tfwd[idx] = tr.T1; Tfwd2[idx] = tr.T2;
+ } else {
+ Iab[idx] = ur*ur + ui*ui; Ibb[idx] = vr*vr + vi*vi;
+ Tbwd[idx] = tr.T1; Tbwd2[idx] = tr.T2;
+ }
+ }
+ }
+ runSweep(+1);
+ runSweep(-1);
+
+ // Find max powers, Kerr peak detunings (on left and right of midpoint -d0/2), and hysteresis
+ var maxIa = 0, maxIb = 0, maxHyst = 0;
+ var midA = -0.5 * d0;
+ var pkL_val = -1, pkL_a = aMinus, pkR_val = -1, pkR_a = aPlus;
+ for (var k = 0; k < N; k++) {
+ if (Iaf[k] > maxIa) maxIa = Iaf[k];
+ if (Ibf[k] > maxIb) maxIb = Ibf[k];
+ var hd = Math.abs(Iaf[k] - Iab[k]) + Math.abs(Ibf[k] - Ibb[k]);
+ if (hd > maxHyst) maxHyst = hd;
+ var totP = Iaf[k] + Ibf[k];
+ if (aArr[k] <= midA + 0.5 && totP > pkL_val) { pkL_val = totP; pkL_a = aArr[k]; }
+ if (aArr[k] > midA + 0.5 && totP > pkR_val) { pkR_val = totP; pkR_a = aArr[k]; }
+ }
+
+ RES = {
+ aArr: aArr, aMin: aMin, aMax: aMax, aMinus: aMinus, aPlus: aPlus,
+ Tlin: Tlin, Tlin2: Tlin2, Tfwd: Tfwd, Tfwd2: Tfwd2, Tbwd: Tbwd, Tbwd2: Tbwd2,
+ Iaf: Iaf, Ibf: Ibf, Iab: Iab, Ibb: Ibb,
+ maxIa: maxIa, maxIb: maxIb, maxHyst: maxHyst,
+ pkL_a: pkL_a, pkR_a: pkR_a
+ };
+ }
+
+ function setupCV(id) {
+ var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+ if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ return { ctx: ctx, w: w, h: h };
+ }
+
+ function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+ var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+ var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+ var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+ ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+ for (var i = 0; i <= 4; i++) {
+ var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+ ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+ ctx.textAlign = 'right';
+ ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(1)), pad.l - 5, py + 3);
+ var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+ ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+ ctx.textAlign = 'center';
+ ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 10 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+ }
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+ ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+ return { toX: toX, toY: toY, pw: pw, ph: ph };
+ }
+
+ function renderAll() {
+ if (!RES || !isTabActive) return;
+ var R = RES, pad = { l: 44, r: 13, t: 10, b: 27 };
+
+ // Update metrics, banner & tip
+ var scenNames = {
+ single: '① 同腔双模 / 单泵浦',
+ drop: '② 双腔单泵浦 / Add-Drop',
+ shared: '③ 共享总线 / 相干双泵浦',
+ dual: '④ 双腔双总线 / 独立双泵浦'
+ };
+ var hasHyst = R.maxHyst > 0.15;
+ var pill = document.getElementById('mc-status-pill');
+ pill.classList.remove('purple', 'amber', 'red');
+ pill.textContent = scenNames[S.scen] + (hasHyst ? ' · Kerr 双稳迟滞' : (S.Fin > 1.2 ? ' · Kerr 非线性倾斜' : ' · 线性冷腔区'));
+ pill.classList.add(hasHyst ? 'red' : (S.Fin > 1.2 ? 'amber' : 'purple'));
+
+ document.getElementById('mm-val-1').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(2);
+ document.getElementById('mm-val-2').textContent = (R.aPlus - R.aMinus).toFixed(2) + (Math.abs(S.d0) < 0.05 ? ' (2J)' : '');
+ document.getElementById('mm-val-3').textContent = R.aMinus.toFixed(2) + ' / ' + (R.aPlus >= 0 ? '+' : '') + R.aPlus.toFixed(2);
+ document.getElementById('mm-val-4').textContent = R.maxIa.toFixed(2);
+ document.getElementById('mm-val-5').textContent = R.maxIb.toFixed(2);
+ document.getElementById('mm-val-6').textContent = hasHyst ? ('迟滞 ΔI=' + R.maxHyst.toFixed(1)) : (S.Fin > 1.2 ? '单稳态右倾' : '近线性对称');
+ document.getElementById('mm-val-6').style.color = hasHyst ? '#dc2626' : (S.Fin > 1.2 ? '#d97706' : '#0F6E56');
+
+ document.getElementById('mc-eq-bar').textContent =
+ scenNames[S.scen] + ' · Δ₀=' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + ' · J=' + S.J.toFixed(1) +
+ ' · γ=' + S.gamma.toFixed(2) + ' · F_in=' + S.Fin.toFixed(1) + ' · 冷腔劈裂 [' + R.aMinus.toFixed(2) + ', ' + R.aPlus.toFixed(2) + ']';
+
+ if (S.scen === 'drop') {
+ document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双腔 Through 透射谱与 Drop 下路谱';
+ document.getElementById('mleg-18b').textContent = '灰虚：冷腔 · 青：Through 正向 · 紫：Drop 正向 · 橙虚：反向';
+ } else if (S.scen === 'dual') {
+ document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双微腔独立双端口透射谱 T_A(α), T_B(α)';
+ document.getElementById('mleg-18b').textContent = '青：端口 A (T_A) · 紫：端口 B (T_B) · 灰虚：冷腔线性';
+ } else {
+ document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>耦合模式双谐振透射谱 T(α)';
+ document.getElementById('mleg-18b').textContent = '灰虚：冷腔线性 · 青实：蓝→红正向 · 橙虚：红→蓝反向';
+ }
+
+ var tip = document.getElementById('mc-tip');
+ tip.classList.remove('warn');
+ if (S.scen === 'shared') {
+ tip.innerHTML = '<strong>共享单总线相干双泵浦（含间接辐射耦合 Γ_ab）：</strong>两模式耦合至同一根总线，干涉出射场随相对相位 <code>Δφ_p = ' + S.phiPi.toFixed(2) + 'π</code> 呈现强烈非对称法诺（Fano）线型；增大 <code>F_in</code> 可见法诺尖峰向红失谐（α 增大）倾斜并诱发双稳跳变。';
+ } else if (S.scen === 'dual') {
+ tip.innerHTML = '<strong>双耦合微腔独立双泵浦：</strong>调节相对相位 <code>Δφ_p</code>（当前 <code>' + S.phiPi.toFixed(2) + 'π</code>）：在 <code>Δ₀ = 0, f_b = f_a</code> 时，<code>Δφ_p = 0</code> 仅激发高频对称超模，<code>Δφ_p = ±π</code> 则仅激发低频反对称超模，另一超模完全处于暗态！当两路泵浦幅度不等（<code>f_b ≠ f_a</code>）或存在相位差时，能量跨腔转移可使单个端口出现 <code>T &gt; 1</code>（正 dB 净输出增益），图 18B 纵坐标轴将自动缩放并标出 <code>T = 1.0 / 0 dB</code> 参考线。';
+ } else if (S.scen === 'drop') {
+ tip.innerHTML = '<strong>双耦合微腔 Add-Drop 构型：</strong>主腔 Through 端（青线）出现双吸收谷，辅腔 Drop 端（紫线）输出对应的双带通峰；随 Kerr 泵浦增强，Drop 端口双峰同步向红失谐倾斜并呈现明显的迟滞跳变窗。';
+ } else {
+ tip.innerHTML = '<strong>同腔双模 / 单泵浦（AMX 与 Kerr 峰倾斜）：</strong>图 18A 橙色水平线标出当前 <code>Δ₀ = ' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + '</code> 对应的冷腔超模失谐与 Kerr 峰顶红移位置；对比图 18B/18C 中冷腔灰虚线与正向扫频实线，可直观看到两个杂化峰随功率增大向右侧（红失谐）倾斜的完整演化。';
+ }
+
+ // ===== 18A: Detuning (alpha) vs Cold-Cavity Offset (Delta_0) Inverse Reference Map =====
+ var rA = setupCV('mcv-map'), cA = rA.ctx;
+ var dMin = -9.0, dMax = 9.0, xMinA = R.aMin, xMaxA = R.aMax;
+ var axA = drawGrid(cA, rA.w, rA.h, pad, xMinA, xMaxA, dMin, dMax, '失谐量 α = 2(ω_a−ω_p)/κ_a（蓝 → 红）', '冷腔频率偏差 Δ₀', 0, 0);
+ cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+
+ // Uncoupled lines: alpha = 0 (mode a, vertical) and Delta_0 = -alpha (mode b, diagonal)
+ cA.strokeStyle = '#94a3b8'; cA.lineWidth = 1.1; cA.setLineDash([4, 3]);
+ cA.beginPath(); cA.moveTo(axA.toX(0), axA.toY(dMin)); cA.lineTo(axA.toX(0), axA.toY(dMax)); cA.stroke();
+ cA.beginPath(); cA.moveTo(axA.toX(-dMin), axA.toY(dMin)); cA.lineTo(axA.toX(-dMax), axA.toY(dMax)); cA.stroke();
+ cA.setLineDash([]);
+
+ // Hybridized cold-cavity branches (inverse view: x = alpha_pm(Delta_0), y = Delta_0)
+ var nMap = 180, dvLo = -14.0, dvHi = 14.0;
+ cA.strokeStyle = '#534AB7'; cA.lineWidth = 2.2; cA.beginPath();
+ for (var im = 0; im <= nMap; im++) {
+ var dv = dvLo + (im / nMap) * (dvHi - dvLo);
+ var ap = -0.5 * dv + Math.hypot(0.5 * dv, S.J);
+ if (im === 0) cA.moveTo(axA.toX(ap), axA.toY(dv)); else cA.lineTo(axA.toX(ap), axA.toY(dv));
+ }
+ cA.stroke();
+
+ cA.strokeStyle = '#0F6E56'; cA.lineWidth = 2.2; cA.beginPath();
+ for (var im2 = 0; im2 <= nMap; im2++) {
+ var dv2 = dvLo + (im2 / nMap) * (dvHi - dvLo);
+ var am = -0.5 * dv2 - Math.hypot(0.5 * dv2, S.J);
+ if (im2 === 0) cA.moveTo(axA.toX(am), axA.toY(dv2)); else cA.lineTo(axA.toX(am), axA.toY(dv2));
+ }
+ cA.stroke();
+
+ // Current Delta_0 horizontal line + cold-cavity dots + Kerr-shifted peak dots (shifted right along alpha)
+ var yD0 = axA.toY(S.d0);
+ cA.strokeStyle = '#EF9F27'; cA.lineWidth = 1.5; cA.setLineDash([4, 2]);
+ cA.beginPath(); cA.moveTo(pad.l, yD0); cA.lineTo(pad.l + axA.pw, yD0); cA.stroke(); cA.setLineDash([]);
+
+ // Cold-cavity intersections (hollow circles)
+ cA.fillStyle = '#ffffff'; cA.lineWidth = 1.8;
+ cA.strokeStyle = '#0F6E56'; cA.beginPath(); cA.arc(axA.toX(R.aMinus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
+ cA.strokeStyle = '#534AB7'; cA.beginPath(); cA.arc(axA.toX(R.aPlus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
+
+ // Kerr-shifted peak positions (red dots + horizontal red shift segments)
+ if (S.Fin > 0.6) {
+ cA.strokeStyle = 'rgba(220,38,38,0.65)'; cA.lineWidth = 1.6;
+ cA.beginPath(); cA.moveTo(axA.toX(R.aMinus), yD0); cA.lineTo(axA.toX(R.pkL_a), yD0); cA.stroke();
+ cA.beginPath(); cA.moveTo(axA.toX(R.aPlus), yD0); cA.lineTo(axA.toX(R.pkR_a), yD0); cA.stroke();
+ cA.fillStyle = '#dc2626';
+ cA.beginPath(); cA.arc(axA.toX(R.pkL_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
+ cA.beginPath(); cA.arc(axA.toX(R.pkR_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
+ }
+ cA.fillStyle = '#0F6E56'; cA.font = 'bold 8.5px monospace'; cA.textAlign = 'left';
+ cA.fillText('α₋(Δ₀)', pad.l + 5, pad.t + 12);
+ cA.fillStyle = '#534AB7'; cA.textAlign = 'right';
+ cA.fillText('α₊(Δ₀)', pad.l + axA.pw - 5, pad.t + 12);
+ cA.restore();
+
+ // ===== 18B: Dual-Resonance Transmission Spectrum T(alpha) (Adaptive Y-Axis for T > 1 / Positive dB Output) =====
+ var rB = setupCV('mcv-trans'), cB = rB.ctx;
+ var hasTwoPorts = (S.scen === 'drop' || S.scen === 'dual');
+ var maxTVal = 1.0, minTVal = 1.0;
+ var scanArrays = hasTwoPorts ? [R.Tlin, R.Tfwd, R.Tbwd, R.Tlin2, R.Tfwd2, R.Tbwd2] : [R.Tlin, R.Tfwd, R.Tbwd];
+ for (var sa = 0; sa < scanArrays.length; sa++) {
+   var arrS = scanArrays[sa];
+   for (var si = 0; si < arrS.length; si++) {
+     var tv = arrS[si];
+     if (isFinite(tv)) {
+       if (tv > maxTVal) maxTVal = tv;
+       if (tv < minTVal) minTVal = tv;
+     }
+   }
+ }
+ var yMinB, yMaxB, yDecB;
+ if (S.useDb) {
+   var maxDb = 10.0 * Math.log10(Math.max(1e-5, maxTVal));
+   var minDb = 10.0 * Math.log10(Math.max(1e-5, minTVal));
+   if (maxDb <= 0.5) {
+     yMaxB = 2.0;
+   } else if (maxDb <= 6.0) {
+     yMaxB = Math.ceil((maxDb + 1.5) / 2.0) * 2.0;
+   } else {
+     yMaxB = Math.ceil((maxDb + 2.5) / 4.0) * 4.0;
+   }
+   yMinB = (minDb < -22.0) ? -32.0 : ((minDb < -12.0) ? -24.0 : -16.0);
+   yDecB = 0;
+ } else {
+   yMinB = 0.0;
+   if (maxTVal <= 1.02) {
+     yMaxB = 1.08;
+     yDecB = 2;
+   } else if (maxTVal <= 2.5) {
+     yMaxB = Math.ceil(maxTVal * 1.12 * 5.0) / 5.0;
+     yDecB = 2;
+   } else if (maxTVal <= 8.0) {
+     yMaxB = Math.ceil(maxTVal * 1.12 * 2.0) / 2.0;
+     yDecB = 1;
+   } else {
+     yMaxB = Math.ceil(maxTVal * 1.12);
+     yDecB = 0;
+   }
+ }
+ var axB = drawGrid(cB, rB.w, rB.h, pad, R.aMin, R.aMax, yMinB, yMaxB, '失谐量 α（蓝失谐 → 红失谐）', S.useDb ? '透射谱 (dB)' : '归一化透射率', 0, yDecB);
+ cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+
+ // Reference line at T = 1.0 (0 dB) whenever positive-dB / T > 1 region is visible
+ var refUnity = S.useDb ? 0.0 : 1.0;
+ if (S.useDb || yMaxB > 1.12) {
+   var yUnity = axB.toY(refUnity);
+   cB.strokeStyle = 'rgba(220,38,38,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([4, 3]);
+   cB.beginPath(); cB.moveTo(pad.l, yUnity); cB.lineTo(pad.l + axB.pw, yUnity); cB.stroke(); cB.setLineDash([]);
+   cB.fillStyle = '#dc2626'; cB.font = 'bold 8.0px monospace'; cB.textAlign = 'right';
+   cB.fillText(S.useDb ? '0 dB (T=1)' : 'T = 1.0', pad.l + axB.pw - 4, yUnity - 3);
+ }
+
+ // Cold-cavity vertical guides
+ cB.strokeStyle = 'rgba(148,163,184,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([3, 3]);
+ cB.beginPath(); cB.moveTo(axB.toX(R.aMinus), pad.t); cB.lineTo(axB.toX(R.aMinus), pad.t + axB.ph); cB.stroke();
+ cB.beginPath(); cB.moveTo(axB.toX(R.aPlus), pad.t); cB.lineTo(axB.toX(R.aPlus), pad.t + axB.ph); cB.stroke();
+ cB.setLineDash([]);
+
+ var strokeT = function(arr, col, lw, dash) {
+   cB.strokeStyle = col; cB.lineWidth = lw; cB.setLineDash(dash || []); cB.beginPath();
+   for (var i = 0; i < R.aArr.length; i++) {
+     var v = S.useDb ? Math.max(yMinB - 2.0, 10.0 * Math.log10(Math.max(1e-6, arr[i]))) : arr[i];
+     var px = axB.toX(R.aArr[i]), py = axB.toY(v);
+     if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+   }
+   cB.stroke(); cB.setLineDash([]);
+ };
+ strokeT(R.Tlin, '#94a3b8', 1.3, [4, 3]);
+ if (hasTwoPorts) {
+   if (S.scen === 'dual') strokeT(R.Tlin2, 'rgba(148,163,184,0.65)', 1.1, [2, 2]);
+   strokeT(R.Tfwd2, '#534AB7', 1.9, []);
+   strokeT(R.Tbwd2, 'rgba(83,74,183,0.55)', 1.2, [3, 2]);
+ }
+ strokeT(R.Tbwd, '#d97706', 1.4, [4, 2]);
+ strokeT(R.Tfwd, '#0F6E56', 2.2, []);
+ cB.restore();
+
+ // ===== 18C: Intracavity Power Spectra |u(alpha)|^2, |v(alpha)|^2 =====
+ var rC = setupCV('mcv-power'), cC = rC.ctx;
+ var yMaxC = Math.max(1.2, Math.max(R.maxIa, R.maxIb) * 1.15);
+ var axC = drawGrid(cC, rC.w, rC.h, pad, R.aMin, R.aMax, 0, yMaxC, '失谐量 α（蓝失谐 → 红失谐）', '腔内归一化功率', 0, yMaxC >= 10 ? 0 : 1);
+ cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+
+ cC.strokeStyle = 'rgba(148,163,184,0.45)'; cC.lineWidth = 1.0; cC.setLineDash([3, 3]);
+ cC.beginPath(); cC.moveTo(axC.toX(R.aMinus), pad.t); cC.lineTo(axC.toX(R.aMinus), pad.t + axC.ph); cC.stroke();
+ cC.beginPath(); cC.moveTo(axC.toX(R.aPlus), pad.t); cC.lineTo(axC.toX(R.aPlus), pad.t + axC.ph); cC.stroke();
+ cC.setLineDash([]);
+
+ var strokeP = function(arr, col, lw, dash) {
+ cC.strokeStyle = col; cC.lineWidth = lw; cC.setLineDash(dash || []); cC.beginPath();
+ for (var i = 0; i < R.aArr.length; i++) {
+ var px = axC.toX(R.aArr[i]), py = axC.toY(arr[i]);
+ if (i === 0) cC.moveTo(px, py); else cC.lineTo(px, py);
+ }
+ cC.stroke(); cC.setLineDash([]);
+ };
+ strokeP(R.Ibb, 'rgba(15,110,86,0.50)', 1.3, [3, 2]);
+ strokeP(R.Iab, 'rgba(83,74,183,0.50)', 1.3, [3, 2]);
+ strokeP(R.Ibf, '#0F6E56', 2.0, []);
+ strokeP(R.Iaf, '#534AB7', 2.2, []);
+ cC.restore();
+
+ // ===== 18D: Integrated Dispersion Spectrum D_int(mu) Reference =====
+ var rD = setupCV('mcv-disp'), cD = rD.ctx;
+ var muMin = -60, muMax = 60;
+ var d2a = (S.dispType === 'anom') ? 0.0085 : -0.0085;
+ var d2b = -0.0040, d1 = 0.24; // normalized units (kappa_a/2)
+ var yMinD = -16, yMaxD = 16;
+ var axD = drawGrid(cD, rD.w, rD.h, pad, muMin, muMax, yMinD, yMaxD, '相对纵模序数 μ', 'D_int(μ) / (κ_a/2)', 0, 0);
+ cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+
+ var nMu = 180;
+ // Uncoupled a and b
+ cD.strokeStyle = '#94a3b8'; cD.lineWidth = 1.2; cD.setLineDash([4, 3]);
+ cD.beginPath();
+ for (var m1 = 0; m1 <= nMu; m1++) {
+ var mu = muMin + (m1 / nMu) * (muMax - muMin);
+ var da = 0.5 * d2a * mu * mu;
+ if (m1 === 0) cD.moveTo(axD.toX(mu), axD.toY(da)); else cD.lineTo(axD.toX(mu), axD.toY(da));
+ }
+ cD.stroke();
+ cD.beginPath();
+ for (var m2 = 0; m2 <= nMu; m2++) {
+ var mu2 = muMin + (m2 / nMu) * (muMax - muMin);
+ var db = S.d0 + d1 * mu2 + 0.5 * d2b * mu2 * mu2;
+ if (m2 === 0) cD.moveTo(axD.toX(mu2), axD.toY(db)); else cD.lineTo(axD.toX(mu2), axD.toY(db));
+ }
+ cD.stroke(); cD.setLineDash([]);
+
+ // Coupled upper and lower supermodes
+ cD.strokeStyle = '#534AB7'; cD.lineWidth = 2.1; cD.beginPath();
+ for (var m3 = 0; m3 <= nMu; m3++) {
+ var mu3 = muMin + (m3 / nMu) * (muMax - muMin);
+ var da3 = 0.5 * d2a * mu3 * mu3, db3 = S.d0 + d1 * mu3 + 0.5 * d2b * mu3 * mu3;
+ var dp3 = 0.5 * (da3 + db3) + Math.hypot(0.5 * (da3 - db3), S.J);
+ if (m3 === 0) cD.moveTo(axD.toX(mu3), axD.toY(dp3)); else cD.lineTo(axD.toX(mu3), axD.toY(dp3));
+ }
+ cD.stroke();
+ cD.strokeStyle = '#0F6E56'; cD.lineWidth = 2.1; cD.beginPath();
+ for (var m4 = 0; m4 <= nMu; m4++) {
+ var mu4 = muMin + (m4 / nMu) * (muMax - muMin);
+ var da4 = 0.5 * d2a * mu4 * mu4, db4 = S.d0 + d1 * mu4 + 0.5 * d2b * mu4 * mu4;
+ var dm4 = 0.5 * (da4 + db4) - Math.hypot(0.5 * (da4 - db4), S.J);
+ if (m4 === 0) cD.moveTo(axD.toX(mu4), axD.toY(dm4)); else cD.lineTo(axD.toX(mu4), axD.toY(dm4));
+ }
+ cD.stroke();
+
+ // Mark pump mode mu = 0
+ cD.strokeStyle = '#EF9F27'; cD.lineWidth = 1.2; cD.setLineDash([3, 2]);
+ cD.beginPath(); cD.moveTo(axD.toX(0), pad.t); cD.lineTo(axD.toX(0), pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+ cD.fillStyle = '#b45309'; cD.font = 'bold 8.2px monospace'; cD.textAlign = 'left';
+ cD.fillText('泵浦模 μ=0', axD.toX(0) + 4, pad.t + 12);
+ cD.restore();
+ }
+
+ function syncUI() {
+ ['single', 'drop', 'shared', 'dual'].forEach(function(id) {
+ document.getElementById('mscen-' + id).classList.toggle('active', S.scen === id);
+ });
+ document.getElementById('mgrp-etab').style.display = (S.scen !== 'single') ? 'flex' : 'none';
+ document.getElementById('mgrp-rf').style.display = (S.scen === 'dual') ? 'flex' : 'none';
+ document.getElementById('mgrp-phi').style.display = (S.scen === 'shared' || S.scen === 'dual') ? 'flex' : 'none';
+
+ document.getElementById('mdisp-anom').classList.toggle('active', S.dispType === 'anom');
+ document.getElementById('mdisp-norm').classList.toggle('active', S.dispType === 'norm');
+ document.getElementById('mbtn-lin').classList.toggle('active', !S.useDb);
+ document.getElementById('mbtn-db').classList.toggle('active', S.useDb);
+
+ document.getElementById('ms-d0').value = S.d0; document.getElementById('mv-d0').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1);
+ document.getElementById('ms-j').value = S.J; document.getElementById('mv-j').textContent = S.J.toFixed(1);
+ document.getElementById('ms-gam').value = S.gamma; document.getElementById('mv-gam').textContent = S.gamma.toFixed(2);
+ document.getElementById('ms-etaa').value = S.etaA;
+ document.getElementById('mv-etaa').textContent = S.etaA.toFixed(2) + (Math.abs(S.etaA - 0.5) < 0.02 ? ' (临界)' : (S.etaA > 0.5 ? ' (过耦)' : ' (欠耦)'));
+ document.getElementById('ms-etab').value = S.etaB; document.getElementById('mv-etab').textContent = S.etaB.toFixed(2);
+ document.getElementById('ms-fin').value = S.Fin; document.getElementById('mv-fin').textContent = S.Fin.toFixed(2);
+ document.getElementById('ms-etag').value = S.etaG; document.getElementById('mv-etag').textContent = S.etaG.toFixed(2);
+ document.getElementById('ms-rf').value = S.rf; document.getElementById('mv-rf').textContent = S.rf.toFixed(2);
+ document.getElementById('ms-phi').value = S.phiPi; document.getElementById('mv-phi').textContent = (S.phiPi > 0 ? '+' : '') + S.phiPi.toFixed(2) + ' π';
+ }
+
+ function refresh() { recompute(); renderAll(); }
+
+ window.mcSetScen = function(sc) { S.scen = sc; syncUI(); refresh(); };
+ window.mcSetDisp = function(d) { S.dispType = d; syncUI(); renderAll(); };
+ window.mcSetDb = function(db) { S.useDb = db; syncUI(); renderAll(); };
+
+ window.mcPreset = function(name) {
+ var cfgs = {
+ sym_kerr: { scen: 'single', d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.50, etaB: 0.50, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'anom', useDb: false },
+ asym_amx: { scen: 'single', d0: 3.2, J: 2.4, gamma: 0.80, etaA: 0.55, etaB: 0.50, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'norm', useDb: false },
+ eit_lin: { scen: 'single', d0: 0.0, J: 2.2, gamma: 0.25, etaA: 0.50, etaB: 0.50, Fin: 0.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'anom', useDb: false },
+ drop_kerr: { scen: 'drop', d0: 0.0, J: 2.8, gamma: 1.00, etaA: 0.65, etaB: 0.65, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'norm', useDb: false },
+ fano: { scen: 'shared', d0: 1.6, J: 2.4, gamma: 0.70, etaA: 0.60, etaB: 0.55, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.45, dispType: 'anom', useDb: false },
+ supermode: { scen: 'dual', d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.55, etaB: 0.55, Fin: 2.60, etaG: 1.00, rf: 1.0, phiPi: 1.00, dispType: 'anom', useDb: false }
+ };
+ Object.assign(S, cfgs[name]);
+ Object.keys(cfgs).forEach(function(id) {
+ document.getElementById('mpre-' + id).classList.toggle('active', id === name);
+ });
+ syncUI(); refresh();
+ };
+
+ function bind(id, key) {
+ document.getElementById('ms-' + id).addEventListener('input', function(e) {
+ S[key] = parseFloat(e.target.value);
+ syncUI(); refresh();
+ });
+ }
+ bind('d0', 'd0'); bind('j', 'J'); bind('gam', 'gamma'); bind('etaa', 'etaA'); bind('etab', 'etaB');
+ bind('fin', 'Fin'); bind('etag', 'etaG'); bind('rf', 'rf'); bind('phi', 'phiPi');
+
+ function activateTab(targetName) {
+ document.querySelectorAll('.tab-switch button').forEach(function(b) {
+ b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+ });
+ document.querySelectorAll('.tab-panel').forEach(function(p) {
+ p.classList.toggle('active', p.id === 'panel-' + targetName);
+ });
+ isTabActive = (targetName === 'simulation');
+ if (isTabActive) {
+ syncUI();
+ if (!RES) recompute();
+ renderAll();
+ setTimeout(renderAll, 35);
+ setTimeout(renderAll, 140);
+ }
+ if (window.MathJax && MathJax.typesetPromise) {
+ MathJax.typesetPromise().catch(function() {});
+ }
+ }
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function(e) {
+ e.preventDefault();
+ var target = this.getAttribute('data-panel');
+ if (target) activateTab(target);
+ });
+ });
+
+ function initMC() {
+ syncUI();
+ recompute();
+ if (isTabActive) renderAll();
+ }
+ initMC();
+ window.addEventListener('DOMContentLoaded', initMC);
+ window.addEventListener('load', initMC);
+ window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>

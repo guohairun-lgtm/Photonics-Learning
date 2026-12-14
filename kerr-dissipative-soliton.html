@@ -4,293 +4,439 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <link rel="stylesheet" href="common.css">
-<title>Kerr 耗散孤子 - 光子学学习</title>
+<title>耗散 Kerr 孤子（DKS） - 光子学学习</title>
+<style>
+/* ===== Chapter 9 Dissipative Kerr Soliton (DKS) Styles ===== */
+.dks-sim { display: flex; flex-direction: column; gap: 0.72rem; overflow: hidden; }
+.dks-verdict {
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ padding: 0.6rem 0.82rem; border-radius: var(--radius);
+ background: var(--c-purple-50); border: 1px solid var(--c-purple-100); border-left: 4px solid var(--c-purple-600);
+}
+.dks-verdict.breather { background: var(--c-amber-50); border-color: var(--c-amber-100); border-left-color: var(--c-amber-400); }
+.dks-verdict.chaos { background: #fdf2f8; border-color: #fbcfe8; border-left-color: #db2777; }
+.dks-verdict.dw { background: var(--c-teal-50); border-color: var(--c-teal-100); border-left-color: var(--c-teal-600); }
+.dks-verdict.below { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+.dks-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.dks-lamp {
+ width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+ background: var(--c-purple-600); box-shadow: 0 0 0 4px rgba(83, 74, 183, 0.22);
+}
+.dks-verdict.breather .dks-lamp { background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.25); }
+.dks-verdict.chaos .dks-lamp { background: #db2777; box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.24); }
+.dks-verdict.dw .dks-lamp { background: var(--c-teal-600); box-shadow: 0 0 0 4px rgba(15, 110, 86, 0.22); }
+.dks-verdict.below .dks-lamp { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); }
+.dks-vtitle { font-size: 13.2px; font-weight: 700; color: var(--c-purple-800); line-height: 1.35; }
+.dks-verdict.breather .dks-vtitle { color: var(--c-amber-600); }
+.dks-verdict.chaos .dks-vtitle { color: #be185d; }
+.dks-verdict.dw .dks-vtitle { color: var(--c-teal-600); }
+.dks-verdict.below .dks-vtitle { color: #dc2626; }
+.dks-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
+.dks-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.dks-chip {
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+ padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+ border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
+}
+.dks-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.dks-preset-btn {
+ min-width: 0; padding: 4.5px 5.5px; font-size: 10px; border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.dks-preset-btn.full-span { grid-column: 1 / -1; }
+.dks-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.dks-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.dks-grid-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 3px 0 5px; }
+.dks-n-btn {
+ padding: 3.5px 2px; font-size: 10.5px; font-family: "SF Mono", monospace;
+ border: 0.5px solid var(--c-border-2); border-radius: 5px; background: var(--c-bg);
+ color: var(--c-text-sec); cursor: pointer; text-align: center;
+}
+.dks-n-btn.active { background: var(--c-purple-600); color: #fff; border-color: var(--c-purple-600); font-weight: 600; }
+.dks-pipeline-bar {
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+ border-radius: var(--radius); padding: 0.42rem 0.68rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+ font-size: 10.5px; color: var(--c-purple-800); line-height: 1.5;
+}
+
+/* Interactive Derivation Demo Card */
+.dks-demo-card {
+ background: var(--c-bg); border: 0.8px solid var(--c-border-2); border-radius: var(--radius);
+ box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.06); padding: 0.78rem 0.9rem; margin: 0.75rem 0;
+ display: flex; flex-direction: column; gap: 0.55rem;
+}
+.dks-demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.dks-demo-title { display: flex; align-items: center; gap: 0.45rem; font-size: 12.4px; font-weight: 700; color: var(--c-text); }
+.dks-demo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dks-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.dks-ctrl-btn {
+ font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+ border: 0.6px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+}
+.dks-ctrl-btn:hover { background: var(--c-bg-sec); border-color: var(--c-purple-400); color: var(--c-purple-800); }
+.dks-ctrl-btn.act-purple { background: var(--c-purple-600); color: #ffffff; border-color: var(--c-purple-600); }
+.dks-cv-box { width: 100%; border-radius: var(--radius); overflow: hidden; border: 0.6px solid var(--c-border); background: #faf9f7; }
+.dks-cv-box canvas { display: block; width: 100%; }
+.dks-sliders {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+ gap: 0.6rem; padding-top: 0.5rem; border-top: 0.5px solid var(--c-border);
+}
+.dks-sl-item { display: flex; flex-direction: column; gap: 3px; }
+.dks-sl-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--c-text-sec); }
+.dks-sl-lbl span:last-child { font-family: "SF Mono", monospace; color: var(--c-purple-600); }
+.dks-sl-item input[type="range"] { width: 100%; accent-color: #534AB7; cursor: pointer; display: block; }
+.dks-cap {
+ font-size: 11.4px; color: var(--c-text-sec); background: var(--c-bg-sec);
+ border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.5rem 0.7rem; line-height: 1.52;
+}
+
+/* Modulation Instability (MI) Interactive Card */
+.mi-demo-card {
+ background: var(--c-bg); border: 0.8px solid var(--c-border-2); border-radius: var(--radius);
+ box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.06); padding: 0.78rem 0.9rem; margin: 0.75rem 0;
+ display: flex; flex-direction: column; gap: 0.55rem;
+}
+.mi-stats-strip {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.45rem;
+}
+.mi-stat-box {
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius);
+ padding: 0.38rem 0.55rem;
+}
+.mi-stat-lbl { font-size: 10.2px; color: var(--c-text-hint); }
+.mi-stat-val { font-family: "SF Mono", monospace; font-size: 12px; font-weight: 700; color: var(--c-purple-800); margin-top: 1px; }
+</style>
 </head>
 <body>
 <div class="main">
 
-  <div class="section">
-    <div class="section-title"><span class="section-icon">6</span>Kerr 耗散孤子（Dissipative Kerr Soliton）</div>
-    <p class="section-desc">LLE 归一化方程 → 拉格朗日密度函数 → 变分法稳态孤子解 → 分岔稳定性 → Strang 分裂 SSFM 数值验证与光频梳表征</p>
-  </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">9</span>耗散 Kerr 孤子（Dissipative Kerr Soliton, DKS）</div>
+ <p class="section-desc">广义微腔 LLE 主方程（含高阶色散 $d_2/d_3/d_4$ 与自陡峭 $s$） → 变分法解析解 → 预处理牛顿-拉弗森（Newton-Raphson）行波定态求解 → 自适应变步长 RK4IP 动力学稳定性验证</p>
+ </div>
 
-  <div class="tab-switch">
-    <button class="active" data-panel="principle">原理阐述</button>
-    <button data-panel="derivation">理论推导</button>
-    <button data-panel="simulation">交互仿真</button>
-  </div>
+ <div class="tab-switch">
+ <button class="active" data-panel="principle">原理阐述</button>
+ <button data-panel="derivation">理论推导</button>
+ <button data-panel="simulation">交互仿真</button>
+ </div>
 
-  <!-- ===== Principle Panel ===== -->
-  <div class="tab-panel active" id="panel-principle">
-    <div class="section">
-      <div class="section-title"><span class="section-icon">1</span>耗散 Kerr 孤子的基本概念</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">什么是耗散 Kerr 孤子？</div><span class="topic-badge badge-theory">概述</span></div>
-        <div class="topic-body">
-          <p><strong>耗散 Kerr 孤子（Dissipative Kerr Soliton, DKS）</strong>是在<strong>连续波（CW）泵浦驱动的光学微腔</strong>中，由 Kerr 非线性效应与色散的平衡，以及泵浦与损耗的平衡共同维持的超短光脉冲。它是光学频率梳产生的核心物理机制之一。</p>
-          <p>与传统的<strong>保守孤子</strong>（如光纤中的基孤子）不同，DKS 存在于<strong>耗散系统</strong>中——腔内光场不断被损耗，又被外部泵浦持续补充。孤子的存在依赖于两种动态平衡：</p>
-          <ul>
-            <li><strong>色散 ↔ 非线性平衡</strong>：群速度色散（GVD）使脉冲展宽，Kerr 自相位调制（SPM）使脉冲压缩，两者平衡维持脉冲形状。</li>
-            <li><strong>损耗 ↔ 泵浦平衡</strong>：腔内线性损耗耗散光能量，外部 CW 泵浦持续注入能量，两者平衡维持脉冲能量。</li>
-          </ul>
-          <p>正是这种双重平衡使得 DKS 成为<strong>耗散结构</strong>的典型范例——远离热力学平衡态的开放系统中自发形成的时空有序结构。</p>
-        </div>
-      </div>
-    </div>
+ <!-- ===== Principle Panel ===== -->
+ <div class="tab-panel active" id="panel-principle">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>耗散 Kerr 孤子的基本概念与演进脉络</div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">2</span>形成机制与相图</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">从调制不稳定性到孤子</div><span class="topic-badge badge-theory">物理图像</span></div>
-        <div class="topic-body">
-          <ul>
-            <li><strong>CW 背景</strong>：CW 泵浦光耦入微腔后，首先建立稳定的连续波背景场 $\psi_0$。</li>
-            <li><strong>调制不稳定性（MI）</strong>：当泵浦功率超过 MI 阈值，CW 态对微扰变得不稳定，自发产生周期性调制图案（Turing pattern）。</li>
-            <li><strong>亚谐振激发</strong>：进一步调节失谐 $\delta_0$（扫频进入谐振），调制图案演化为局部能量集中的脉冲结构。</li>
-            <li><strong>孤子锁定</strong>：当失谐足够大，单个或多个 sech 型孤子在 CW 背景上稳定形成——即耗散 Kerr 孤子。</li>
-          </ul>
-          <div class="diagram-box">
-            <svg width="100%" height="185" viewBox="0 0 680 185" style="max-width:680px;">
-              <defs><marker id="arrowG1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#888780"/></marker></defs>
-              <rect x="10" y="18" width="130" height="54" rx="6" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.5"/><text x="75" y="42" text-anchor="middle" font-size="11" fill="#185FA5" font-weight="600">CW 泵浦</text><text x="75" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">均匀背景场</text>
-              <line x1="140" y1="45" x2="178" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
-              <rect x="180" y="18" width="130" height="54" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/><text x="245" y="42" text-anchor="middle" font-size="11" fill="#854F0B" font-weight="600">调制不稳定性</text><text x="245" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">周期 Turing 图案</text>
-              <line x1="310" y1="45" x2="348" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
-              <rect x="350" y="18" width="130" height="54" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.5"/><text x="415" y="42" text-anchor="middle" font-size="11" fill="#0F6E56" font-weight="600">多脉冲态</text><text x="415" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">局部能量集中</text>
-              <line x1="480" y1="45" x2="518" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
-              <rect x="520" y="18" width="145" height="54" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1.5"/><text x="592" y="42" text-anchor="middle" font-size="11" fill="#534AB7" font-weight="600">单孤子锁定</text><text x="592" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">sech 稳态脉冲</text>
-              <line x1="25" y1="115" x2="125" y2="115" stroke="#378ADD" stroke-width="2"/>
-              <path d="M 185 115 Q 200 100 215 115 T 245 115 T 275 115 T 305 115" fill="none" stroke="#EF9F27" stroke-width="2"/>
-              <path d="M 355 117 L 370 117 L 380 85 L 390 117 L 420 117 L 430 83 L 440 117 L 470 117 L 480 87 L 490 117" fill="none" stroke="#1D9E75" stroke-width="2"/>
-              <path d="M 535 117 L 562 117 Q 582 58 592 58 Q 602 58 622 117 L 650 117" fill="none" stroke="#7F77DD" stroke-width="2.5"/>
-              <text x="340" y="162" text-anchor="middle" font-size="10" fill="#5f5e5a">泵浦功率增大 / 失谐加深 →</text>
-            </svg>
-            <div class="diagram-caption">图 1. DKS 形成的四个阶段：从 CW 背景到调制不稳定性、多脉冲态、最终锁定为单孤子</div>
-          </div>
-        </div>
-      </div>
+ <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">无源高 Q 微腔耗散 Kerr 孤子（DKS）的演进与应用综述</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>1987 年 Lugiato 与 Lefever 提出外驱非线性谐振腔平均场方程（LLE）；2010 年 Leo 等在无源光纤环腔中观测到时间腔孤子（TCS）；2014 年 Herr 等在氟化镁（$\text{MgF}_2$）回音壁微腔中首次实验产生芯片级<strong>耗散 Kerr 孤子（DKS）光频梳</strong>，随后氮化硅（$\text{Si}_3\text{N}_4$）、二氧化硅楔形腔及薄膜铌酸锂平台实现了低功率自启动与跨越倍频程（Octave-Spanning）的色散波增强孤子微梳。</p>
+ <p><strong>应用领域：</strong>广泛应用于芯片级光频梳精密计量与光钟、双光梳分子吸收光谱（DCS，第 13 章）、超低相噪光子微波合成、高速相干光通信波分复用（WDM）光源、激光雷达（LiDAR）并行测距以及天文光谱仪定标。</p>
+ </div>
+ </div>
 
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">色散区域的符号约束</div><span class="topic-badge badge-theory">色散</span></div>
-        <div class="topic-body">
-          <ul>
-            <li><strong>反常色散（$d_2 > 0$）</strong>：要求 $\delta_0 > 0$（与 $d_2$ 同号），产生<strong>亮孤子</strong>——脉冲峰值高于 CW 背景，呈 sech 型包络。</li>
-            <li><strong>正常色散（$d_2 < 0$）</strong>：要求 $\delta_0 < 0$，产生<strong>暗孤子</strong>——脉冲为 CW 背景上的凹陷，呈 tanh 型包络。</li>
-          </ul>
-          <p>这一符号约束源于变分解析解 $A = \sqrt{2\delta_0}$ 和 $W = \sqrt{d_2/(2\delta_0)}$ 均需实数，即 $\delta_0$ 与 $d_2$ 必须同号。</p>
-        </div>
-      </div>
-    </div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">什么是耗散 Kerr 孤子？双重平衡与色散符号约定</div><span class="topic-badge badge-theory">概述</span></div>
+ <div class="topic-body">
+ <p><strong>耗散 Kerr 孤子（Dissipative Kerr Soliton, DKS）</strong>是在<strong>连续波（CW）激光相干驱动的无源高 $Q$ 光学微腔</strong>中，由双重物理平衡共同锁定的超短光脉冲，也是微腔光学频率梳锁模工作态的核心载体：</p>
+ <ul>
+ <li><strong>保守色散 ↔ Kerr 非线性平衡</strong>：在微腔光频梳标准符号约定中，微腔模式色散定义为 $D_2 = -\frac{c D_1^2 \beta_2}{n_g}$，故<strong>反常群速度色散（$\beta_2 < 0$）对应正的归一化二阶色散参数 $d_2 = \frac{D_2}{\kappa/2} > 0$</strong>；此时反常色散展宽与 Kerr 自相位调制（SPM）压缩在局域平衡处锁定双曲正割（$\operatorname{sech}$）脉冲包络。</li>
+ <li><strong>线性腔损耗 ↔ 相干 CW 泵浦平衡</strong>：腔内线性损耗（$-\psi$）耗散光场能量，外部相干泵浦源（$+S$）通过精确的载波锁定相位 $\phi$ 向孤子注入能量，从而唯一固定孤子峰值振幅 $A = \sqrt{2\delta_0}$ 与脉冲宽度 $W = \sqrt{d_2/(2\delta_0)}$。</li>
+ <li><strong>高阶色散与自陡峭效应</strong>：当脉宽进入飞秒量级时，三阶色散（$d_3$）、四阶色散（$d_4$）以及非线性系数的频率色散——<strong>自陡峭效应（$s$）</strong>——打破方位角反射对称性（$\theta \to -\theta$），使稳态孤子以群速度漂移率 $v$ 匀速行进，并在相位匹配频率处辐射切伦科夫色散波（DW）。</li>
+ </ul>
+ </div>
+ </div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">3</span>关键物理现象</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">光频梳（Optical Frequency Comb）</div><span class="topic-badge badge-theory">频梳</span></div>
-        <div class="topic-body">
-          <p>DKS 在频域表现为等间距的梳状谱线，模式间隔等于微腔自由光谱范围（FSR），广泛应用于精密计量、分子光谱学、WDM 光通信与天文定标。</p>
-        </div>
-      </div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">呼吸子与混沌</div><span class="topic-badge badge-theory">动力学</span></div>
-        <div class="topic-body">
-          <p>当泵浦 $S$ 增大或失谐 $\delta_0$ 减小时，稳态孤子通过 <strong>Hopf 分岔</strong>失稳，演化为<strong>呼吸子（Breather）</strong>——脉冲振幅与脉宽以频率 $\omega_H$ 周期性振荡；进一步失稳则进入混沌态。</p>
-        </div>
-      </div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">Cherenkov 辐射与色散波</div><span class="topic-badge badge-theory">辐射</span></div>
-        <div class="topic-body">
-          <p>当三阶色散（TOD, $d_3$）不为零时，孤子辐射<strong>色散波（Cherenkov radiation）</strong>，在频域表现为孤子谱包络之外的尖峰，同时引起孤子在方位角空间中的群速度漂移。</p>
-        </div>
-      </div>
-    </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>调制不稳定性、呼吸子区间与混沌态动力学</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">蓝端向红端扫频路径及 $(\delta_0, S)$ 参数空间动力学分岔</div><span class="topic-badge badge-theory">物理图像</span></div>
+ <div class="topic-body">
+ <p>当泵浦激光从蓝失谐（$\delta_0 < 0$）向红失谐（$\delta_0 > 0$）扫描时，系统依次经历均匀 CW 背景态、调制不稳定性（Turing 图案）、混沌多脉冲态与单孤子台阶锁定：</p>
+ <div class="diagram-box">
+ <svg width="100%" height="185" viewBox="0 0 680 185" style="max-width:680px;">
+ <defs><marker id="arrowG1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#888780"/></marker></defs>
+ <rect x="10" y="18" width="130" height="54" rx="6" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.5"/><text x="75" y="42" text-anchor="middle" font-size="11" fill="#185FA5" font-weight="600">CW 泵浦</text><text x="75" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">均匀背景场</text>
+ <line x1="140" y1="45" x2="178" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
+ <rect x="180" y="18" width="130" height="54" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/><text x="245" y="42" text-anchor="middle" font-size="11" fill="#854F0B" font-weight="600">调制不稳定性</text><text x="245" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">周期 Turing 图案</text>
+ <line x1="310" y1="45" x2="348" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
+ <rect x="350" y="18" width="130" height="54" rx="6" fill="#E1F5EE" stroke="#1D9E75" stroke-width="1.5"/><text x="415" y="42" text-anchor="middle" font-size="11" fill="#0F6E56" font-weight="600">混沌多脉冲态</text><text x="415" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">局部能量集中</text>
+ <line x1="480" y1="45" x2="518" y2="45" stroke="#888780" stroke-width="1.5" marker-end="url(#arrowG1)"/>
+ <rect x="520" y="18" width="145" height="54" rx="6" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1.5"/><text x="592" y="42" text-anchor="middle" font-size="11" fill="#534AB7" font-weight="600">单孤子锁定</text><text x="592" y="58" text-anchor="middle" font-size="9" fill="#5f5e5a">sech 稳态脉冲</text>
+ <line x1="25" y1="115" x2="125" y2="115" stroke="#378ADD" stroke-width="2"/>
+ <path d="M 185 115 Q 200 100 215 115 T 245 115 T 275 115 T 305 115" fill="none" stroke="#EF9F27" stroke-width="2"/>
+ <path d="M 355 117 L 370 117 L 380 85 L 390 117 L 420 117 L 430 83 L 440 117 L 470 117 L 480 87 L 490 117" fill="none" stroke="#1D9E75" stroke-width="2"/>
+ <path d="M 535 117 L 562 117 Q 582 58 592 58 Q 602 58 622 117 L 650 117" fill="none" stroke="#7F77DD" stroke-width="2.5"/>
+ <text x="340" y="162" text-anchor="middle" font-size="10" fill="#5f5e5a">激光频率由蓝失谐向红失谐扫描（失谐 δ₀ 增大） →</text>
+ </svg>
+ <div class="diagram-caption">图 1. DKS 形成的四个阶段：从 CW 背景到调制不稳定性、混沌多脉冲态、最终锁定为单孤子</div>
+ </div>
+ <table class="data-table">
+ <thead>
+ <tr>
+ <th>动力学区态</th>
+ <th>典型 $(\delta_0, S)$ 特征（$d_2 = 0.015$）</th>
+ <th>牛顿法与自适应 RK4IP 演化特征</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td><strong>稳态单孤子（Stable DKS）</strong></td>
+ <td>高失谐、适中泵浦（如 $\delta_0 = 4.0, S = 2.50$）</td>
+ <td>牛顿法快速收敛至机器精度（$< 10^{-11}$），自适应 RK4IP 验证峰值恒定不变</td>
+ </tr>
+ <tr>
+ <td><strong>周期呼吸子（Breathing DKS）</strong></td>
+ <td>中等失谐（如 $\delta_0 = 3.05, S = 2.28$）</td>
+ <td>固定点存在但发生超临界 Hopf 失稳，自适应 RK4IP 演变为周期稳定的极限环呼吸（$T_{\text{br}} \approx 1.66$）</td>
+ </tr>
+ <tr>
+ <td><strong>混沌态（Chaotic DKS）</strong></td>
+ <td>过强泵浦或大扰动（如 $\delta_0 = 3.0, S = 3.40, s = 0.004$）</td>
+ <td>穿过倍周期/准周期分岔进入时空混沌，峰值呈非周期大幅跳跃</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">4</span>与其他章节的联系</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">DKS 在光子学体系中的位置</div><span class="topic-badge badge-theory">知识关联</span></div>
-        <div class="topic-body">
-          <ul>
-            <li><strong>第 1 章（F-P 光学腔）</strong>：微腔的 Airy 函数传输谱是 DKS 产生的线性基础。</li>
-            <li><strong>第 2 章（F-P 腔动力学）</strong>：归一化 LLE 方程直接来源于第 2 章的微腔 LLE，DKS 是 LLE 在强非线性区的稳态解。</li>
-            <li><strong>第 5 章（自注入锁定）</strong>：SIL 提供窄线宽 CW 泵浦源，是实现片上 DKS 光频梳的重要泵浦方案。</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
+ <!-- ===== Derivation Panel ===== -->
+ <div class="tab-panel" id="panel-derivation">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>广义 LLE 方程的渊源推导与色散符号严格一致性</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">从第 2 章平均场 LLE 与第 6 章 GNLSE 色散/自陡峭算子到微腔广义 LLE</div><span class="topic-badge badge-theory">渊源与推导</span></div>
+ <div class="topic-body">
+ <p><strong>1. 与前序章节的公式渊源</strong> — 本书广义微腔 Lugiato–Lefever 方程（LLE）建立在三条前序理论主线的交汇之上：</p>
+ <ul>
+ <li><strong>承接第 2 章（F-P 腔动力学方程）平均场框架</strong>：在高精细度（$\mathcal{F}\gg 1$）与小失谐下，离散往返映射连续化为受外部相干驱动的平均场方程 $\frac{dA}{dt} = (-\kappa + i\Delta)A + \sqrt{2\kappa_{\text{ex}}}A_{\text{in}}$。第 2 章采用 $\Delta = \omega_0 - \omega_p$ 记号，而微腔光频梳惯例将失谐归一化为 $\delta_0 = \frac{\omega_0 - \omega_p}{\kappa/2}$（红失谐对应 $\delta_0 > 0$，泵浦场归一化为 $S$，衰减率归一化为 $1$）。</li>
+ <li><strong>融合第 6 章（1D GNLSE）高阶色散与自陡峭算子</strong>：在微腔随动方位角 $\theta = \varphi - D_1\tau_{\text{phys}} \in [-\pi,\pi]$ 与慢时间 $t = (\kappa/2)\tau_{\text{phys}}$ 坐标下，腔内模式谐振频率展开 $\omega_\mu = \omega_0 + D_1\mu + \frac{1}{2}D_2\mu^2 + \frac{1}{6}D_3\mu^3 + \frac{1}{24}D_4\mu^4$ 对应时域/角域多阶色散算子；非线性系数的频率依赖性（$\gamma(\omega)\propto 1 + s\mu$）对应第 6 章的自陡峭非线性色散算子 $\big(1 + i s\frac{\partial}{\partial\theta}\big)$。</li>
+ <li><strong>衔接第 8 章（广义耗散孤子 CGLE）</strong>：第 8 章聚焦有源增益/滤波/可饱和吸收与分立腔 Round-Trip 映射下的广义耗散孤子；本章聚焦无源高 $Q$ 微腔 CW 相干驱动下的保守 Kerr 平衡与耗散锁定。</li>
+ </ul>
 
-  <!-- ===== Derivation Panel ===== -->
-  <div class="tab-panel" id="panel-derivation">
-    <div class="section">
-      <div class="section-title"><span class="section-icon">1</span>归一化 Lugiato-Lefever 方程</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">标准归一化 LLE</div><span class="topic-badge badge-theory">LLE</span></div>
-        <div class="topic-body">
-          <p>在光学微腔中，描述慢变包络光场 $\psi(\theta, t)$ 演化的无量纲 LLE 为：</p>
-          <div class="formula-box">
-            $$i \frac{\partial \psi}{\partial t} + \frac{d_2}{2} \frac{\partial^2 \psi}{\partial \theta^2} + i\frac{d_3}{6}\frac{\partial^3 \psi}{\partial \theta^3} + |\psi|^2 \psi - \delta_0 \psi = -i \psi + i S$$
-            <div class="formula-label">归一化 LLE（含三阶色散 $d_3$）</div>
-          </div>
-          <ul>
-            <li>$t$：慢时间（归一化至光子寿命），$\theta \in [-\pi, \pi]$：微腔方位角（快时间）。</li>
-            <li>$d_2$：群速度色散系数（$d_2 > 0$ 为反常色散，支持亮孤子）；$d_3$：三阶色散。</li>
-            <li>$\delta_0$：频率失谐量（反常色散要求 $\delta_0 > 0$）；$S$：外部 CW 泵浦振幅。</li>
-            <li><strong>方程结构</strong>：左侧为保守演化部分；右侧 $-i\psi$ 为腔内线性损耗，$iS$ 为外部泵浦驱动。</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+ <p><strong>2. 广义 LLE 方程的推导与色散符号严格一致性</strong> — 在标准光学相位约定（$e^{-i\omega t}$）下，含二/三/四阶色散与自陡峭效应的微腔 LLE 写为：</p>
+ <div class="formula-box">
+ $$i \frac{\partial \psi}{\partial t} + \frac{d_2}{2}\frac{\partial^2 \psi}{\partial \theta^2} + i\frac{d_3}{6}\frac{\partial^3 \psi}{\partial \theta^3} - \frac{d_4}{24}\frac{\partial^4 \psi}{\partial \theta^4} + \left(1 + i s \frac{\partial}{\partial \theta}\right)!\left(|\psi|^2 \psi\right) - \delta_0 \psi = -i \psi + i S$$
+ <div class="formula-label">两边同乘 $-i$（利用 $-i\cdot i = +1$、$-i(-i) = -1$）得到显式时间演化方程</div>
+ </div>
+ <div class="formula-box">
+ $$\frac{\partial \psi}{\partial t} = \underbrace{\left[-1 - i\delta_0 + i\frac{d_2}{2}\frac{\partial^2}{\partial \theta^2} - \frac{d_3}{6}\frac{\partial^3}{\partial \theta^3} + i\frac{d_4}{24}\frac{\partial^4}{\partial \theta^4}\right]}_{\mathcal{L}} \psi + \underbrace{i\left(1 + i s \frac{\partial}{\partial \theta}\right)!\left(|\psi|^2 \psi\right) + S}_{\mathcal{N}(\psi)}$$
+ <div class="formula-label">显式广义 LLE 主方程：严格保持色散定义 $D_2 = -\frac{c D_1^2 \beta_2}{n_g}$，故反常色散 $\beta_2 < 0 \iff d_2 > 0$</div>
+ </div>
+ <p><strong>傅里叶域符号自洽校验</strong> — 采用标准离散傅里叶变换 $\tilde{\psi}(\mu) = \sum_n \psi(\theta_n)e^{-i\mu\theta_n}$（对应 $\frac{\partial}{\partial\theta} \leftrightarrow +i\mu$，$\frac{\partial^2}{\partial\theta^2} \leftrightarrow -\mu^2$，$\frac{\partial^3}{\partial\theta^3} \leftrightarrow -i\mu^3$，$\frac{\partial^4}{\partial\theta^4} \leftrightarrow +\mu^4$），代入 $\mathcal{L}\psi$ 与自陡峭项得：</p>
+ <div class="formula-box">
+ $$\hat{\mathcal{L}}(\mu) = -1 - i,\Omega_{\text{disp}}(\mu), \qquad \Omega_{\text{disp}}(\mu) = \delta_0 + \frac{d_2}{2}\mu^2 - \frac{d_3}{6}\mu^3 - \frac{d_4}{24}\mu^4, \qquad \widehat{\left(1 + i s \frac{\partial}{\partial\theta}\right)} = 1 - s\mu$$
+ <div class="formula-label">当 $d_2 > 0$ 且 $\delta_0 > 0$ 时，$\delta_0$ 与 $+\frac{d_2}{2}\mu^2$ 同号，与变分脉宽平方 $W^2 = \frac{d_2}{2\delta_0} > 0$ 严格一致</div>
+ </div>
+ </div>
+ </div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">2</span>拉格朗日密度函数与变分原理</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">保守内核与拉格朗日密度 $\mathcal{L}_0$</div><span class="topic-badge badge-theory">变分法</span></div>
-        <div class="topic-body">
-          <p><strong>核心思路</strong>：剥离右侧非保守项（损耗 $-i\psi$、驱动 $iS$），系统退化为带失谐的 NLSE。通过逆变分积分构造作用量泛函 $\mathcal{A} = \iint \mathcal{L}_0 \, d\theta \, dt$：</p>
-          <div class="formula-box">$$i \frac{\partial \psi}{\partial t} + \frac{d_2}{2} \frac{\partial^2 \psi}{\partial \theta^2} + |\psi|^2 \psi - \delta_0 \psi = 0$$</div>
-          <p><strong>拉格朗日密度函数</strong>：</p>
-          <div class="formula-box">
-            $$\mathcal{L}_0 = \frac{i}{2} \left( \psi^* \frac{\partial \psi}{\partial t} - \psi \frac{\partial \psi^*}{\partial t} \right) - \frac{d_2}{2} \left| \frac{\partial \psi}{\partial \theta} \right|^2 + \frac{1}{2} |\psi|^4 - \delta_0 |\psi|^2$$
-            <div class="formula-label">动能项 · 色散梯度能量 · Kerr 非线性势能 · 失谐势阱</div>
-          </div>
-          <p><strong>带阻尼的欧拉-拉格朗日方程</strong>（非保守广义力 $\mathcal{R} = -i\psi + iS$）：</p>
-          <div class="formula-box">$$\frac{\partial \mathcal{L}_0}{\partial \psi^*} - \frac{\partial}{\partial t}\left( \frac{\partial \mathcal{L}_0}{\partial \psi^*_t} \right) - \frac{\partial}{\partial \theta}\left( \frac{\partial \mathcal{L}_0}{\partial \psi^*_\theta} \right) = \mathcal{R}$$</div>
-          <p><strong>偏导验证</strong>：</p>
-          <ul>
-            <li>$\frac{\partial \mathcal{L}_0}{\partial \psi^*} = \frac{i}{2} \psi_t + |\psi|^2 \psi - \delta_0 \psi$</li>
-            <li>$-\frac{\partial}{\partial t}\left( \frac{\partial \mathcal{L}_0}{\partial \psi^*_t} \right) = \frac{i}{2} \psi_t$</li>
-            <li>$-\frac{\partial}{\partial \theta}\left( \frac{\partial \mathcal{L}_0}{\partial \psi^*_\theta} \right) = \frac{d_2}{2} \psi_{\theta\theta}$</li>
-          </ul>
-          <p>三项相加得 $i \psi_t + \frac{d_2}{2}\psi_{\theta\theta} + |\psi|^2\psi - \delta_0 \psi$，令其等于 $\mathcal{R} = -i\psi + iS$，严格重构出完整 LLE。</p>
-        </div>
-      </div>
-    </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>广义 LLE 的调制不稳定性（MI）分析与边带位置</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">CW 稳态、线性化特征值、MI 阈值与边带模式 $\mu_{\text{MI}}$ 推导</div><span class="topic-badge badge-formula">MI 分析</span></div>
+ <div class="topic-body">
+ <p><strong>1. 均匀连续波（CW）稳态与双稳态判据</strong> — 令 $\partial_t\psi_0 = 0$ 且 $\partial_\theta\psi_0 = 0$（仅 $\mu = 0$ 模存在），设腔内 CW 光强 $I_0 = |\psi_0|^2$、泵浦强度 $S^2$（取 $S \ge 0$），由 $(-1 - i\delta_0 + i I_0)\psi_0 + S = 0$ 得：</p>
+ <div class="formula-box">
+ $$S^2 = I_0\Big[1 + (\delta_0 - I_0)^2\Big], \qquad \psi_0 = \sqrt{I_0},e^{i\phi_{\text{CW}}}, \qquad \phi_{\text{CW}} = -\operatorname{atan2}(\delta_0 - I_0,, 1)$$
+ <div class="formula-label">当 $\delta_0 > \sqrt{3}$ 且 $S^2$ 位于上下转折点之间时，CW 稳态出现三根实解（上下支稳定，中支不稳定）；当 $\delta_0 < 0$ 时 CW 始终单值</div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">3</span>集体坐标变分法求解稳态孤子</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">sech 试探解与约化拉格朗日量</div><span class="topic-badge badge-formula">Ansatz</span></div>
-        <div class="topic-body">
-          <p><strong>试探解（Ansatz）</strong>：设反常色散区（$d_2 > 0$）光场由弱连续波背景 $\psi_0$ 与双曲正割孤子脉冲叠加：</p>
-          <div class="formula-box">$$\psi(\theta, t) = \psi_0 + A(t)\, \operatorname{sech}\left(\frac{\theta - \theta_0(t)}{W(t)}\right) e^{i\phi(t)}$$<div class="formula-label">CW 背景 + sech 孤子脉冲叠加</div></div>
-          <p><strong>CW 背景解</strong>（高失谐线性近似）：</p>
-          <div class="formula-box">$$\psi_0 \approx \frac{iS}{-\delta_0 + i}$$</div>
-          <p><strong>约化拉格朗日量</strong>：对快时间 $\theta$ 积分 $L_0 = \int_{-\infty}^{+\infty} \mathcal{L}_0 \, d\theta$：</p>
-          <div class="formula-box">$$L_0(A, W, \phi) = -2 A^2 W \frac{d\phi}{dt} - \frac{d_2 A^2}{3 W} + \frac{2}{3} A^4 W - 2 \delta_0 A^2 W$$</div>
-        </div>
-      </div>
+ <p><strong>2. 线性化微扰与 MI 增益谱推导</strong> — 在 CW 背景上施加方位角微扰 $\psi(\theta, t) = \psi_0 + \delta\psi(\theta, t)$。将微扰按正负边带模对 $\big(\tilde{\delta\psi}(\mu),, \tilde{\delta\psi}^*(-\mu)\big)$ 耦合展开（$\mu > 0$）：由于 $\widehat{\partial_\theta}[\delta\psi] \to +i\mu,\tilde{\delta\psi}(\mu)$ 而 $\widehat{\partial_\theta}[\delta\psi^*] = \big(\widehat{\partial_\theta}[\delta\psi]\big)^* \to (+i\mu),\tilde{\delta\psi}^*(-\mu)$，二阶耦合线性化矩阵为：</p>
+ <div class="formula-box">
+ $$\frac{d}{dt}\begin{pmatrix} \tilde{\delta\psi}(\mu) \ \tilde{\delta\psi}^*(-\mu) \end{pmatrix} = \begin{pmatrix} -1 - i\Omega_{\text{disp}}(\mu) + 2i I_0(1 - s\mu) & i\psi_0^2(1 - s\mu) \ -i(\psi_0^*)^2(1 + s\mu) & -1 + i\Omega_{\text{disp}}(-\mu) - 2i I_0(1 + s\mu) \end{pmatrix}\begin{pmatrix} \tilde{\delta\psi}(\mu) \ \tilde{\delta\psi}^*(-\mu) \end{pmatrix}$$
+ <div class="formula-label">广义 LLE 边带耦合矩阵（计入 $d_2, d_3, d_4$ 与自陡峭 $s$ 的完整线性稳定性算子）</div>
+ </div>
 
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">稳态解析孤子参数</div><span class="topic-badge badge-formula">解析解</span></div>
-        <div class="topic-body">
-          <p>利用带广义力的欧拉-拉格朗日方程 $\frac{\partial L_0}{\partial q_j} - \frac{d}{dt}\left(\frac{\partial L_0}{\partial \dot{q}_j}\right) = 2\,\text{Re}\int \mathcal{R} \frac{\partial \psi_s^*}{\partial q_j} d\theta$，令稳态导数 $\dot{A} = \dot{W} = \dot{\phi} = 0$：</p>
-          <div class="formula-box">$$A = \sqrt{2\delta_0}, \quad W = \sqrt{\frac{d_2}{2\delta_0}}, \quad \cos\phi = \frac{2A}{\pi S} = \frac{2\sqrt{2\delta_0}}{\pi S}$$<div class="formula-label">峰值振幅 · 脉冲宽度 · 锁定相位</div></div>
-          <p><strong>存在条件</strong>：稳定上支取 $\sin\phi > 0$，最小泵浦阈值：</p>
-          <div class="formula-box">$$S_{\min} = \frac{2\sqrt{2\delta_0}}{\pi}$$<div class="formula-label">孤子存在的最小泵浦阈值</div></div>
-          <p><strong>完整解析近似解</strong>：</p>
-          <div class="formula-box">$$\psi_{\text{DKS}}(\theta) \approx \frac{iS}{-\delta_0 + i} + \sqrt{2\delta_0}\, \operatorname{sech}\left( \sqrt{\frac{2\delta_0}{d_2}} (\theta - \theta_0) \right) e^{i \arccos\left(\frac{2\sqrt{2\delta_0}}{\pi S}\right)}$$<div class="formula-label">CW 背景 + sech 孤子脉冲 = 完整稳态 DKS 解</div></div>
-        </div>
-      </div>
-    </div>
+ <p><strong>3. 对称极限（$d_3 = s = 0$）下的 MI 阈值与边带位置解析式</strong> — 当 $d_3 = 0, s = 0$ 时，$\Omega_{\text{disp}}(\pm\mu) = \Omega_{\text{disp}}(\mu)$，特征值为 $\lambda_{\pm}(\mu) = -1 \pm \sqrt{I_0^2 - \big[\Omega_{\text{disp}}(\mu) - 2I_0\big]^2}$。微扰指数增长（调制不稳定性发生，增益 $g_{\text{MI}}(\mu) = \operatorname{Re}\lambda_+(\mu) > 0$）需满足：</p>
+ <div class="formula-box">
+ $$I_0 > I_{0,\text{th}} = 1 \quad (\text{MI 光强阈值}), \qquad \big|\Omega_{\text{disp}}(\mu) - 2I_0\big| < \sqrt{I_0^2 - 1}$$
+ <div class="formula-label">腔内 CW 光强必须超过归一化阈值 $I_0 = 1$ 才能激发 MI；高阶色散 $d_3, d_4$ 与自陡峭 $s$ 会使左右边带增益与模序发生非对称偏移</div>
+ </div>
+ <p>在反常色散（$d_2 > 0, d_4 = 0$）下，最大 MI 增益对应的边带模序与增益峰值为：</p>
+ <div class="formula-box">
+ $$\Omega_{\text{disp}}(\mu_{\max}) = 2I_0 \implies \mu_{\text{MI},\max} = \pm\sqrt{\frac{2(2I_0 - \delta_0)}{d_2}} \quad (\text{需 } 2I_0 > \delta_0), \qquad g_{\text{MI},\max} = I_0 - 1$$
+ <div class="formula-label">MI 边带位置由色散曲线 $\Omega_{\text{disp}}(\mu)$ 与非线性参考线 $2I_0$ 的交点/邻域决定</div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">4</span>线性稳定性分析：分岔与呼吸子</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">鞍结分岔（Saddle-Node Bifurcation）</div><span class="topic-badge badge-theory">稳定性</span></div>
-        <div class="topic-body">
-          <p>引入孤子总能量 $E = A^2 W$，将 ODE 系统改写为自治动力系统 $\dot{\mathbf{X}} = \mathbf{F}(\mathbf{X})$（$\mathbf{X} = (E, W, \phi)^T$），雅可比矩阵特征多项式为：</p>
-          <div class="formula-box">$$\lambda^3 + c_2 \lambda^2 + c_1 \lambda + c_0 = 0$$</div>
-          <ul>
-            <li><strong>下支</strong>（$\sin\phi_s < 0$）：$c_0 < 0$，至少一个正实部特征值 → <strong>无条件不稳定</strong>。</li>
-            <li><strong>上支</strong>（$\sin\phi_s > 0$）：$c_0 > 0$，在 $S = S_{\min}$（即 $\phi_s = 0$）处与下支发生<strong>鞍结分岔</strong>。</li>
-          </ul>
-        </div>
-      </div>
+ <div class="mi-demo-card">
+ <div class="dks-demo-bar">
+ <div class="dks-demo-title"><span class="dks-demo-dot" style="background:#0F6E56;"></span>9.0 广义 LLE 调制不稳定性（MI）增益谱与边带模序 $\mu_{\text{MI}}$ 交互演示</div>
+ <div class="dks-btn-row">
+ <button class="dks-ctrl-btn act-purple" id="mi-pre-sym" onclick="miSetPreset('sym')">对称反常 MI</button>
+ <button class="dks-ctrl-btn" id="mi-pre-hod" onclick="miSetPreset('hod')">TOD + 自陡峭非对称</button>
+ <button class="dks-ctrl-btn" id="mi-pre-sub" onclick="miSetPreset('sub')">低于 MI 阈值 (I₀≤1)</button>
+ </div>
+ </div>
+ <div class="mi-stats-strip">
+ <div class="mi-stat-box"><div class="mi-stat-lbl">CW 光强 I₀ (阈值 1.00)</div><div class="mi-stat-val" id="mi-s-i0">—</div></div>
+ <div class="mi-stat-box"><div class="mi-stat-lbl">MI 稳定性判定</div><div class="mi-stat-val" id="mi-s-st">—</div></div>
+ <div class="mi-stat-box"><div class="mi-stat-lbl">最大增益 g_max</div><div class="mi-stat-val" id="mi-s-gmax">—</div></div>
+ <div class="mi-stat-box"><div class="mi-stat-lbl">主导边带模序 μ_MI</div><div class="mi-stat-val" id="mi-s-mu">—</div></div>
+ </div>
+ <div class="dks-cv-box"><canvas id="mi-cv" height="225"></canvas></div>
+ <div class="dks-sliders">
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>失谐 $\delta_0$</span><span id="mi-v-del">2.00</span></div><input type="range" id="mi-del" min="-2.0" max="5.0" step="0.1" value="2.00" oninput="miDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>泵浦振幅 $S$</span><span id="mi-v-S">2.20</span></div><input type="range" id="mi-S" min="0.5" max="4.0" step="0.05" value="2.20" oninput="miDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>二阶色散 $d_2$</span><span id="mi-v-d2">0.015</span></div><input type="range" id="mi-d2" min="0.005" max="0.04" step="0.001" value="0.015" oninput="miDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>三阶色散 $d_3$</span><span id="mi-v-d3">0.0000</span></div><input type="range" id="mi-d3" min="-0.0015" max="0.0015" step="0.0001" value="0.0000" oninput="miDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>自陡峭 $s$</span><span id="mi-v-s">0.0000</span></div><input type="range" id="mi-s" min="0.0000" max="0.0080" step="0.0005" value="0.0000" oninput="miDraw()"></div>
+ </div>
+ <p class="dks-cap" id="mi-cap"><strong>MI 边带示意图说明：</strong>实线为微扰线性增长率 $g_{\text{MI}}(\mu) = \max\operatorname{Re}\lambda$（$g_{\text{MI}} > 0$ 区域为不稳定边带窗口），虚线标示主导边带模序 $\mu_{\text{MI}}$；当 $d_3 \neq 0$ 或 $s \neq 0$ 时左右边带峰值与位置呈现非对称偏移。</p>
+ </div>
+ </div>
+ </div>
+ </div>
 
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">Hopf 分岔与呼吸子（Breather）</div><span class="topic-badge badge-theory">呼吸子</span></div>
-        <div class="topic-body">
-          <p>随泵浦 $S$ 增大或失谐 $\delta_0$ 减小，上支孤子振荡失稳。根据 Routh-Hurwitz 判据，当特征多项式系数满足：</p>
-          <div class="formula-box">$$c_1 c_2 - c_0 = 0 \quad (\text{且 } c_1 > 0, c_2 > 0)$$<div class="formula-label">超临界 Hopf 分岔边界</div></div>
-          <p>雅可比矩阵一对共轭复特征值 $\lambda = \pm i\omega_H$ 穿越虚轴，稳态孤子的振幅 $A(t)$ 和脉宽 $W(t)$ 以频率 $\omega_H$ 周期性呼吸振荡，演化为<strong>呼吸子孤子（Breathing DKS）</strong>。</p>
-        </div>
-      </div>
-    </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">3</span>拉格朗日变分法孤子解析解与扩展相图（含 $\delta_0 < 0$ 负失谐域）</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">变分法孤子存在条件与全失谐轴 $(\delta_0, S)$ 相图</div><span class="topic-badge badge-formula">变分存在域</span></div>
+ <div class="topic-body">
+ <p><strong>1. 拉格朗日变分法孤子解与存在区域</strong> — 在反常色散（$d_2 > 0$）下，将 CW 背景叠加 $\operatorname{sech}$ 试探解 $\psi_s(\theta) = A,\operatorname{sech}(\theta/W)e^{i\phi}$ 代入保守拉格朗日密度 $\mathcal{L}_0 = \frac{i}{2}(\psi^*\psi_t - \psi\psi_t^*) - \frac{d_2}{2}|\psi_\theta|^2 + \frac{1}{2}|\psi|^4 - \delta_0|\psi|^2$ 并结合耗散功率平衡 $\operatorname{Re}\int \mathcal{R}^*\partial_\phi\psi_s,d\theta = 0$，得到亮孤子解析参数：</p>
+ <div class="formula-box">
+ $$A = \sqrt{2\delta_0}, \qquad W = \sqrt{\frac{d_2}{2\delta_0}}, \qquad \cos\phi = \frac{2\sqrt{2\delta_0}}{\pi S}, \qquad S \ge S_{\min}(\delta_0) = \frac{2\sqrt{2\delta_0}}{\pi} \quad (\text{仅当 } \delta_0 > 0,; d_2 > 0)$$
+ <div class="formula-label">负失谐域（$\delta_0 < 0$）解析存在性结论：亮孤子振幅 $A = \sqrt{2\delta_0}$ 与脉宽 $W = \sqrt{d_2/(2\delta_0)}$ 均为虚数，故 $\delta_0 < 0$ 蓝失谐区不存在亮 DKS 解</div>
+ </div>
 
-    <div class="section">
-      <div class="section-title"><span class="section-icon">5</span>数值求解方法</div>
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">Newton-Raphson 稳态迭代法（理论参考）</div><span class="topic-badge badge-sim">稳态求解</span></div>
-        <div class="topic-body">
-          <p>将复光场拆分为实部与虚部 $\psi(\theta) = u(\theta) + iv(\theta)$，利用傅里叶谱微分矩阵 $\mathbf{D}_2$ 构造稳态代数残差方程 $\mathbf{F}(\mathbf{u}, \mathbf{v}) = \mathbf{0}$ 及其解析雅可比矩阵 $\mathbf{J}$：</p>
-          <div class="formula-box">
-            $$\mathbf{F}_u = \frac{d_2}{2}\mathbf{D}_2 \mathbf{u} + (u^2+v^2)\mathbf{u} - \delta_0 \mathbf{u} - \mathbf{v}$$
-            $$\mathbf{F}_v = \frac{d_2}{2}\mathbf{D}_2 \mathbf{v} + (u^2+v^2)\mathbf{v} - \delta_0 \mathbf{v} + \mathbf{u} - S$$
-          </div>
-        </div>
-      </div>
+ <div class="dks-demo-card">
+ <div class="dks-demo-bar">
+ <div class="dks-demo-title"><span class="dks-demo-dot" style="background:#534AB7;"></span>9.1 泵浦-失谐相图（$\delta_0 \in [-4.0, +7.5]$）：DKS 存在域、呼吸子带与混沌区</div>
+ <div class="dks-btn-row">
+ <button class="dks-ctrl-btn act-purple" id="dkd-pre-stable" onclick="dkdSetPreset('stable')">稳态单孤子 ($\delta_0&gt;0$)</button>
+ <button class="dks-ctrl-btn" id="dkd-pre-neg" onclick="dkdSetPreset('neg')">负失谐区 ($\delta_0&lt;0$)</button>
+ <button class="dks-ctrl-btn" id="dkd-pre-breather" onclick="dkdSetPreset('breather')">周期呼吸子</button>
+ <button class="dks-ctrl-btn" id="dkd-pre-chaos" onclick="dkdSetPreset('chaos')">混沌区</button>
+ </div>
+ </div>
+ <div class="dks-cv-box"><canvas id="dkd-cv" height="235"></canvas></div>
+ <div class="dks-sliders">
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>失谐 $\delta_0$ (含负值域)</span><span id="dkd-v-del">4.00</span></div><input type="range" id="dkd-del" min="-4.0" max="7.5" step="0.1" value="4.00" oninput="dkdDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>泵浦振幅 $S$</span><span id="dkd-v-S">2.50</span></div><input type="range" id="dkd-S" min="0.5" max="5.0" step="0.05" value="2.50" oninput="dkdDraw()"></div>
+ <div class="dks-sl-item"><div class="dks-sl-lbl"><span>反常色散 $d_2 > 0$</span><span id="dkd-v-d2">0.015</span></div><input type="range" id="dkd-d2" min="0.005" max="0.05" step="0.001" value="0.015" oninput="dkdDraw()"></div>
+ </div>
+ <p class="dks-cap" id="dkd-cap"><strong>相图判据：</strong>横轴拓展至 $\delta_0 < 0$（蓝失谐区，无亮 $\operatorname{sech}$ 孤子存在域）；当 $\delta_0 > 0$ 且 $S \ge S_{\min} = \frac{2\sqrt{2\delta_0}}{\pi}$ 时进入亮 DKS 存在区（含稳态单孤子区、周期呼吸子带与高泵浦混沌区）。</p>
+ </div>
+ </div>
+ </div>
+ </div>
 
-      <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">分步傅里叶法（Strang Splitting SSFM，交互仿真采用）</div><span class="topic-badge badge-sim">动态演化</span></div>
-        <div class="topic-body">
-          <p>交互仿真器以变分解析解作为初值，采用二阶对称分步格式（Strang splitting）：线性部分（损耗+失谐+GVD+TOD）在频域精确推进，非线性部分（Kerr+泵浦）在时域以 RK2 半步对称推进：</p>
-          <div class="formula-box">
-            $$\hat{L}(\mu) = -1 - i\delta_0 - \frac{id_2}{2}\mu^2 + \frac{id_3}{6}\mu^3$$
-            <div class="formula-label">频域线性算子（预分配缓冲区 + 分帧推进，实时绘制峰值功率收敛/呼吸子曲线）</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+ <div class="section">
+ <div class="section-title"><span class="section-icon">4</span>牛顿-拉弗森行波求解与自适应变步长 RK4IP 验证</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">增广行波方程、预处理 JFNK-GMRES 与自适应 RK4IP 稳定性判据</div><span class="topic-badge badge-sim">数值求解</span></div>
+ <div class="topic-body">
+ <p>当存在高阶色散（$d_3, d_4$）或自陡峭（$s$）时，稳态孤子以漂移角速度 $v$ 匀速行进，满足增广代数方程组 $\mathbf{R}(\psi, v) = \big(\mathcal{L}\psi + \mathcal{N}(\psi) + v\partial_\theta\psi,; \langle\partial_\theta\psi_{\text{ref}}, \psi - \psi_{\text{ref}}\rangle_{\mathbb{R}}\big) = \mathbf{0}$。利用频域算子 $\hat{\mathcal{L}}(\mu) = -1 - i\Omega_{\text{disp}}(\mu)$ 构造右预处理器 $\mathbf{M}^{-1}$，通过 GMRES 求解弗雷歇雅可比步进并结合回溯线搜索求得定态解 $(\psi_{\text{NR}}, v_{\text{NR}})$；随后在随动漂移系中叠加 $10^{-4}$ 微扰，以步长加倍误差控制的<strong>自适应变步长 RK4IP</strong> 积分推进，验证该定态解在动力学上是稳态锁定、周期呼吸还是进入混沌。</p>
+ </div>
+ </div>
+ </div>
+ </div>
 
-  <!-- ===== Simulation Panel ===== -->
-  <div class="tab-panel" id="panel-simulation">
-    <div class="sim-container">
-      <div class="sim-layout">
-        <div class="sim-sidebar">
-          <div class="sim-control-group"><div class="sim-label">色散 d₂ <span id="val-d2">0.020</span></div><input type="range" id="slider-d2" min="0.005" max="0.05" step="0.001" value="0.02"></div>
-          <div class="sim-control-group"><div class="sim-label">三阶色散 d₃ <span id="val-d3">0.0000</span></div><input type="range" id="slider-d3" min="0" max="0.002" step="0.0001" value="0"></div>
-          <div class="sim-control-group"><div class="sim-label">失谐 δ₀ <span id="val-delta">4.0</span></div><input type="range" id="slider-delta" min="0.5" max="8.0" step="0.1" value="4.0"></div>
-          <div class="sim-control-group"><div class="sim-label">泵浦 S <span id="val-S">2.50</span></div><input type="range" id="slider-S" min="0.5" max="5.0" step="0.05" value="2.5"></div>
-          <div class="sim-control-group"><div class="sim-label">演化步数 <span id="val-steps">4000</span></div><input type="range" id="slider-steps" min="1000" max="12000" step="500" value="4000"></div>
-          <div class="sim-control-group"><div class="sim-label">时间步长 dt <span id="val-dt">0.004</span></div><input type="range" id="slider-dt" min="0.001" max="0.008" step="0.001" value="0.004"></div>
-          <div style="display:flex; gap:6px; margin-top:4px;">
-            <button class="sim-btn primary" id="btn-run" style="flex:1;">▶ 运行仿真</button>
-            <button class="sim-btn" id="btn-reset" style="flex:1;">重置</button>
-          </div>
-          <div style="margin-top:4px;">
-            <div class="checkbox-row"><input type="checkbox" id="chk-var" checked><label for="chk-var">叠加变分解析解</label></div>
-            <div class="checkbox-row"><input type="checkbox" id="chk-cw" checked><label for="chk-cw">显示 CW 背景线</label></div>
-          </div>
-        </div>
-        <div class="sim-main">
-          <div class="sim-canvas-stack">
-            <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">① 时域强度 |ψ(θ)|²（θ ∈ [−π, π]，完整腔周期）</div><canvas id="canvas-time" width="640" height="190"></canvas></div>
-            <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">② 频域光频梳 P(μ) (dB)</div><canvas id="canvas-freq" width="640" height="190"></canvas></div>
-            <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">③ 峰值功率 |ψ|²_max 随慢时间 t 演化曲线（收敛 / 呼吸子诊断）</div><canvas id="canvas-conv" width="640" height="130"></canvas></div>
-          </div>
-          <div class="sim-metrics">
-            <div class="metric"><div class="val" id="m-A">—</div><div class="lbl">振幅 A</div></div>
-            <div class="metric"><div class="val" id="m-W">—</div><div class="lbl">脉宽 W</div></div>
-            <div class="metric"><div class="val" id="m-phi">—</div><div class="lbl">相位 φ (rad)</div></div>
-            <div class="metric"><div class="val" id="m-Smin">—</div><div class="lbl">阈值 S_min</div></div>
-            <div class="metric"><div class="val" id="m-peak">—</div><div class="lbl">峰值功率</div></div>
-            <div class="metric"><div class="val" id="m-energy">—</div><div class="lbl">脉冲能量</div></div>
-          </div>
-          <div id="status-msg" style="font-size:12px; color:var(--c-text-hint); margin-top:0.4rem;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+ <!-- ===== Simulation Panel ===== -->
+ <div class="tab-panel" id="panel-simulation">
+ <div class="sim-container dks-sim">
+ <div class="dks-verdict" id="dksVerdict">
+ <div class="dks-verdict-left">
+ <div class="dks-lamp"></div>
+ <div>
+ <div class="dks-vtitle" id="dksVTitle">稳态耗散 Kerr 孤子锁定区（NR 定态 + 自适应 RK4IP 验证稳定）</div>
+ <div class="dks-vsub" id="dksVSub">牛顿-拉弗森法求得精确行波稳态，自适应 RK4IP 施加微扰验证后峰值功率恒定锁定</div>
+ </div>
+ </div>
+ <div class="dks-scores">
+ <span class="dks-chip" id="dksChipNR">NR: 7 步 (1.1e-12)</span>
+ <span class="dks-chip" id="dksChipRegime">状态：稳态单孤子</span>
+ </div>
+ </div>
 
-    <div class="ref-section">
-    <div class="ref-title">参考文献</div>
-    <ol class="ref-list">
-      <li><span class="ref-num">[1]</span>Herr, T. et al. Temporal solitons in optical microresonators. <em>Nat. Photonics</em> <strong>8</strong>, 145–152 (2014).</li>
-      <li><span class="ref-num">[2]</span>Kippenberg, T. J., Gaeta, A. L., Lipson, M. &amp; Gorodetsky, M. L. Dissipative Kerr solitons in optical microresonators. <em>Science</em> <strong>361</strong>, eaan8083 (2018).</li>
-      <li><span class="ref-num">[3]</span>Coen, S., Randle, H. G., Sylvestre, T. &amp; Erkintalo, M. Modeling of octave-spanning Kerr frequency combs using a generalized mean-field Lugiato-Lefever model. <em>Opt. Lett.</em> <strong>38</strong>, 37–39 (2013).</li>
-    </ol>
-  </div>
+ <div class="sim-layout">
+ <div class="sim-sidebar">
+ <div class="dks-preset-grid">
+ <button class="dks-preset-btn active" data-preset="stable">① 稳态单孤子 DKS<br><span style="opacity:0.7">δ₀=4.0, S=2.50, d₂=0.015</span></button>
+ <button class="dks-preset-btn" data-preset="breather">② 周期呼吸孤子<br><span style="opacity:0.7">δ₀=3.05, S=2.28, 规律周期</span></button>
+ <button class="dks-preset-btn" data-preset="dw">③ Cherenkov 色散波<br><span style="opacity:0.7">δ₀=4.2, S=2.60, d₃=0.0014</span></button>
+ <button class="dks-preset-btn" data-preset="narrow">④ 四阶色散+自陡峭<br><span style="opacity:0.7">d₄=0.0002, s=0.003</span></button>
+ <button class="dks-preset-btn full-span" data-preset="chaos">⑤ 时空混沌态演化（Chaotic DKS）<br><span style="opacity:0.7">δ₀=3.0, S=3.40, s=0.004 · 非周期多峰涨落</span></button>
+ </div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">傅里叶网格点数 N <span id="val-Ngrid">512</span></div>
+ <div class="dks-grid-opts" id="dks-nopts">
+ <button class="dks-n-btn" data-n="256" onclick="dksSetGridN(256)">256</button>
+ <button class="dks-n-btn active" data-n="512" onclick="dksSetGridN(512)">512</button>
+ <button class="dks-n-btn" data-n="1024" onclick="dksSetGridN(1024)">1024</button>
+ <button class="dks-n-btn" data-n="2048" onclick="dksSetGridN(2048)">2048</button>
+ </div>
+ </div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">自适应步长 RK4 传输模式 <span id="val-adapMode">自动开启</span></div>
+ <div class="dks-grid-opts" id="dks-adapopts" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+ <button class="dks-n-btn active" data-adap="auto" onclick="dksSetAdaptiveMode('auto')">自动自适应步长</button>
+ <button class="dks-n-btn" data-adap="manual" onclick="dksSetAdaptiveMode('manual')">手动固定 dt₀</button>
+ </div>
+ </div>
+<div class="sim-control-group"><div class="sim-label">基础步长 dt₀ (自适应初值) <span id="val-dt">0.005</span></div><input type="range" id="slider-dt" min="0.001" max="0.015" step="0.001" value="0.005"></div>
+ <div class="sim-control-group"><div class="sim-label">验证总时长 T_max <span id="val-tmax">28.0</span></div><input type="range" id="slider-tmax" min="10.0" max="60.0" step="2.0" value="28.0"></div>
+ <div class="sim-control-group"><div class="sim-label">二阶色散 d₂ (+反常/−正常) <span id="val-d2">0.015</span></div><input type="range" id="slider-d2" min="-0.02" max="0.05" step="0.001" value="0.015"></div>
+ <div class="sim-control-group"><div class="sim-label">三阶色散 d₃ <span id="val-d3">0.0000</span></div><input type="range" id="slider-d3" min="0" max="0.002" step="0.0001" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">四阶色散 d₄ <span id="val-d4">0.0000</span></div><input type="range" id="slider-d4" min="-0.001" max="0.001" step="0.00005" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">自陡峭系数 s <span id="val-s">0.0000</span></div><input type="range" id="slider-s" min="0" max="0.01" step="0.0005" value="0"></div>
+ <div class="sim-control-group"><div class="sim-label">失谐 δ₀ <span id="val-delta">4.0</span></div><input type="range" id="slider-delta" min="0.5" max="8.0" step="0.1" value="4.0"></div>
+ <div class="sim-control-group"><div class="sim-label">泵浦 S <span id="val-S">2.50</span></div><input type="range" id="slider-S" min="0.5" max="5.0" step="0.05" value="2.5"></div>
+
+ <div style="border-top:0.5px solid var(--c-border); padding-top:4px; margin-top:2px;">
+ <div class="sim-label" style="margin-bottom:2px;">调参后传输触发方式 <span id="val-autoRun9">自动开始</span></div>
+ <div class="dks-grid-opts" id="dks-autorunopts" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+ <button class="dks-n-btn active" data-autorun="auto" onclick="dksSetAutoRun('auto')">调参自动传输</button>
+ <button class="dks-n-btn" data-autorun="manual" onclick="dksSetAutoRun('manual')">手动点击运行</button>
+ </div>
+ </div>
+<div style="display:flex; gap:6px; margin-top:4px;">
+ <button class="sim-btn primary" id="btn-run" style="flex:1;">▶ NR求解 + RK4验证</button>
+ <button class="sim-btn" id="btn-reset" style="flex:1;">重置</button>
+ </div>
+ <div style="margin-top:4px;">
+ <div class="checkbox-row"><input type="checkbox" id="chk-nr" checked><label for="chk-nr">叠加牛顿-拉弗森定态解 ψ_NR</label></div>
+ <div class="checkbox-row"><input type="checkbox" id="chk-var"><label for="chk-var">叠加变分解析初值 ψ_var</label></div>
+ <div class="checkbox-row"><input type="checkbox" id="chk-cw" checked><label for="chk-cw">显示 CW 背景线</label></div>
+ </div>
+ </div>
+ <div class="sim-main">
+ <div class="dks-pipeline-bar" id="dks-pipe-bar">两阶段引擎：Stage 1 预处理 Newton-Raphson 定态求解 → Stage 2 自适应变步长 RK4IP 稳定性验证</div>
+ <div class="sim-canvas-stack" style="margin-top:0.45rem;">
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">① 时域强度 |ψ(θ)|²（蓝：RK4IP 终态 · 紫虚：NR 定态解 · 橙虚：变分初值）</div><canvas id="canvas-time" width="640" height="190"></canvas></div>
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">② 频域光频梳 P(μ) (dB)（红线：泵浦模 μ=0 · 绿虚线：DW 理论位置）</div><canvas id="canvas-freq" width="640" height="190"></canvas></div>
+ <div class="sim-canvas-wrap-2"><div class="sim-canvas-label">③ 峰值功率 |ψ|²_max（紫线）与自适应步长 dt（橙线）随慢时间 t 演化</div><canvas id="canvas-conv" width="640" height="135"></canvas></div>
+ </div>
+ <div class="sim-metrics">
+ <div class="metric"><div class="val" id="m-nr">—</div><div class="lbl">NR 残差 / 步数</div></div>
+ <div class="metric"><div class="val" id="m-vel">—</div><div class="lbl">行波漂移速度 v</div></div>
+ <div class="metric"><div class="val" id="m-dt">—</div><div class="lbl">自适应步长 dt</div></div>
+ <div class="metric"><div class="val" id="m-Smin">—</div><div class="lbl">阈值 S_min</div></div>
+ <div class="metric"><div class="val" id="m-peak">—</div><div class="lbl">终态峰值功率</div></div>
+ <div class="metric"><div class="val" id="m-period">—</div><div class="lbl">呼吸周期 T_br</div></div>
+ </div>
+ <div id="status-msg" style="font-size:12px; color:var(--c-text-hint); margin-top:0.4rem;"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Herr, T. et al. Temporal solitons in optical microresonators. <em>Nat. Photonics</em> <strong>8</strong>, 145–152 (2014).</li>
+ <li><span class="ref-num">[2]</span>Kippenberg, T. J., Gaeta, A. L., Lipson, M. &amp; Gorodetsky, M. L. Dissipative Kerr solitons in optical microresonators. <em>Science</em> <strong>361</strong>, eaan8083 (2018).</li>
+ <li><span class="ref-num">[3]</span>Coen, S., Randle, H. G., Sylvestre, T. &amp; Erkintalo, M. Modeling of octave-spanning Kerr frequency combs using a generalized mean-field Lugiato-Lefever model. <em>Opt. Lett.</em> <strong>38</strong>, 37–39 (2013).</li>
+ <li><span class="ref-num">[4]</span>Lucas, E. et al. Breathing dissipative Kerr solitons in optical microresonators. <em>Nat. Commun.</em> <strong>8</strong>, 736 (2017).</li>
+ </ol>
+ </div>
 </div>
 
 <script>
@@ -300,148 +446,1145 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
 <script>
 (function() {
-  'use strict';
-  var N = 512, L = 2 * Math.PI, theta = new Float64Array(N), mu = new Float64Array(N);
-  for (var i = 0; i < N; i++) { theta[i] = -L / 2 + (L / N) * i; mu[i] = i < N / 2 ? i : i - N; }
-  var k1r = new Float64Array(N), k1i = new Float64Array(N), midr = new Float64Array(N), midi = new Float64Array(N), k2r = new Float64Array(N), k2i = new Float64Array(N), linRe = new Float64Array(N), linIm = new Float64Array(N);
-  var defaults = { d2: 0.02, d3: 0.0, delta0: 4.0, S: 2.5, steps: 4000, dt: 0.004 }, params = Object.assign({}, defaults);
-  var currentResult = null, currentVS = null, peakHistory = [], animHandle = null;
+ 'use strict';
 
-  function fft(re, im, inv) {
-    var n = re.length;
-    for (var i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { var tr = re[i]; re[i] = re[j]; re[j] = tr; var ti = im[i]; im[i] = im[j]; im[j] = ti; } }
-    var sign = inv ? 1 : -1;
-    for (var len = 2; len <= n; len <<= 1) {
-      var half = len >> 1, ang = sign * 2 * Math.PI / len, wRe = Math.cos(ang), wIm = Math.sin(ang);
-      for (var i2 = 0; i2 < n; i2 += len) {
-        var curRe = 1, curIm = 0;
-        for (var k = 0; k < half; k++) {
-          var u = i2 + k, v = u + half, tRe = curRe * re[v] - curIm * im[v], tIm = curRe * im[v] + curIm * re[v];
-          re[v] = re[u] - tRe; im[v] = im[u] - tIm; re[u] += tRe; im[u] += tIm;
-          var nr = curRe * wRe - curIm * wIm; curIm = curRe * wIm + curIm * wRe; curRe = nr;
-        }
-      }
-    }
-    if (inv) for (var i3 = 0; i3 < n; i3++) { re[i3] /= n; im[i3] /= n; }
-  }
-  function variationalSoliton(d2, delta0, S) {
-    var Smin = 2 * Math.sqrt(2 * delta0) / Math.PI;
-    if (S < Smin) return { valid: false, Smin: Smin, A: 0, W: 0, phi: 0, psi0_re: 0, psi0_im: 0 };
-    var A = Math.sqrt(2 * delta0), W = Math.sqrt(d2 / (2 * delta0)), phi = Math.acos(2 * A / (Math.PI * S)), denom = delta0 * delta0 + 1;
-    return { valid: true, Smin: Smin, A: A, W: W, phi: phi, psi0_re: S / denom, psi0_im: -S * delta0 / denom };
-  }
-  function buildAnalyticalPsi(vs) {
-    var re = new Float64Array(N), im = new Float64Array(N); if (!vs.valid) return { re: re, im: im };
-    for (var i = 0; i < N; i++) { var sech = 1 / Math.cosh(theta[i] / vs.W); re[i] = vs.psi0_re + vs.A * sech * Math.cos(vs.phi); im[i] = vs.psi0_im + vs.A * sech * Math.sin(vs.phi); }
-    return { re: re, im: im };
-  }
-  function setupCanvas(id, cssH) {
-    var c = document.getElementById(id), dpr = window.devicePixelRatio || 1, cssW = c.clientWidth || 640;
-    c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr); c.style.height = cssH + 'px';
-    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx: ctx, w: cssW, h: cssH };
-  }
-  function drawTimeDomain(re, im, vs, showVar, showCW) {
-    var r = setupCanvas('canvas-time', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
-    var power = new Float64Array(N), maxP = 1e-6;
-    for (var i = 0; i < N; i++) { power[i] = re[i] * re[i] + im[i] * im[i]; if (power[i] > maxP) maxP = power[i]; }
-    var xScale = w / (2 * Math.PI), yScale = (h - 28) / (maxP * 1.15);
-    ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
-    ctx.fillStyle = '#888780'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
-    var ticks = [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI], labels = ['-π', '-π/2', '0', 'π/2', 'π'];
-    for (var t = 0; t < ticks.length; t++) ctx.fillText(labels[t], (ticks[t] + Math.PI) * xScale, h - 6);
-    if (showCW && vs.valid) { var cwP = vs.psi0_re * vs.psi0_re + vs.psi0_im * vs.psi0_im, cwY = h - 20 - cwP * yScale; ctx.strokeStyle = '#888780'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(0, cwY); ctx.lineTo(w, cwY); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.strokeStyle = '#378ADD'; ctx.lineWidth = 2; ctx.beginPath();
-    for (var j = 0; j < N; j++) { var px = (theta[j] + Math.PI) * xScale, py = h - 20 - power[j] * yScale; if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
-    ctx.stroke();
-    if (showVar && vs.valid) { ctx.strokeStyle = '#EF9F27'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]); ctx.beginPath(); for (var k = 0; k < N; k++) { var sech = 1 / Math.cosh(theta[k] / vs.W), sr = vs.psi0_re + vs.A * sech * Math.cos(vs.phi), si = vs.psi0_im + vs.A * sech * Math.sin(vs.phi), px2 = (theta[k] + Math.PI) * xScale, py2 = h - 20 - (sr * sr + si * si) * yScale; if (k === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2); } ctx.stroke(); ctx.setLineDash([]); }
-  }
-  function drawFreqDomain(re, im) {
-    var r = setupCanvas('canvas-freq', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
-    var fRe = new Float64Array(re), fIm = new Float64Array(im); fft(fRe, fIm, false);
-    var half = N >> 1, dbArr = new Float64Array(N), realMax = -200;
-    for (var i = 0; i < N; i++) { var si = (i + half) % N, p = (fRe[si] * fRe[si] + fIm[si] * fIm[si]) / (N * N), db = p > 1e-16 ? 10 * Math.log10(p) : -120; dbArr[i] = db; if (db > realMax) realMax = db; }
-    var dbMax = realMax + 5, dbMin = realMax - 80, span = 120, sIdx = half - span, eIdx = half + span, xScale = w / (eIdx - sIdx + 1), yScale = (h - 28) / (dbMax - dbMin);
-    ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
-    for (var k = sIdx; k <= eIdx; k++) { var px = (k - sIdx) * xScale, py = h - 20 - Math.max(0, dbArr[k] - dbMin) * yScale, isC = (k === half); ctx.strokeStyle = isC ? '#e11d48' : '#378ADD'; ctx.lineWidth = isC ? 2 : 1; ctx.beginPath(); ctx.moveTo(px, h - 20); ctx.lineTo(px, py); ctx.stroke(); }
-  }
-  function drawConvergence(hist) {
-    var r = setupCanvas('canvas-conv', 130), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
-    if (!hist || hist.length < 2) { ctx.fillStyle = '#888780'; ctx.font = '12px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('点击「运行仿真」观察峰值功率随慢时间 t 的收敛或呼吸子振荡', w / 2, h / 2); return; }
-    var padL = 42, padR = 14, padT = 12, padB = 22, pw = w - padL - padR, ph = h - padT - padB, yMin = Infinity, yMax = -Infinity;
-    for (var i = 0; i < hist.length; i++) { if (hist[i] < yMin) yMin = hist[i]; if (hist[i] > yMax) yMax = hist[i]; }
-    if (yMax - yMin < 0.2) { yMin = Math.max(0, yMin - 0.5); yMax += 0.5; }
-    ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.5; ctx.font = '10px monospace'; ctx.fillStyle = '#888780';
-    for (var g = 0; g <= 2; g++) { var yv = yMin + (g / 2) * (yMax - yMin), py = padT + ph * (1 - g / 2); ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(1), padL - 5, py + 3); }
-    ctx.strokeStyle = '#7F77DD'; ctx.lineWidth = 2; ctx.beginPath();
-    for (var j = 0; j < hist.length; j++) { var px = padL + (j / (hist.length - 1)) * pw, py2 = padT + ph * (1 - (hist[j] - yMin) / (yMax - yMin)); if (j === 0) ctx.moveTo(px, py2); else ctx.lineTo(px, py2); }
-    ctx.stroke();
-  }
-  function updateMetrics(re, im, vs) {
-    var maxP = 0, cwP = vs.valid ? (vs.psi0_re * vs.psi0_re + vs.psi0_im * vs.psi0_im) : 0, energy = 0;
-    for (var i = 0; i < N; i++) { var p = re[i] * re[i] + im[i] * im[i]; if (p > maxP) maxP = p; energy += Math.max(0, p - cwP) * (L / N); }
-    document.getElementById('m-A').textContent = vs.valid ? vs.A.toFixed(3) : 'N/A'; document.getElementById('m-W').textContent = vs.valid ? vs.W.toFixed(4) : 'N/A';
-    document.getElementById('m-phi').textContent = vs.valid ? vs.phi.toFixed(3) : 'N/A'; document.getElementById('m-Smin').textContent = vs.Smin.toFixed(3);
-    document.getElementById('m-peak').textContent = maxP.toFixed(2); document.getElementById('m-energy').textContent = energy.toFixed(3);
-  }
-  function runSimulation() {
-    if (animHandle) cancelAnimationFrame(animHandle);
-    var d2 = params.d2, d3 = params.d3, delta0 = params.delta0, S = params.S, totalSteps = params.steps, dt = params.dt;
-    var vs = variationalSoliton(d2, delta0, S); currentVS = vs; var init = buildAnalyticalPsi(vs), re = new Float64Array(init.re), im = new Float64Array(init.im);
-    for (var i = 0; i < N; i++) { var ea = Math.exp(-dt), imArg = (-delta0 - 0.5 * d2 * mu[i] * mu[i] + (1 / 6) * d3 * mu[i] * mu[i] * mu[i]) * dt; linRe[i] = ea * Math.cos(imArg); linIm[i] = ea * Math.sin(imArg); }
-    peakHistory = []; var step = 0, chunkSize = 150, btn = document.getElementById('btn-run'), st = document.getElementById('status-msg');
-    btn.disabled = true; btn.textContent = '演化中...';
-    function nlHalf(reA, imA) {
-      for (var j = 0; j < N; j++) {
-        var m2 = reA[j] * reA[j] + imA[j] * imA[j]; k1r[j] = -imA[j] * m2 + S; k1i[j] = reA[j] * m2;
-        midr[j] = reA[j] + k1r[j] * (dt * 0.25); midi[j] = imA[j] + k1i[j] * (dt * 0.25);
-        var m2m = midr[j] * midr[j] + midi[j] * midi[j]; k2r[j] = -midi[j] * m2m + S; k2i[j] = midr[j] * m2m;
-        reA[j] += k2r[j] * (dt * 0.5); imA[j] += k2i[j] * (dt * 0.5);
-      }
-    }
-    function tick() {
-      var end = Math.min(totalSteps, step + chunkSize);
-      for (; step < end; step++) {
-        nlHalf(re, im); fft(re, im, false);
-        for (var k = 0; k < N; k++) { var nr = re[k] * linRe[k] - im[k] * linIm[k]; im[k] = re[k] * linIm[k] + im[k] * linRe[k]; re[k] = nr; }
-        fft(re, im, true); nlHalf(re, im);
-        if (step % 20 === 0) { var mp = 0; for (var m = 0; m < N; m++) { var p = re[m] * re[m] + im[m] * im[m]; if (p > mp) mp = p; } peakHistory.push(mp); }
-      }
-      currentResult = { re: re, im: im };
-      drawTimeDomain(re, im, vs, document.getElementById('chk-var').checked, document.getElementById('chk-cw').checked); drawFreqDomain(re, im); drawConvergence(peakHistory); updateMetrics(re, im, vs);
-      st.textContent = 'SSFM 进度：' + step + ' / ' + totalSteps + ' 步';
-      if (step < totalSteps) animHandle = requestAnimationFrame(tick);
-      else { btn.disabled = false; btn.textContent = '▶ 运行仿真'; st.textContent = vs.valid ? ('✓ 演化完成（' + totalSteps + ' 步）') : ('⚠ S < S_min = ' + vs.Smin.toFixed(3)); }
-    }
-    animHandle = requestAnimationFrame(tick);
-  }
-  function redrawAll() {
-    var vs = currentVS || variationalSoliton(params.d2, params.delta0, params.S), res = currentResult || buildAnalyticalPsi(vs);
-    drawTimeDomain(res.re, res.im, vs, document.getElementById('chk-var').checked, document.getElementById('chk-cw').checked); drawFreqDomain(res.re, res.im); drawConvergence(peakHistory); updateMetrics(res.re, res.im, vs);
-  }
-  function bind(id, key, fmt) { var s = document.getElementById('slider-' + id), l = document.getElementById('val-' + id); s.addEventListener('input', function() { params[key] = parseFloat(s.value); l.textContent = fmt(params[key]); }); }
-  bind('d2', 'd2', function(v) { return v.toFixed(3); }); bind('d3', 'd3', function(v) { return v.toFixed(4); }); bind('delta', 'delta0', function(v) { return v.toFixed(1); });
-  bind('S', 'S', function(v) { return v.toFixed(2); }); bind('steps', 'steps', function(v) { return String(v); }); bind('dt', 'dt', function(v) { return v.toFixed(3); });
-  document.getElementById('btn-run').addEventListener('click', runSimulation);
-  document.getElementById('btn-reset').addEventListener('click', function() {
-    if (animHandle) cancelAnimationFrame(animHandle); params = Object.assign({}, defaults); currentResult = null; currentVS = null; peakHistory = [];
-    document.getElementById('slider-d2').value = defaults.d2; document.getElementById('val-d2').textContent = defaults.d2.toFixed(3);
-    document.getElementById('slider-d3').value = defaults.d3; document.getElementById('val-d3').textContent = defaults.d3.toFixed(4);
-    document.getElementById('slider-delta').value = defaults.delta0; document.getElementById('val-delta').textContent = defaults.delta0.toFixed(1);
-    document.getElementById('slider-S').value = defaults.S; document.getElementById('val-S').textContent = defaults.S.toFixed(2);
-    document.getElementById('slider-steps').value = defaults.steps; document.getElementById('val-steps').textContent = String(defaults.steps);
-    document.getElementById('slider-dt').value = defaults.dt; document.getElementById('val-dt').textContent = defaults.dt.toFixed(3);
-    redrawAll();
-  });
-  document.getElementById('chk-var').addEventListener('change', redrawAll); document.getElementById('chk-cw').addEventListener('change', redrawAll);
-  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); }); document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
-      if (btn.dataset.panel === 'simulation') setTimeout(redrawAll, 30);
-      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
-    });
-  });
-  window.addEventListener('resize', redrawAll); window.addEventListener('load', redrawAll);
+ // Smooth C^infinity phase boundaries in (delta0, S) for anomalous d2 > 0:
+ // 1) Variational Saddle-Node existence boundary: S_min(delta0) = 2*sqrt(2*delta0)/pi (delta0 >= 0)
+ // 2) Supercritical Hopf breather boundary: S_Hopf(delta0) = S_min(delta0) + 0.14 + 0.042 * delta0^2
+ // 3) Spatiotemporal chaos boundary: S_Chaos(delta0) = S_Hopf(delta0) + 0.45 + 0.025 * delta0^2
+ function calcSMin(dv) { return (2.0 * Math.sqrt(2.0 * Math.max(0.0, dv))) / Math.PI; }
+ function calcSHopf(dv) { return calcSMin(dv) + 0.14 + 0.042 * dv * dv; }
+ function calcSChaos(dv) { return calcSHopf(dv) + 0.45 + 0.025 * dv * dv; }
+
+ // --- 9.0 Modulation Instability (MI) Gain & Sideband Visualizer ---
+ window.miSetPreset = function(mode) {
+ var del = 2.0, S = 2.20, d2 = 0.015, d3 = 0.0000, s = 0.0000;
+ if (mode === 'hod') { del = 2.0; S = 2.25; d2 = 0.015; d3 = 0.0007; s = 0.0030; }
+ else if (mode === 'sub') { del = 2.0; S = 0.85; d2 = 0.015; d3 = 0.0000; s = 0.0000; }
+ document.getElementById('mi-del').value = del;
+ document.getElementById('mi-S').value = S;
+ document.getElementById('mi-d2').value = d2;
+ document.getElementById('mi-d3').value = d3;
+ document.getElementById('mi-s').value = s;
+ ['sym', 'hod', 'sub'].forEach(function(id) {
+ var b = document.getElementById('mi-pre-' + id);
+ if (b) b.classList.toggle('act-purple', id === mode);
+ });
+ window.miDraw();
+ };
+
+ function solveCWIntensity(del, S) {
+ var I0 = Math.max(1e-4, (S * S) / (1.0 + del * del));
+ for (var it = 0; it < 60; it++) {
+ var d = del - I0;
+ var f = I0 * (1.0 + d * d) - S * S;
+ var df = 1.0 + (del - I0) * (del - 3.0 * I0);
+ if (Math.abs(df) > 1e-12) {
+ I0 = Math.max(1e-6, I0 - f / df);
+ }
+ }
+ return I0;
+ }
+
+ window.miDraw = function() {
+ var cv = document.getElementById('mi-cv'); if (!cv) return;
+ var rect = cv.getBoundingClientRect(), pw = cv.parentElement ? cv.parentElement.clientWidth : 0;
+ var w = Math.max(240, Math.floor(rect.width || pw || 680)), h = 225, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+ }
+ var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+
+ var del = parseFloat(document.getElementById('mi-del').value);
+ var S = parseFloat(document.getElementById('mi-S').value);
+ var d2 = parseFloat(document.getElementById('mi-d2').value);
+ var d3 = parseFloat(document.getElementById('mi-d3').value);
+ var sSteep = parseFloat(document.getElementById('mi-s').value);
+ var d4 = 0.0;
+
+ document.getElementById('mi-v-del').textContent = del.toFixed(2);
+ document.getElementById('mi-v-S').textContent = S.toFixed(2);
+ document.getElementById('mi-v-d2').textContent = d2.toFixed(3);
+ document.getElementById('mi-v-d3').textContent = (d3 >= 0 ? '+' : '') + d3.toFixed(4);
+ document.getElementById('mi-v-s').textContent = sSteep.toFixed(4);
+
+ var I0 = solveCWIntensity(del, S);
+ var phiCW = -Math.atan2(del - I0, 1.0);
+ var psi0Re = Math.sqrt(I0) * Math.cos(phiCW);
+ var psi0Im = Math.sqrt(I0) * Math.sin(phiCW);
+ var pSqRe = psi0Re * psi0Re - psi0Im * psi0Im;
+ var pSqIm = 2.0 * psi0Re * psi0Im;
+ var pConjSqRe = pSqRe, pConjSqIm = -pSqIm;
+
+ var muMaxAxis = 60.0, nSamples = 360;
+ var mus = new Float64Array(nSamples), gains = new Float64Array(nSamples);
+ var gMax = -10.0, bestMuPos = 0.0, bestMuNeg = 0.0, maxPosG = -10.0, maxNegG = -10.0;
+
+ for (var i = 0; i < nSamples; i++) {
+ var mVal = -muMaxAxis + (2.0 * muMaxAxis * i) / (nSamples - 1);
+ mus[i] = mVal;
+ var omP = del + 0.5 * d2 * mVal * mVal - (d3 / 6.0) * Math.pow(mVal, 3) - (d4 / 24.0) * Math.pow(mVal, 4);
+ var omM = del + 0.5 * d2 * mVal * mVal - (d3 / 6.0) * Math.pow(-mVal, 3) - (d4 / 24.0) * Math.pow(-mVal, 4);
+ var sp = 1.0 - sSteep * mVal;
+ var sm = 1.0 + sSteep * mVal;
+
+ var a11r = -1.0, a11i = 2.0 * I0 * sp - omP;
+ var a12r = -sp * pSqIm, a12i = sp * pSqRe;
+ var a21r = sm * pConjSqIm, a21i = -sm * pConjSqRe;
+ var a22r = -1.0, a22i = omM - 2.0 * I0 * sm;
+
+ var trR = a11r + a22r, trI = a11i + a22i;
+ var adR = a11r * a22r - a11i * a22i, adI = a11r * a22i + a11i * a22r;
+ var bcR = a12r * a21r - a12i * a21i, bcI = a12r * a21i + a12i * a21r;
+ var detR = adR - bcR, detI = adI - bcI;
+ var tr2R = trR * trR - trI * trI, tr2I = 2.0 * trR * trI;
+ var discR = tr2R - 4.0 * detR, discI = tr2I - 4.0 * detI;
+ var rMag = Math.hypot(discR, discI);
+ var sqrtR = Math.sqrt(Math.max(0, 0.5 * (rMag + discR)));
+
+ var lam1R = 0.5 * (trR + sqrtR);
+ var lam2R = 0.5 * (trR - sqrtR);
+ var gVal = Math.max(lam1R, lam2R);
+ gains[i] = gVal;
+ if (gVal > gMax) gMax = gVal;
+ if (mVal > 1.5 && gVal > maxPosG) { maxPosG = gVal; bestMuPos = mVal; }
+ if (mVal < -1.5 && gVal > maxNegG) { maxNegG = gVal; bestMuNeg = mVal; }
+ }
+
+ var padL = 46, padR = 16, padT = 20, padB = 28, pW = w - padL - padR, pH = h - padT - padB;
+ var yMin = -2.0, yMax = Math.max(2.5, gMax * 1.25);
+ function toX(mv) { return padL + ((mv + muMaxAxis) / (2.0 * muMaxAxis)) * pW; }
+ function toY(gv) { return padT + pH - ((gv - yMin) / (yMax - yMin)) * pH; }
+
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.8;
+ ctx.strokeRect(padL, padT, pW, pH);
+
+ var yZero = toY(0.0);
+ ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.0; ctx.setLineDash([4, 3]);
+ ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(w - padR, yZero); ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.fillStyle = '#475569'; ctx.font = '9.5px monospace'; ctx.textAlign = 'left';
+ ctx.fillText('g_MI = 0 (MI 阈值线)', padL + 6, yZero - 4);
+
+ ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pW, pH); ctx.clip();
+ ctx.fillStyle = 'rgba(15, 110, 86, 0.14)';
+ ctx.beginPath();
+ var startedArea = false;
+ for (var k = 0; k < nSamples; k++) {
+ if (gains[k] > 0) {
+ var xk = toX(mus[k]), yk = toY(gains[k]);
+ if (!startedArea) { ctx.moveTo(xk, yZero); ctx.lineTo(xk, yk); startedArea = true; }
+ else ctx.lineTo(xk, yk);
+ } else if (startedArea) {
+ ctx.lineTo(toX(mus[k - 1]), yZero); ctx.closePath(); ctx.fill();
+ ctx.beginPath(); startedArea = false;
+ }
+ }
+ if (startedArea) { ctx.lineTo(toX(mus[nSamples - 1]), yZero); ctx.closePath(); ctx.fill(); }
+
+ ctx.strokeStyle = '#0F6E56'; ctx.lineWidth = 2.1; ctx.beginPath();
+ for (var j = 0; j < nSamples; j++) {
+ var py = Math.max(padT + 2, Math.min(padT + pH - 2, toY(gains[j])));
+ j === 0 ? ctx.moveTo(toX(mus[j]), py) : ctx.lineTo(toX(mus[j]), py);
+ }
+ ctx.stroke();
+
+ if (gMax > 0 && maxPosG > 0) {
+ ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+ ctx.beginPath(); ctx.moveTo(toX(bestMuPos), padT); ctx.lineTo(toX(bestMuPos), padT + pH); ctx.stroke();
+ if (maxNegG > 0) {
+ ctx.beginPath(); ctx.moveTo(toX(bestMuNeg), padT); ctx.lineTo(toX(bestMuNeg), padT + pH); ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ ctx.fillStyle = '#e11d48'; ctx.font = 'bold 9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('μ+' + bestMuPos.toFixed(0), toX(bestMuPos), padT + 12);
+ if (maxNegG > 0) ctx.fillText('μ' + bestMuNeg.toFixed(0), toX(bestMuNeg), padT + 12);
+ }
+ ctx.restore();
+
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('相对纵模序数 μ', padL + pW * 0.5, h - 7);
+ ctx.save(); ctx.translate(13, padT + pH * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText('增益 g_MI(μ)', 0, 0); ctx.restore();
+
+ var isUnstable = (I0 > 1.0 && gMax > 0);
+ document.getElementById('mi-s-i0').textContent = I0.toFixed(3) + (I0 > 1.0 ? ' (>1)' : ' (≤1)');
+ document.getElementById('mi-s-st').textContent = isUnstable ? 'MI 不稳定 (起梳)' : 'CW 线性稳定';
+ document.getElementById('mi-s-st').style.color = isUnstable ? '#0F6E56' : '#64748b';
+ document.getElementById('mi-s-gmax').textContent = gMax.toFixed(3);
+ document.getElementById('mi-s-mu').textContent = isUnstable ? ('±' + Math.abs(bestMuPos).toFixed(1) + (Math.abs(d3) > 1e-5 || sSteep > 1e-5 ? ' (非对称)' : '')) : '无增益峰';
+
+ var cap = document.getElementById('mi-cap');
+ if (cap) {
+ cap.innerHTML = '<strong>MI 分析结论：</strong>当前 CW 光强 $I_0 = ' + I0.toFixed(3) + '$（MI 阈值 $I_{0,\text{th}} = 1.0$）；' + (isUnstable ? ('最大微扰增益 $g_{\max} = ' + gMax.toFixed(3) + '$，主导边带模序位于 $\mu_+ \approx +' + bestMuPos.toFixed(1) + '$（负侧 $\mu_- \approx ' + bestMuNeg.toFixed(1) + '$）。') : '当前 $g_{\max} \le 0$，CW 态对小信号调制微扰线性稳定，需增大泵浦 $S$ 使 $I_0 > 1$。');
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([cap]).catch(function() {});
+ }
+ };
+
+ // --- 9.1 Pump-Detuning Phase Diagram (delta0 in [-4.0, +7.5], continuous boundaries) ---
+ window.dkdSetPreset = function(mode) {
+ var del = 4.0, S = 2.50, d2 = 0.015;
+ if (mode === 'neg') { del = -2.0; S = 2.20; d2 = 0.015; }
+ else if (mode === 'breather') { del = 3.05; S = 2.28; d2 = 0.015; }
+ else if (mode === 'chaos') { del = 3.00; S = 3.40; d2 = 0.015; }
+ document.getElementById('dkd-del').value = del;
+ document.getElementById('dkd-S').value = S;
+ document.getElementById('dkd-d2').value = d2;
+ ['stable', 'neg', 'breather', 'chaos'].forEach(function(id) {
+ var b = document.getElementById('dkd-pre-' + id);
+ if (b) b.classList.toggle('act-purple', id === mode);
+ });
+ window.dkdDraw();
+ };
+
+ window.dkdDraw = function() {
+ var cv = document.getElementById('dkd-cv'); if (!cv) return;
+ var rect = cv.getBoundingClientRect(), pw = cv.parentElement ? cv.parentElement.clientWidth : 0;
+ var w = Math.max(240, Math.floor(rect.width || pw || 680)), h = 235, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+ }
+ var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+
+ var del = parseFloat(document.getElementById('dkd-del').value);
+ var S = parseFloat(document.getElementById('dkd-S').value);
+ var d2 = parseFloat(document.getElementById('dkd-d2').value);
+ document.getElementById('dkd-v-del').textContent = (del >= 0 ? '+' : '') + del.toFixed(2);
+ document.getElementById('dkd-v-S').textContent = S.toFixed(2);
+ document.getElementById('dkd-v-d2').textContent = d2.toFixed(3);
+
+ var midSplit = Math.floor(w * 0.54);
+ var padL = 44, padR = 14, padT = 18, padB = 28;
+ var pW1 = midSplit - padL - padR, pH = h - padT - padB;
+ var dMin = -4.0, dMax = 7.5, sMinAx = 0.5, sMaxAx = 5.0;
+ function toX1(dv) { return padL + ((dv - dMin) / (dMax - dMin)) * pW1; }
+ function toY1(sv) { return padT + pH - ((sv - sMinAx) / (sMaxAx - sMinAx)) * pH; }
+
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.8;
+ ctx.strokeRect(padL, padT, pW1, pH);
+
+ ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pW1, pH); ctx.clip();
+
+ var xZeroDel = toX1(0.0);
+ ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+ ctx.fillRect(padL, padT, Math.max(0, xZeroDel - padL), pH);
+ ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.0; ctx.setLineDash([3, 3]);
+ ctx.beginPath(); ctx.moveTo(xZeroDel, padT); ctx.lineTo(xZeroDel, padT + pH); ctx.stroke();
+ ctx.setLineDash([]);
+
+ var nPts = 200;
+ ctx.fillStyle = 'rgba(83, 74, 183, 0.15)';
+ ctx.beginPath();
+ for (var i = 0; i <= nPts; i++) {
+ var dv = (i / nPts) * dMax;
+ var yv = toY1(calcSMin(dv));
+ i === 0 ? ctx.moveTo(toX1(dv), yv) : ctx.lineTo(toX1(dv), yv);
+ }
+ for (var j = nPts; j >= 0; j--) {
+ var dv2 = (j / nPts) * dMax;
+ ctx.lineTo(toX1(dv2), toY1(calcSHopf(dv2)));
+ }
+ ctx.closePath(); ctx.fill();
+
+ ctx.fillStyle = 'rgba(239, 159, 39, 0.22)';
+ ctx.beginPath();
+ for (var i2 = 0; i2 <= nPts; i2++) {
+ var dv3 = (i2 / nPts) * dMax;
+ i2 === 0 ? ctx.moveTo(toX1(dv3), toY1(calcSHopf(dv3))) : ctx.lineTo(toX1(dv3), toY1(calcSHopf(dv3)));
+ }
+ for (var j2 = nPts; j2 >= 0; j2--) {
+ var dv4 = (j2 / nPts) * dMax;
+ ctx.lineTo(toX1(dv4), toY1(calcSChaos(dv4)));
+ }
+ ctx.closePath(); ctx.fill();
+
+ ctx.fillStyle = 'rgba(219, 39, 119, 0.13)';
+ ctx.beginPath();
+ for (var i3 = 0; i3 <= nPts; i3++) {
+ var dv5 = (i3 / nPts) * dMax;
+ i3 === 0 ? ctx.moveTo(toX1(dv5), toY1(calcSChaos(dv5))) : ctx.lineTo(toX1(dv5), toY1(calcSChaos(dv5)));
+ }
+ ctx.lineTo(toX1(dMax), padT); ctx.lineTo(toX1(0.0), padT); ctx.closePath(); ctx.fill();
+
+ ctx.strokeStyle = '#534AB7'; ctx.lineWidth = 1.9; ctx.beginPath();
+ for (var k = 0; k <= nPts; k++) {
+ var dvk = (k / nPts) * dMax;
+ k === 0 ? ctx.moveTo(toX1(dvk), toY1(calcSMin(dvk))) : ctx.lineTo(toX1(dvk), toY1(calcSMin(dvk)));
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.beginPath();
+ for (var k2 = 0; k2 <= nPts; k2++) {
+ var dvk2 = (k2 / nPts) * dMax;
+ k2 === 0 ? ctx.moveTo(toX1(dvk2), toY1(calcSHopf(dvk2))) : ctx.lineTo(toX1(dvk2), toY1(calcSHopf(dvk2)));
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#db2777'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); ctx.beginPath();
+ for (var k3 = 0; k3 <= nPts; k3++) {
+ var dvk3 = (k3 / nPts) * dMax;
+ k3 === 0 ? ctx.moveTo(toX1(dvk3), toY1(calcSChaos(dvk3))) : ctx.lineTo(toX1(dvk3), toY1(calcSChaos(dvk3)));
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+
+ var isNegDel = del < 0;
+ var sThresh = isNegDel ? Infinity : calcSMin(del);
+ var sBrMin = isNegDel ? Infinity : calcSHopf(del);
+ var sChaosMin = isNegDel ? Infinity : calcSChaos(del);
+ var isOk = (!isNegDel) && (S >= sThresh);
+ var isChaos = isOk && (S >= sChaosMin);
+ var isBr = isOk && (!isChaos) && (S >= sBrMin);
+
+ ctx.fillStyle = isNegDel ? '#64748b' : (!isOk ? '#dc2626' : (isChaos ? '#db2777' : (isBr ? '#d97706' : '#534AB7')));
+ ctx.beginPath(); ctx.arc(toX1(del), toY1(S), 4.8, 0, Math.PI * 2); ctx.fill();
+ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+ ctx.restore();
+
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('失谐 δ₀ ∈ [−4.0, +7.5]', padL + pW1 * 0.5, h - 7);
+ ctx.save(); ctx.translate(13, padT + pH * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText('泵浦 S', 0, 0); ctx.restore();
+
+ var p2L = midSplit + 28, pW2 = w - p2L - 14;
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.8;
+ ctx.strokeRect(p2L, padT, pW2, pH);
+ var yMax2 = Math.max(12.0, 2.0 * Math.max(0.5, del) * 1.25);
+ function toX2(th) { return p2L + ((th + Math.PI) / (2.0 * Math.PI)) * pW2; }
+ function toY2(pv) { return padT + pH - (pv / yMax2) * pH; }
+
+ var denom = del * del + 1.0;
+ var p0r = S / denom, p0i = -S * del / denom, cwP = p0r * p0r + p0i * p0i;
+ ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+ ctx.beginPath(); ctx.moveTo(p2L, toY2(cwP)); ctx.lineTo(p2L + pW2, toY2(cwP)); ctx.stroke(); ctx.setLineDash([]);
+
+ ctx.strokeStyle = isNegDel ? '#64748b' : (!isOk ? '#dc2626' : (isChaos ? '#db2777' : (isBr ? '#d97706' : '#1D9E75')));
+ ctx.lineWidth = 2.0; ctx.beginPath();
+ var A_an = isOk ? Math.sqrt(2.0 * del) : 0.0;
+ var W_an = Math.sqrt(Math.max(1e-4, d2) / (2.0 * Math.max(0.1, del)));
+ var phi_an = isOk ? Math.acos(Math.min(1.0, sThresh / S)) : 0.0;
+ for (var m = 0; m <= 200; m++) {
+ var th = -Math.PI + (m / 200.0) * (2.0 * Math.PI);
+ var sech = isOk ? (1.0 / Math.cosh(th / W_an)) : 0.0;
+ var sr = p0r + A_an * sech * Math.cos(phi_an);
+ var si = p0i + A_an * sech * Math.sin(phi_an);
+ var pv = Math.min(yMax2, sr * sr + si * si);
+ m === 0 ? ctx.moveTo(toX2(th), toY2(pv)) : ctx.lineTo(toX2(th), toY2(pv));
+ }
+ ctx.stroke();
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText(isNegDel ? 'δ₀ < 0：无亮孤子解析解' : '方位角 θ ∈ [−π, π] 解析包络', p2L + pW2 * 0.5, h - 7);
+
+ var cap = document.getElementById('dkd-cap');
+ if (cap) {
+ var stMsg = isNegDel
+ ? '<span style="color:#475569;">处于负失谐（蓝失谐）区 $\delta_0 < 0$：变分法 $A = \sqrt{2\delta_0}$ 为虚数，无亮 $\operatorname{sech}$ 孤子存在域（CW 态单值）</span>'
+ : (!isOk
+ ? '<span style="color:#dc2626;">处于 $\delta_0 > 0$ 但低于变分阈值（$S < S_{\min} = ' + sThresh.toFixed(2) + '$），孤子无法维持</span>'
+ : (isChaos
+ ? '<span style="color:#db2777;">处于高泵浦混沌区（$S \ge ' + sChaosMin.toFixed(2) + '$），峰值与频谱呈非周期涨落</span>'
+ : (isBr
+ ? '<span style="color:#d97706;">处于周期呼吸子带（$S \in [' + sBrMin.toFixed(2) + ', ' + sChaosMin.toFixed(2) + ')$），呈规律周期呼吸振荡</span>'
+ : '<span style="color:#0F6E56;">处于稳态单孤子存在区（$S \ge S_{\min} = ' + sThresh.toFixed(2) + ',; A = ' + A_an.toFixed(2) + ',; W = ' + W_an.toFixed(3) + '$）</span>')));
+ cap.innerHTML = '<strong>相图诊断：</strong>' + stMsg + '。';
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([cap]).catch(function() {});
+ }
+ };
+
+ // --- Grid & Pre-allocated Buffers ---
+ var N = 512, L = 2 * Math.PI, theta, mu;
+ var omegaDisp, steepMu, pInvRe, pInvIm;
+ var tmpRe, tmpIm;
+
+ function allocGrid(newN) {
+ N = newN;
+ theta = new Float64Array(N);
+ mu = new Float64Array(N);
+ for (var i = 0; i < N; i++) {
+ theta[i] = -L / 2 + (L / N) * i;
+ mu[i] = i < N / 2 ? i : i - N;
+ }
+ omegaDisp = new Float64Array(N);
+ steepMu = new Float64Array(N);
+ pInvRe = new Float64Array(N);
+ pInvIm = new Float64Array(N);
+ tmpRe = new Float64Array(N);
+ tmpIm = new Float64Array(N);
+ }
+ allocGrid(512);
+
+ var PRESETS = {
+ stable: { N: 512, dt0: 0.005, tmax: 26.0, d2: 0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0000, delta0: 4.00, S: 2.50 },
+ breather: { N: 512, dt0: 0.005, tmax: 30.0, d2: 0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0000, delta0: 3.05, S: 2.28 },
+ dw: { N: 512, dt0: 0.004, tmax: 26.0, d2: 0.020, d3: 0.0014, d4: 0.0000, s_steep: 0.0000, delta0: 4.20, S: 2.60 },
+ narrow: { N: 512, dt0: 0.004, tmax: 26.0, d2: 0.015, d3: 0.0005, d4: 0.0002, s_steep: 0.0030, delta0: 4.20, S: 2.60 },
+ chaos: { N: 512, dt0: 0.004, tmax: 30.0, d2: 0.015, d3: 0.0000, d4: 0.0000, s_steep: 0.0040, delta0: 3.00, S: 3.40 }
+ };
+
+ var params = Object.assign({}, PRESETS.stable);
+ var currentResult = null, currentNR = null, currentVS = null;
+ var timeHistory = [], peakHistory = [], dtHistory = [];
+ var animHandle = null, isSimTabActive = false;
+
+ function fft(re, im, inv) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) {
+ var bit = n >> 1;
+ for (; j & bit; bit >>= 1) j ^= bit;
+ j ^= bit;
+ if (i < j) {
+ var tr = re[i]; re[i] = re[j]; re[j] = tr;
+ var ti = im[i]; im[i] = im[j]; im[j] = ti;
+ }
+ }
+ var sign = inv ? 1 : -1;
+ for (var len = 2; len <= n; len <<= 1) {
+ var half = len >> 1, ang = sign * 2 * Math.PI / len, wRe = Math.cos(ang), wIm = Math.sin(ang);
+ for (var i2 = 0; i2 < n; i2 += len) {
+ var curRe = 1, curIm = 0;
+ for (var k = 0; k < half; k++) {
+ var u = i2 + k, v = u + half;
+ var tRe = curRe * re[v] - curIm * im[v], tIm = curRe * im[v] + curIm * re[v];
+ re[v] = re[u] - tRe; im[v] = im[u] - tIm;
+ re[u] += tRe; im[u] += tIm;
+ var nr = curRe * wRe - curIm * wIm;
+ curIm = curRe * wIm + curIm * wRe;
+ curRe = nr;
+ }
+ }
+ }
+ if (inv) {
+ for (var i3 = 0; i3 < n; i3++) { re[i3] /= n; im[i3] /= n; }
+ }
+ }
+
+ function buildSymbols() {
+ var d2 = params.d2, d3 = params.d3, d4 = params.d4, delta0 = params.delta0, sSteep = params.s_steep;
+ for (var i = 0; i < N; i++) {
+ var m1 = mu[i], m2 = m1 * m1, m3 = m2 * m1, m4 = m2 * m2;
+ var om = delta0 + 0.5 * d2 * m2 - (d3 / 6.0) * m3 - (d4 / 24.0) * m4;
+ omegaDisp[i] = om;
+ steepMu[i] = 1.0 - sSteep * m1;
+ var denom = 1.0 + om * om;
+ pInvRe[i] = -1.0 / denom;
+ pInvIm[i] = om / denom;
+ }
+ }
+
+ function variationalSoliton(d2, delta0, S) {
+ var Smin = 2 * Math.sqrt(2 * Math.max(0.05, delta0)) / Math.PI;
+ if (S < Smin || d2 <= 1e-5 || delta0 <= 1e-5) {
+ var denom0 = delta0 * delta0 + 1;
+ return { valid: false, Smin: Smin, A: 0, W: 0.1, phi: 0, psi0_re: S / denom0, psi0_im: -S * delta0 / denom0 };
+ }
+ var A = Math.sqrt(2 * delta0);
+ var W = Math.sqrt(d2 / (2 * delta0));
+ var phi = Math.acos(Math.min(1, Math.max(-1, 2 * A / (Math.PI * S))));
+ var denom = delta0 * delta0 + 1;
+ return { valid: true, Smin: Smin, A: A, W: W, phi: phi, psi0_re: S / denom, psi0_im: -S * delta0 / denom };
+ }
+
+ function buildAnalyticalPsi(vs) {
+ var re = new Float64Array(N), im = new Float64Array(N);
+ for (var i = 0; i < N; i++) {
+ var sech = vs.valid ? (1 / Math.cosh(theta[i] / vs.W)) : 0;
+ re[i] = vs.psi0_re + vs.A * sech * Math.cos(vs.phi);
+ im[i] = vs.psi0_im + vs.A * sech * Math.sin(vs.phi);
+ }
+ return { re: re, im: im };
+ }
+
+ function evalNonlinear(uRe, uIm, outRe, outIm) {
+ var S = params.S, sSteep = params.s_steep;
+ for (var i = 0; i < N; i++) {
+ var r = uRe[i], m = uIm[i], p2 = r * r + m * m;
+ tmpRe[i] = r * p2;
+ tmpIm[i] = m * p2;
+ }
+ if (Math.abs(sSteep) > 1e-12) {
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var f = steepMu[k];
+ tmpRe[k] *= f;
+ tmpIm[k] *= f;
+ }
+ fft(tmpRe, tmpIm, true);
+ }
+ for (var j = 0; j < N; j++) {
+ outRe[j] = -tmpIm[j] + S;
+ outIm[j] = tmpRe[j];
+ }
+ }
+
+ function evalLinearVel(uRe, uIm, vVel, outRe, outIm) {
+ tmpRe.set(uRe); tmpIm.set(uIm);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var imPart = -omegaDisp[k] + vVel * mu[k];
+ var r = tmpRe[k], m = tmpIm[k];
+ tmpRe[k] = -r - imPart * m;
+ tmpIm[k] = -m + imPart * r;
+ }
+ fft(tmpRe, tmpIm, true);
+ outRe.set(tmpRe); outIm.set(tmpIm);
+ }
+
+ function evalDTheta(uRe, uIm, outRe, outIm) {
+ tmpRe.set(uRe); tmpIm.set(uIm);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var w = mu[k], r = tmpRe[k], m = tmpIm[k];
+ tmpRe[k] = -w * m;
+ tmpIm[k] = w * r;
+ }
+ fft(tmpRe, tmpIm, true);
+ outRe.set(tmpRe); outIm.set(tmpIm);
+ }
+
+ function solveNewtonRaphson(vs) {
+ var init = buildAnalyticalPsi(vs);
+ if (!vs.valid) {
+ return { converged: false, iters: 0, resNorm: 0, v: 0, re: init.re, im: init.im };
+ }
+ var psiRe = new Float64Array(init.re), psiIm = new Float64Array(init.im);
+ var vVel = 0.0;
+ var pinRe = new Float64Array(N), pinIm = new Float64Array(N);
+ evalDTheta(psiRe, psiIm, pinRe, pinIm);
+ var pinNorm = 0;
+ for (var i = 0; i < N; i++) pinNorm += pinRe[i] * pinRe[i] + pinIm[i] * pinIm[i];
+ pinNorm = Math.sqrt(pinNorm);
+ if (pinNorm > 1e-12) {
+ for (var i2 = 0; i2 < N; i2++) { pinRe[i2] /= pinNorm; pinIm[i2] /= pinNorm; }
+ }
+
+ function innerR(aR, aI, bR, bI) {
+ var s = 0;
+ for (var k = 0; k < N; k++) s += aR[k] * bR[k] + aI[k] * bI[k];
+ return s;
+ }
+
+ var rfRe = new Float64Array(N), rfIm = new Float64Array(N);
+ var nlRe = new Float64Array(N), nlIm = new Float64Array(N);
+ var dthPsiRe = new Float64Array(N), dthPsiIm = new Float64Array(N);
+
+ function evalAugResidual(pR, pI, vC, outfR, outfI) {
+ evalLinearVel(pR, pI, vC, outfR, outfI);
+ evalNonlinear(pR, pI, nlRe, nlIm);
+ for (var k = 0; k < N; k++) { outfR[k] += nlRe[k]; outfI[k] += nlIm[k]; }
+ var rp = 0;
+ for (var j = 0; j < N; j++) {
+ rp += pinRe[j] * (pR[j] - init.re[j]) + pinIm[j] * (pI[j] - init.im[j]);
+ }
+ return rp;
+ }
+
+ function applyPrecond(uR, uI, outR, outI) {
+ tmpRe.set(uR); tmpIm.set(uI);
+ fft(tmpRe, tmpIm, false);
+ for (var k = 0; k < N; k++) {
+ var r = tmpRe[k], m = tmpIm[k], pr = pInvRe[k], pi = pInvIm[k];
+ tmpRe[k] = r * pr - m * pi;
+ tmpIm[k] = r * pi + m * pr;
+ }
+ fft(tmpRe, tmpIm, true);
+ outR.set(tmpRe); outI.set(tmpIm);
+ }
+
+ var xPreRe = new Float64Array(N), xPreIm = new Float64Array(N);
+ var jLinRe = new Float64Array(N), jLinIm = new Float64Array(N);
+ var sSteep = params.s_steep;
+
+ function applyAugJac(pR, pI, vC, dthR, dthI, dyR, dyI, dyV, outwR, outwI) {
+ applyPrecond(dyR, dyI, xPreRe, xPreIm);
+ evalLinearVel(xPreRe, xPreIm, vC, jLinRe, jLinIm);
+ for (var k = 0; k < N; k++) {
+ var r = pR[k], m = pI[k], xr = xPreRe[k], xi = xPreIm[k];
+ var p2 = r * r + m * m;
+ var sqR = r * r - m * m, sqI = 2 * r * m;
+ tmpRe[k] = 2 * p2 * xr + (sqR * xr + sqI * xi);
+ tmpIm[k] = 2 * p2 * xi + (sqI * xr - sqR * xi);
+ }
+ if (Math.abs(sSteep) > 1e-12) {
+ fft(tmpRe, tmpIm, false);
+ for (var q = 0; q < N; q++) { tmpRe[q] *= steepMu[q]; tmpIm[q] *= steepMu[q]; }
+ fft(tmpRe, tmpIm, true);
+ }
+ for (var j = 0; j < N; j++) {
+ outwR[j] = jLinRe[j] - tmpIm[j] + dyV * dthR[j];
+ outwI[j] = jLinIm[j] + tmpRe[j] + dyV * dthI[j];
+ }
+ return innerR(pinRe, pinIm, xPreRe, xPreIm);
+ }
+
+ function solveGMRES(pR, pI, vC, rhsfR, rhsfI, rhsp, dpsiOutR, dpsiOutI) {
+ evalDTheta(pR, pI, dthPsiRe, dthPsiIm);
+ var beta = Math.sqrt(innerR(rhsfR, rhsfI, rhsfR, rhsfI) + rhsp * rhsp);
+ if (beta < 1e-14) { dpsiOutR.fill(0); dpsiOutI.fill(0); return 0.0; }
+ var maxIt = 65;
+ var VfR = [], VfI = [], Vp = new Float64Array(maxIt + 1);
+ var v0R = new Float64Array(N), v0I = new Float64Array(N);
+ for (var i = 0; i < N; i++) { v0R[i] = rhsfR[i] / beta; v0I[i] = rhsfI[i] / beta; }
+ VfR.push(v0R); VfI.push(v0I); Vp[0] = rhsp / beta;
+
+ var H = Array.from({ length: maxIt + 1 }, function() { return new Float64Array(maxIt); });
+ var g = new Float64Array(maxIt + 1); g[0] = beta;
+ var cs = new Float64Array(maxIt), sn = new Float64Array(maxIt);
+ var mDone = 0;
+
+ for (var j = 0; j < maxIt; j++) {
+ mDone = j + 1;
+ var wR = new Float64Array(N), wI = new Float64Array(N);
+ var wp = applyAugJac(pR, pI, vC, dthPsiRe, dthPsiIm, VfR[j], VfI[j], Vp[j], wR, wI);
+ for (var k = 0; k <= j; k++) {
+ var hij = innerR(wR, wI, VfR[k], VfI[k]) + wp * Vp[k];
+ H[k][j] = hij;
+ for (var n = 0; n < N; n++) { wR[n] -= hij * VfR[k][n]; wI[n] -= hij * VfI[k][n]; }
+ wp -= hij * Vp[k];
+ }
+ var hNext = Math.sqrt(innerR(wR, wI, wR, wI) + wp * wp);
+ H[j + 1][j] = hNext;
+ var vnR = new Float64Array(N), vnI = new Float64Array(N);
+ if (hNext > 1e-15) {
+ for (var n2 = 0; n2 < N; n2++) { vnR[n2] = wR[n2] / hNext; vnI[n2] = wI[n2] / hNext; }
+ Vp[j + 1] = wp / hNext;
+ }
+ VfR.push(vnR); VfI.push(vnI);
+
+ for (var k2 = 0; k2 < j; k2++) {
+ var tmp = cs[k2] * H[k2][j] + sn[k2] * H[k2 + 1][j];
+ H[k2 + 1][j] = -sn[k2] * H[k2][j] + cs[k2] * H[k2 + 1][j];
+ H[k2][j] = tmp;
+ }
+ var den = Math.hypot(H[j][j], H[j + 1][j]);
+ cs[j] = H[j][j] / den; sn[j] = H[j + 1][j] / den;
+ H[j][j] = cs[j] * H[j][j] + sn[j] * H[j + 1][j];
+ H[j + 1][j] = 0;
+ g[j + 1] = -sn[j] * g[j];
+ g[j] = cs[j] * g[j];
+ if (Math.abs(g[j + 1]) / beta < 1e-9) break;
+ }
+
+ var ySol = new Float64Array(mDone);
+ for (var rIdx = mDone - 1; rIdx >= 0; rIdx--) {
+ var acc = g[rIdx];
+ for (var cIdx = rIdx + 1; cIdx < mDone; cIdx++) acc -= H[rIdx][cIdx] * ySol[cIdx];
+ ySol[rIdx] = acc / H[rIdx][rIdx];
+ }
+ var yfR = new Float64Array(N), yfI = new Float64Array(N), yv = 0;
+ for (var m = 0; m < mDone; m++) {
+ var ym = ySol[m];
+ for (var n3 = 0; n3 < N; n3++) { yfR[n3] += ym * VfR[m][n3]; yfI[n3] += ym * VfI[m][n3]; }
+ yv += ym * Vp[m];
+ }
+ applyPrecond(yfR, yfI, dpsiOutR, dpsiOutI);
+ return yv;
+ }
+
+ var dpsiR = new Float64Array(N), dpsiI = new Float64Array(N);
+ var tryR = new Float64Array(N), tryI = new Float64Array(N), tryResR = new Float64Array(N), tryResI = new Float64Array(N);
+ var converged = false, iters = 0, rnorm = 0;
+
+ for (var it = 0; it < 14; it++) {
+ iters = it;
+ var rp = evalAugResidual(psiRe, psiIm, vVel, rfRe, rfIm);
+ rnorm = Math.sqrt(innerR(rfRe, rfIm, rfRe, rfIm) + rp * rp);
+ if (rnorm < 1e-9) { converged = true; break; }
+ for (var q = 0; q < N; q++) { rfRe[q] = -rfRe[q]; rfIm[q] = -rfIm[q]; }
+ var dv = solveGMRES(psiRe, psiIm, vVel, rfRe, rfIm, -rp, dpsiR, dpsiI);
+ var alpha = 1.0;
+ for (var ls = 0; ls < 8; ls++) {
+ for (var n = 0; n < N; n++) { tryR[n] = psiRe[n] + alpha * dpsiR[n]; tryI[n] = psiIm[n] + alpha * dpsiI[n]; }
+ var rpT = evalAugResidual(tryR, tryI, vVel + alpha * dv, tryResR, tryResI);
+ var rnT = Math.sqrt(innerR(tryResR, tryResI, tryResR, tryResI) + rpT * rpT);
+ if (rnT < rnorm) break;
+ alpha *= 0.5;
+ }
+ for (var n2 = 0; n2 < N; n2++) { psiRe[n2] += alpha * dpsiR[n2]; psiIm[n2] += alpha * dpsiI[n2]; }
+ vVel += alpha * dv;
+ }
+
+ if (!converged) {
+ return { converged: false, iters: iters, resNorm: rnorm, v: 0, re: init.re, im: init.im };
+ }
+ return { converged: true, iters: iters, resNorm: rnorm, v: vVel, re: psiRe, im: psiIm };
+ }
+
+ function setupCanvas(id, cssH) {
+ var c = document.getElementById(id), dpr = Math.min(window.devicePixelRatio || 1, 2), cssW = Math.max(10, c.clientWidth || 640);
+ if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+ c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+ }
+ c.style.height = cssH + 'px';
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx: ctx, w: cssW, h: cssH };
+ }
+
+ function drawTimeDomain(re, im, nrRes, vs, showNR, showVar, showCW) {
+ var r = setupCanvas('canvas-time', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var power = new Float64Array(N), maxP = 1e-6;
+ for (var i = 0; i < N; i++) {
+ power[i] = re[i] * re[i] + im[i] * im[i];
+ if (power[i] > maxP) maxP = power[i];
+ if (showNR && nrRes && nrRes.converged) {
+ var pnr = nrRes.re[i] * nrRes.re[i] + nrRes.im[i] * nrRes.im[i];
+ if (pnr > maxP) maxP = pnr;
+ }
+ }
+ var xScale = w / (2 * Math.PI), yScale = (h - 28) / (maxP * 1.15);
+ ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
+ ctx.fillStyle = '#888780'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ var ticks = [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI], labels = ['-π', '-π/2', '0', 'π/2', 'π'];
+ for (var t = 0; t < ticks.length; t++) ctx.fillText(labels[t], (ticks[t] + Math.PI) * xScale, h - 6);
+ if (showCW) {
+ var cwP = vs.psi0_re * vs.psi0_re + vs.psi0_im * vs.psi0_im, cwY = h - 20 - cwP * yScale;
+ ctx.strokeStyle = '#888780'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(0, cwY); ctx.lineTo(w, cwY); ctx.stroke(); ctx.setLineDash([]);
+ }
+ ctx.strokeStyle = '#378ADD'; ctx.lineWidth = 2.1; ctx.beginPath();
+ for (var j = 0; j < N; j++) { var px = (theta[j] + Math.PI) * xScale, py = h - 20 - power[j] * yScale; if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+ ctx.stroke();
+
+ if (showNR && nrRes && nrRes.converged) {
+ ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.beginPath();
+ for (var k0 = 0; k0 < N; k0++) {
+ var px0 = (theta[k0] + Math.PI) * xScale, py0 = h - 20 - (nrRes.re[k0] * nrRes.re[k0] + nrRes.im[k0] * nrRes.im[k0]) * yScale;
+ if (k0 === 0) ctx.moveTo(px0, py0); else ctx.lineTo(px0, py0);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+ if (showVar && vs.valid) {
+ ctx.strokeStyle = '#EF9F27'; ctx.lineWidth = 1.4; ctx.setLineDash([2, 2]); ctx.beginPath();
+ for (var k = 0; k < N; k++) {
+ var sech = 1 / Math.cosh(theta[k] / vs.W), sr = vs.psi0_re + vs.A * sech * Math.cos(vs.phi), si = vs.psi0_im + vs.A * sech * Math.sin(vs.phi);
+ var px2 = (theta[k] + Math.PI) * xScale, py2 = h - 20 - (sr * sr + si * si) * yScale;
+ if (k === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+ }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+ }
+
+ function drawFreqDomain(re, im) {
+ var r = setupCanvas('canvas-freq', 190), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ var fRe = new Float64Array(re), fIm = new Float64Array(im); fft(fRe, fIm, false);
+ var half = N >> 1, dbArr = new Float64Array(N), realMax = -200;
+ for (var i = 0; i < N; i++) {
+ var si = (i + half) % N, p = (fRe[si] * fRe[si] + fIm[si] * fIm[si]) / (N * N), db = p > 1e-16 ? 10 * Math.log10(p) : -120;
+ dbArr[i] = db; if (db > realMax) realMax = db;
+ }
+ var dbMax = realMax + 5, dbMin = realMax - 80, span = Math.min(140, half - 1), sIdx = half - span, eIdx = half + span;
+ var xScale = w / (eIdx - sIdx + 1), yScale = (h - 28) / (dbMax - dbMin);
+ ctx.strokeStyle = '#e0ddd3'; ctx.beginPath(); ctx.moveTo(0, h - 20); ctx.lineTo(w, h - 20); ctx.stroke();
+ for (var k = sIdx; k <= eIdx; k++) {
+ var px = (k - sIdx) * xScale, py = h - 20 - Math.max(0, dbArr[k] - dbMin) * yScale, isC = (k === half);
+ ctx.strokeStyle = isC ? '#e11d48' : '#378ADD'; ctx.lineWidth = isC ? 2 : 1;
+ ctx.beginPath(); ctx.moveTo(px, h - 20); ctx.lineTo(px, py); ctx.stroke();
+ }
+ if (params.d3 > 1e-5 && params.d2 > 1e-5) {
+ var muDW = (3.0 * params.d2) / params.d3;
+ if (Math.abs(muDW) <= span) {
+ var dwX = (half + muDW - sIdx) * xScale;
+ ctx.strokeStyle = '#0F6E56'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+ ctx.beginPath(); ctx.moveTo(dwX, 10); ctx.lineTo(dwX, h - 20); ctx.stroke(); ctx.setLineDash([]);
+ ctx.fillStyle = '#0F6E56'; ctx.font = 'bold 9.5px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('DW (μ≈' + Math.round(muDW) + ')', dwX, 18);
+ }
+ }
+ }
+
+ function drawConvergence(tHist, pHist, dHist) {
+ var r = setupCanvas('canvas-conv', 135), ctx = r.ctx, w = r.w, h = r.h; ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ if (!pHist || pHist.length < 2) {
+ ctx.fillStyle = '#888780'; ctx.font = '12px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText('点击「NR求解 + RK4验证」观察峰值功率与自适应步长演化', w / 2, h / 2);
+ return;
+ }
+ var padL = 44, padR = 44, padT = 12, padB = 22, pw = w - padL - padR, ph = h - padT - padB;
+ var yMin = Infinity, yMax = -Infinity, dtMax = 1e-6;
+ for (var i = 0; i < pHist.length; i++) {
+ if (pHist[i] < yMin) yMin = pHist[i];
+ if (pHist[i] > yMax) yMax = pHist[i];
+ if (dHist[i] > dtMax) dtMax = dHist[i];
+ }
+ if (yMax - yMin < 0.25) { yMin = Math.max(0, yMin - 0.5); yMax += 0.5; }
+ var tEnd = Math.max(1.0, tHist[tHist.length - 1]);
+
+ ctx.strokeStyle = '#e0ddd3'; ctx.lineWidth = 0.5; ctx.font = '9.5px monospace';
+ for (var g = 0; g <= 2; g++) {
+ var yv = yMin + (g / 2) * (yMax - yMin), py = padT + ph * (1 - g / 2);
+ ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+ ctx.fillStyle = '#534AB7'; ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(1), padL - 5, py + 3);
+ ctx.fillStyle = '#d97706'; ctx.textAlign = 'left'; ctx.fillText(((g / 2) * dtMax * 1.15).toFixed(4), w - padR + 5, py + 3);
+ }
+ ctx.fillStyle = '#888780'; ctx.textAlign = 'center';
+ ctx.fillText('慢时间 t ∈ [0, ' + tEnd.toFixed(1) + ']', padL + pw * 0.5, h - 5);
+
+ ctx.strokeStyle = 'rgba(239, 159, 39, 0.78)'; ctx.lineWidth = 1.4; ctx.beginPath();
+ for (var j2 = 0; j2 < dHist.length; j2++) {
+ var px2 = padL + (tHist[j2] / tEnd) * pw, py2 = padT + ph * (1 - dHist[j2] / (dtMax * 1.15));
+ if (j2 === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+ }
+ ctx.stroke();
+
+ ctx.strokeStyle = '#7F77DD'; ctx.lineWidth = 2.0; ctx.beginPath();
+ for (var j = 0; j < pHist.length; j++) {
+ var px = padL + (tHist[j] / tEnd) * pw, py = padT + ph * (1 - (pHist[j] - yMin) / (yMax - yMin));
+ if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+ }
+
+ function analyzeTrajectory() {
+ if (peakHistory.length < 12) return { regime: 'stable', period: null };
+ var tEnd = timeHistory[timeHistory.length - 1];
+ var halfT = tEnd * 0.5;
+ var tailT = [], tailP = [];
+ for (var i = 0; i < timeHistory.length; i++) {
+ if (timeHistory[i] >= halfT) { tailT.push(timeHistory[i]); tailP.push(peakHistory[i]); }
+ }
+ if (tailP.length < 8) return { regime: 'stable', period: null };
+ var pMin = Math.min.apply(null, tailP), pMax = Math.max.apply(null, tailP);
+ var amp = pMax - pMin;
+ if (amp < 0.15) return { regime: params.d3 > 1e-5 ? 'dw' : 'stable', period: null };
+
+ var thr = pMin + 0.35 * amp, idxMax = [];
+ for (var k = 1; k < tailP.length - 1; k++) {
+ if (tailP[k] > tailP[k - 1] && tailP[k] >= tailP[k + 1] && tailP[k] > thr) idxMax.push(k);
+ }
+ if (idxMax.length >= 3) {
+ var ivs = [];
+ for (var m = 1; m < idxMax.length; m++) ivs.push(tailT[idxMax[m]] - tailT[idxMax[m - 1]]);
+ var meanI = ivs.reduce(function(a, b) { return a + b; }, 0) / ivs.length;
+ var varI = ivs.reduce(function(a, b) { return a + Math.pow(b - meanI, 2); }, 0) / ivs.length;
+ var cv = meanI > 1e-6 ? Math.sqrt(varI) / meanI : 1.0;
+ if (cv < 0.15) return { regime: 'breather', period: meanI };
+ return { regime: 'chaos', period: null };
+ }
+ return { regime: 'chaos', period: null };
+ }
+
+ function updateMetrics(re, im, nrRes, vs) {
+ var maxP = 0;
+ for (var i = 0; i < N; i++) { var p = re[i] * re[i] + im[i] * im[i]; if (p > maxP) maxP = p; }
+ var dtMin = dtHistory.length ? Math.min.apply(null, dtHistory) : params.dt0;
+ var dtMax = dtHistory.length ? Math.max.apply(null, dtHistory) : params.dt0;
+ var traj = analyzeTrajectory();
+
+ document.getElementById('m-nr').textContent = nrRes ? (nrRes.converged ? (nrRes.resNorm.toExponential(1) + ' (' + nrRes.iters + '步)') : '未收敛(用变分)') : '—';
+ document.getElementById('m-vel').textContent = nrRes && nrRes.converged ? ((nrRes.v >= 0 ? '+' : '') + nrRes.v.toFixed(4)) : '0.0000';
+ document.getElementById('m-dt').textContent = dtHistory.length ? (dtMin.toFixed(4) + '~' + dtMax.toFixed(4)) : params.dt0.toFixed(4);
+ document.getElementById('m-Smin').textContent = vs.Smin.toFixed(3);
+ document.getElementById('m-peak').textContent = maxP.toFixed(2);
+ document.getElementById('m-period').textContent = traj.period !== null ? (traj.period.toFixed(2) + ' (周期)') : (traj.regime === 'chaos' ? '非周期(混沌)' : '定态恒定');
+
+ var vEl = document.getElementById('dksVerdict');
+ vEl.classList.remove('breather', 'chaos', 'dw', 'below');
+ document.getElementById('dksChipNR').textContent = nrRes && nrRes.converged ? ('NR: ' + nrRes.iters + ' 步 (' + nrRes.resNorm.toExponential(1) + ')') : 'NR: 回退变分初值';
+
+ if (!vs.valid || params.d2 <= 0) {
+ vEl.classList.add('below');
+ document.getElementById('dksVTitle').textContent = params.d2 <= 0 ? '正常色散区（d₂ ≤ 0）：亮孤子阈值不满足' : ('低于最小泵浦阈值（S < S_min = ' + vs.Smin.toFixed(3) + '）');
+ document.getElementById('dksVSub').textContent = '亮 DKS 需要反常色散（d₂ > 0）且泵浦 S ≥ S_min 才能维持脉冲平衡';
+ document.getElementById('dksChipRegime').textContent = '状态：CW 背景态';
+ } else if (traj.regime === 'breather') {
+ vEl.classList.add('breather');
+ document.getElementById('dksVTitle').textContent = '周期呼吸孤子（Hopf Breathing DKS · T_br ≈ ' + traj.period.toFixed(2) + '）';
+ document.getElementById('dksVSub').textContent = 'NR 定态解处于超临界 Hopf 失稳区，自适应 RK4IP 验证系统演化为规则周期呼吸极限环';
+ document.getElementById('dksChipRegime').textContent = '状态：周期呼吸子';
+ } else if (traj.regime === 'chaos') {
+ vEl.classList.add('chaos');
+ document.getElementById('dksVTitle').textContent = '时空混沌态演化（Chaotic DKS）';
+ document.getElementById('dksVSub').textContent = '强泵浦或高阶扰动打破单一呼吸周期，自适应 RK4IP 验证峰值呈非周期多峰涨落';
+ document.getElementById('dksChipRegime').textContent = '状态：混沌态';
+ } else if (traj.regime === 'dw') {
+ vEl.classList.add('dw');
+ document.getElementById('dksVTitle').textContent = 'Cherenkov 色散波增强行波孤子（v = ' + (nrRes ? nrRes.v.toFixed(4) : '0') + '）';
+ document.getElementById('dksVSub').textContent = 'NR 精确捕获高阶色散导致的孤子漂移速度 v，自适应 RK4IP 验证定态波形与 DW 尖峰高度稳定';
+ document.getElementById('dksChipRegime').textContent = '状态：稳定 DKS + DW';
+ } else {
+ vEl.classList.add('stable');
+ document.getElementById('dksVTitle').textContent = '稳态耗散 Kerr 孤子（NR 定态 + 自适应 RK4IP 验证稳定）';
+ document.getElementById('dksVSub').textContent = '牛顿-拉弗森法快速求得机器精度定态解，自适应变步长 RK4IP 施加微扰验证后稳定锁定';
+ document.getElementById('dksChipRegime').textContent = '状态：稳态单孤子';
+ }
+ }
+
+ function runSimulation() {
+ if (animHandle) cancelAnimationFrame(animHandle);
+ buildSymbols();
+ var vs = variationalSoliton(params.d2, params.delta0, params.S);
+ currentVS = vs;
+ var nrRes = solveNewtonRaphson(vs);
+ currentNR = nrRes;
+
+ var re = new Float64Array(nrRes.re), im = new Float64Array(nrRes.im);
+ var wPert = Math.max(0.05, vs.W);
+ for (var i = 0; i < N; i++) {
+ re[i] += 1e-4 * Math.exp(-Math.pow(theta[i] / wPert, 2));
+ }
+
+ var vVel = nrRes.v;
+ var linRateIm = new Float64Array(N);
+ for (var k = 0; k < N; k++) linRateIm[k] = -omegaDisp[k] + vVel * mu[k];
+
+ var uIRe = new Float64Array(N), uIIm = new Float64Array(N);
+ var k1Re = new Float64Array(N), k1Im = new Float64Array(N);
+ var k2Re = new Float64Array(N), k2Im = new Float64Array(N);
+ var k3Re = new Float64Array(N), k3Im = new Float64Array(N);
+ var k4Re = new Float64Array(N), k4Im = new Float64Array(N);
+ var stRe = new Float64Array(N), stIm = new Float64Array(N);
+ var cRe = new Float64Array(N), cIm = new Float64Array(N);
+ var mRe = new Float64Array(N), mIm = new Float64Array(N);
+ var fRe = new Float64Array(N), fIm = new Float64Array(N);
+
+ function applyLinHalf(inR, inI, h, outR, outI) {
+ outR.set(inR); outI.set(inI);
+ fft(outR, outI, false);
+ var ea = Math.exp(-0.5 * h);
+ for (var q = 0; q < N; q++) {
+ var ph = linRateIm[q] * (0.5 * h), c = ea * Math.cos(ph), s = ea * Math.sin(ph);
+ var r = outR[q], m = outI[q];
+ outR[q] = r * c - m * s;
+ outI[q] = r * s + m * c;
+ }
+ fft(outR, outI, true);
+ }
+
+ function rk4ipStep(inR, inI, h, outR, outI) {
+ applyLinHalf(inR, inI, h, uIRe, uIIm);
+ evalNonlinear(inR, inI, stRe, stIm);
+ applyLinHalf(stRe, stIm, h, k1Re, k1Im);
+
+ for (var a = 0; a < N; a++) { stRe[a] = uIRe[a] + 0.5 * h * k1Re[a]; stIm[a] = uIIm[a] + 0.5 * h * k1Im[a]; }
+ evalNonlinear(stRe, stIm, k2Re, k2Im);
+
+ for (var b = 0; b < N; b++) { stRe[b] = uIRe[b] + 0.5 * h * k2Re[b]; stIm[b] = uIIm[b] + 0.5 * h * k2Im[b]; }
+ evalNonlinear(stRe, stIm, k3Re, k3Im);
+
+ for (var c = 0; c < N; c++) { stRe[c] = uIRe[c] + h * k3Re[c]; stIm[c] = uIIm[c] + h * k3Im[c]; }
+ applyLinHalf(stRe, stIm, h, outR, outI);
+ evalNonlinear(outR, outI, k4Re, k4Im);
+
+ var h6 = h / 6.0;
+ for (var d = 0; d < N; d++) {
+ stRe[d] = uIRe[d] + h6 * (k1Re[d] + 2 * k2Re[d] + 2 * k3Re[d]);
+ stIm[d] = uIIm[d] + h6 * (k1Im[d] + 2 * k2Im[d] + 2 * k3Im[d]);
+ }
+ applyLinHalf(stRe, stIm, h, outR, outI);
+ for (var e = 0; e < N; e++) {
+ outR[e] += h6 * k4Re[e];
+ outI[e] += h6 * k4Im[e];
+ }
+ }
+
+ var adaptiveRK = (params.adaptiveRK !== false);
+ var tCurr = 0.0, tMax = params.tmax, dtCurr = params.dt0, tolRK = 2.5e-5;
+ timeHistory = [0];
+ var mp0 = 0; for (var i0 = 0; i0 < N; i0++) { var p0 = re[i0] * re[i0] + im[i0] * im[i0]; if (p0 > mp0) mp0 = p0; }
+ peakHistory = [mp0];
+ dtHistory = [dtCurr];
+
+ var btn = document.getElementById('btn-run'), st = document.getElementById('status-msg');
+ btn.disabled = true; btn.textContent = 'RK4 验证中...';
+
+ function tick() {
+ var stepsThisFrame = N >= 1024 ? 18 : 36;
+ var done = 0;
+ while (done < stepsThisFrame && tCurr < tMax - 1e-7) {
+ if (!adaptiveRK) {
+ var hMan = Math.min(params.dt0, tMax - tCurr);
+ if (hMan <= 1e-7) { tCurr = tMax; break; }
+ rk4ipStep(re, im, hMan, cRe, cIm);
+ var pkM = 0;
+ for (var qm = 0; qm < N; qm++) {
+ re[qm] = cRe[qm]; im[qm] = cIm[qm];
+ var pm = re[qm] * re[qm] + im[qm] * im[qm];
+ if (pm > pkM) pkM = pm;
+ }
+ tCurr += hMan;
+ timeHistory.push(tCurr);
+ peakHistory.push(pkM);
+ dtHistory.push(hMan);
+ done++;
+ continue;
+ }
+ var accepted = false;
+ for (var tries = 0; tries < 6; tries++) {
+ var h = Math.min(dtCurr, tMax - tCurr);
+ if (h <= 1e-7) { tCurr = tMax; accepted = true; break; }
+ rk4ipStep(re, im, h, cRe, cIm);
+ rk4ipStep(re, im, 0.5 * h, mRe, mIm);
+ rk4ipStep(mRe, mIm, 0.5 * h, fRe, fIm);
+ var dSq = 0, nSq = 1e-18;
+ for (var q = 0; q < N; q++) {
+ var dr = fRe[q] - cRe[q], di = fIm[q] - cIm[q];
+ dSq += dr * dr + di * di;
+ nSq += fRe[q] * fRe[q] + fIm[q] * fIm[q];
+ }
+ var err = Math.sqrt(dSq / nSq);
+ if (err <= 2.0 * tolRK || h <= 1.5e-4) {
+ var pk = 0;
+ for (var q2 = 0; q2 < N; q2++) {
+ re[q2] = (16.0 / 15.0) * fRe[q2] - (1.0 / 15.0) * cRe[q2];
+ im[q2] = (16.0 / 15.0) * fIm[q2] - (1.0 / 15.0) * cIm[q2];
+ var p2 = re[q2] * re[q2] + im[q2] * im[q2];
+ if (p2 > pk) pk = p2;
+ }
+ tCurr += h;
+ timeHistory.push(tCurr);
+ peakHistory.push(pk);
+ dtHistory.push(h);
+ var fac = err > 1e-14 ? Math.min(1.5, Math.max(0.5, 0.9 * Math.pow(tolRK / err, 0.2))) : 1.4;
+ dtCurr = Math.min(0.03, Math.max(1.5e-4, h * fac));
+ accepted = true;
+ break;
+ } else {
+ dtCurr = Math.max(1.5e-4, 0.7 * h * Math.pow(tolRK / Math.max(err, 1e-14), 0.25));
+ }
+ }
+ if (!accepted) break;
+ done++;
+ }
+
+ currentResult = { re: re, im: im };
+ drawTimeDomain(re, im, nrRes, vs, document.getElementById('chk-nr').checked, document.getElementById('chk-var').checked, document.getElementById('chk-cw').checked);
+ drawFreqDomain(re, im);
+ drawConvergence(timeHistory, peakHistory, dtHistory);
+ updateMetrics(re, im, nrRes, vs);
+ st.textContent = 'Stage 1 NR: ' + (nrRes.converged ? ('收敛 (' + nrRes.iters + ' 步, res=' + nrRes.resNorm.toExponential(1) + ')') : '回退变分初值') + ' | Stage 2 自适应 RK4IP: t = ' + tCurr.toFixed(1) + ' / ' + tMax.toFixed(1) + ' (N=' + N + ')';
+
+ if (tCurr < tMax - 1e-7) {
+ animHandle = requestAnimationFrame(tick);
+ } else {
+ btn.disabled = false;
+ btn.textContent = '▶ NR求解 + RK4验证';
+ }
+ }
+ animHandle = requestAnimationFrame(tick);
+ }
+
+ function redrawAll() {
+ buildSymbols();
+ var vs = currentVS || variationalSoliton(params.d2, params.delta0, params.S);
+ var res = currentResult || buildAnalyticalPsi(vs);
+ drawTimeDomain(res.re, res.im, currentNR, vs, document.getElementById('chk-nr').checked, document.getElementById('chk-var').checked, document.getElementById('chk-cw').checked);
+ drawFreqDomain(res.re, res.im);
+ drawConvergence(timeHistory, peakHistory, dtHistory);
+ updateMetrics(res.re, res.im, currentNR, vs);
+ }
+
+ window.dksSetAdaptiveMode = function(mode) {
+ var isAuto = (mode === 'auto');
+ params.adaptiveRK = isAuto;
+ var lbl = document.getElementById('val-adapMode');
+ if (lbl) lbl.textContent = isAuto ? '自动开启' : '手动固定';
+ document.querySelectorAll('#dks-adapopts .dks-n-btn').forEach(function(b) {
+ b.classList.toggle('active', b.dataset.adap === mode);
+ });
+ triggerOrPreview9();
+ };
+
+ window.dksSetGridN = function(newN) {
+ allocGrid(newN);
+ params.N = newN;
+ document.getElementById('val-Ngrid').textContent = String(newN);
+ document.querySelectorAll('#dks-nopts .dks-n-btn').forEach(function(b) {
+ b.classList.toggle('active', Number(b.dataset.n) === newN);
+ });
+ triggerOrPreview9();
+ };
+
+ function applyPreset(name) {
+ var pr = PRESETS[name]; if (!pr) return;
+ document.querySelectorAll('.dks-preset-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.preset === name); });
+ Object.assign(params, pr);
+ if (N !== params.N) allocGrid(params.N);
+ document.getElementById('val-Ngrid').textContent = String(params.N);
+ document.querySelectorAll('#dks-nopts .dks-n-btn').forEach(function(b) {
+ b.classList.toggle('active', Number(b.dataset.n) === params.N);
+ });
+ document.getElementById('slider-dt').value = params.dt0; document.getElementById('val-dt').textContent = params.dt0.toFixed(3);
+ document.getElementById('slider-tmax').value = params.tmax; document.getElementById('val-tmax').textContent = params.tmax.toFixed(1);
+ document.getElementById('slider-d2').value = params.d2; document.getElementById('val-d2').textContent = params.d2.toFixed(3);
+ document.getElementById('slider-d3').value = params.d3; document.getElementById('val-d3').textContent = params.d3.toFixed(4);
+ document.getElementById('slider-d4').value = params.d4; document.getElementById('val-d4').textContent = params.d4.toFixed(4);
+ document.getElementById('slider-s').value = params.s_steep; document.getElementById('val-s').textContent = params.s_steep.toFixed(4);
+ document.getElementById('slider-delta').value = params.delta0; document.getElementById('val-delta').textContent = params.delta0.toFixed(1);
+ document.getElementById('slider-S').value = params.S; document.getElementById('val-S').textContent = params.S.toFixed(2);
+ triggerOrPreview9();
+ }
+
+ window.dksSetAutoRun = function(mode) {
+ var isAuto = (mode === 'auto');
+ params.autoRun = isAuto;
+ var lbl = document.getElementById('val-autoRun9');
+ if (lbl) lbl.textContent = isAuto ? '自动开始' : '手动触发';
+ document.querySelectorAll('#dks-autorunopts .dks-n-btn').forEach(function(b) {
+ b.classList.toggle('active', b.dataset.autorun === mode);
+ });
+ if (isAuto) runSimulation();
+ };
+
+ function triggerOrPreview9() {
+ if (params.autoRun !== false) {
+ runSimulation();
+ } else {
+ if (animHandle) cancelAnimationFrame(animHandle);
+ currentResult = null;
+ currentNR = null;
+ currentVS = null;
+ timeHistory = [];
+ peakHistory = [];
+ dtHistory = [];
+ redrawAll();
+ var st = document.getElementById('status-msg');
+ if (st) st.textContent = '参数已更新（手动模式）：点击「▶ NR求解 + RK4验证」开始传输演化';
+ }
+ }
+
+ function bind(id, key, fmt) {
+ var s = document.getElementById('slider-' + id), l = document.getElementById('val-' + id);
+ s.addEventListener('input', function() {
+ params[key] = parseFloat(s.value);
+ l.textContent = fmt(params[key]);
+ document.querySelectorAll('.dks-preset-btn').forEach(function(b) { b.classList.remove('active'); });
+ triggerOrPreview9();
+ });
+ }
+ bind('dt', 'dt0', function(v) { return v.toFixed(3); });
+ bind('tmax', 'tmax', function(v) { return v.toFixed(1); });
+ bind('d2', 'd2', function(v) { return v.toFixed(3); });
+ bind('d3', 'd3', function(v) { return v.toFixed(4); });
+ bind('d4', 'd4', function(v) { return v.toFixed(4); });
+ bind('s', 's_steep', function(v) { return v.toFixed(4); });
+ bind('delta', 'delta0', function(v) { return v.toFixed(1); });
+ bind('S', 'S', function(v) { return v.toFixed(2); });
+
+ document.querySelectorAll('.dks-preset-btn').forEach(function(btn) {
+ btn.addEventListener('click', function() { applyPreset(btn.dataset.preset); });
+ });
+
+ document.getElementById('btn-run').addEventListener('click', runSimulation);
+ document.getElementById('btn-reset').addEventListener('click', function() { applyPreset('stable'); });
+ document.getElementById('chk-nr').addEventListener('change', redrawAll);
+ document.getElementById('chk-var').addEventListener('change', redrawAll);
+ document.getElementById('chk-cw').addEventListener('change', redrawAll);
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active');
+ document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); }); document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+ isSimTabActive = (btn.dataset.panel === 'simulation');
+ if (isSimTabActive) {
+ if (!currentResult) setTimeout(runSimulation, 30);
+ else setTimeout(redrawAll, 30);
+ } else if (btn.dataset.panel === 'derivation') {
+ setTimeout(function() { if (window.miDraw) window.miDraw(); if (window.dkdDraw) window.dkdDraw(); }, 30);
+ }
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+ });
+ });
+
+ window.addEventListener('resize', function() {
+ if (isSimTabActive) redrawAll();
+ if (document.getElementById('panel-derivation').classList.contains('active')) { if (window.miDraw) window.miDraw(); if (window.dkdDraw) window.dkdDraw(); }
+ });
 })();
 </script>
 </body>

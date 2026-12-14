@@ -6,18 +6,21 @@
 <link rel="stylesheet" href="common.css">
 <title>色散傅里叶光谱测量（DFT） - 光子学学习</title>
 <style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
 .dft-sim { display: flex; flex-direction: column; gap: 0.68rem; overflow: hidden; }
 .dft-verdict {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-  padding: 0.6rem 0.82rem; border-radius: var(--radius);
-  background: var(--c-teal-50); border: 1px solid var(--c-teal-100); border-left: 4px solid var(--c-teal-600);
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ padding: 0.6rem 0.82rem; border-radius: var(--radius);
+ background: var(--c-teal-50); border: 1px solid var(--c-teal-100); border-left: 4px solid var(--c-teal-600);
 }
 .dft-verdict.warn { background: var(--c-amber-50); border-color: var(--c-amber-100); border-left-color: var(--c-amber-400); }
 .dft-verdict.fail { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
 .dft-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
 .dft-lamp {
-  width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
-  background: var(--c-teal-400); box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.22);
+ width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+ background: var(--c-teal-400); box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.22);
 }
 .dft-verdict.warn .dft-lamp { background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.25); }
 .dft-verdict.fail .dft-lamp { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); }
@@ -27,15 +30,15 @@
 .dft-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
 .dft-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
 .dft-chip {
-  font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
-  padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
-  border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+ padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+ border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
 }
 .dft-diag-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.45rem; }
 .dft-diag {
-  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
-  border-radius: var(--radius); padding: 0.44rem 0.56rem;
-  display: flex; flex-direction: column; gap: 2px;
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.44rem 0.56rem;
+ display: flex; flex-direction: column; gap: 2px;
 }
 .dft-diag.pass { border-top: 2.5px solid var(--c-teal-400); }
 .dft-diag.warn { border-top: 2.5px solid var(--c-amber-400); background: #fffdf7; }
@@ -43,8 +46,8 @@
 .dft-diag-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 .dft-diag-lbl { font-size: 10.2px; color: var(--c-text-sec); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dft-diag-dot {
-  font-size: 9.2px; font-weight: 700; padding: 1px 5px; border-radius: 999px; flex-shrink: 0;
-  background: var(--c-teal-50); color: var(--c-teal-600);
+ font-size: 9.2px; font-weight: 700; padding: 1px 5px; border-radius: 999px; flex-shrink: 0;
+ background: var(--c-teal-50); color: var(--c-teal-600);
 }
 .dft-diag.warn .dft-diag-dot { background: var(--c-amber-50); color: var(--c-amber-600); }
 .dft-diag.fail .dft-diag-dot { background: #fef2f2; color: #dc2626; }
@@ -54,8 +57,8 @@
 .dft-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 0.75rem; align-items: start; width: 100%; }
 @media (max-width: 860px) { .dft-layout { grid-template-columns: minmax(0, 1fr); } }
 .dft-sidebar {
-  min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
-  border-radius: var(--radius); padding: 0.66rem; display: flex; flex-direction: column; gap: 0.45rem;
+ min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.66rem; display: flex; flex-direction: column; gap: 0.45rem;
 }
 .dft-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
 .dft-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
@@ -63,25 +66,25 @@
 .dft-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.28rem; display: flex; justify-content: space-between; align-items: center; }
 .dft-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .dft-preset-btn {
-  min-width: 0; padding: 4.5px 5.5px; font-size: 9.9px; border: 0.5px solid var(--c-border);
-  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
-  cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+ min-width: 0; padding: 4.5px 5.5px; font-size: 9.9px; border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
 }
 .dft-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
 .dft-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
 .dft-fiber-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .dft-fiber-btn {
-  min-width: 0; padding: 4px 5px; font-size: 9.8px; border: 0.5px solid var(--c-border-2);
-  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
-  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.28;
+ min-width: 0; padding: 4px 5px; font-size: 9.8px; border: 0.5px solid var(--c-border-2);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.28;
 }
 .dft-fiber-btn:hover { background: var(--c-teal-50); border-color: var(--c-teal-400); color: var(--c-teal-600); }
 .dft-fiber-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
 .dft-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .dft-mode-btn {
-  min-width: 0; padding: 4px 5px; font-size: 10px; border: 0.5px solid var(--c-border-2);
-  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
-  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
+ min-width: 0; padding: 4px 5px; font-size: 10px; border: 0.5px solid var(--c-border-2);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
 }
 .dft-mode-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
 .dft-mode-btn.blue.active { background: var(--c-blue-50); border-color: var(--c-blue-600); color: var(--c-blue-600); font-weight: 600; }
@@ -90,24 +93,24 @@
 .dft-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.3px; color: var(--c-text-sec); }
 .dft-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
 .dft-pwr-box {
-  background: var(--c-bg); border: 0.5px solid var(--c-border); border-radius: 6px;
-  padding: 3.5px 6px; font-family: "SF Mono", monospace; font-size: 9.5px; color: var(--c-text-sec);
-  display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap;
+ background: var(--c-bg); border: 0.5px solid var(--c-border); border-radius: 6px;
+ padding: 3.5px 6px; font-family: "SF Mono", monospace; font-size: 9.5px; color: var(--c-text-sec);
+ display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap;
 }
 .dft-chk-row { display: flex; align-items: center; gap: 6px; font-size: 10.3px; color: var(--c-text-sec); cursor: pointer; margin-top: 2px; }
 .dft-chk-row input { accent-color: var(--c-purple-600); width: 13px; height: 13px; }
 
 .dft-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.54rem; }
 .dft-eq-bar {
-  width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
-  border-radius: var(--radius); padding: 0.42rem 0.65rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 10.1px; color: var(--c-purple-800); line-height: 1.52; word-break: break-word;
+ width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+ border-radius: var(--radius); padding: 0.42rem 0.65rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+ font-size: 10.1px; color: var(--c-purple-800); line-height: 1.52; word-break: break-word;
 }
 .dft-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.56rem; align-items: stretch; width: 100%; }
 @media (max-width: 680px) { .dft-charts-grid { grid-template-columns: minmax(0, 1fr); } }
 .dft-chart-card {
-  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
-  border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
 }
 .dft-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 35px; justify-content: space-between; }
 .dft-chart-title { font-size: 11.2px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -118,7 +121,7 @@
 .dft-mini-btn { font-size: 9.4px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; }
 .dft-mini-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); font-weight: 600; }
 .dft-cv-wrap { width: 100%; height: 215px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
-.dft-cv-wrap.clickable { cursor: crosshair; }
+.dft-cv-wrap.clickable { cursor: crosshair; touch-action: none; }
 .dft-cv-wrap canvas { display: block; width: 100%; height: 100%; }
 </style>
 </head>
@@ -126,8 +129,8 @@
 <div class="main">
 
   <div class="section">
-    <div class="section-title"><span class="section-icon">13</span>色散傅里叶光谱测量（Dispersive Fourier Transform）与鞍点近似</div>
-    <p class="section-desc">空时对偶与时域夫琅禾费衍射 → 鞍点（稳相）近似与三阶色散 TOD 修正 → 商用光纤（SMF-28 / DCF38 / C-DCF / NZ-DSF）数公里至数十公里工程选型 → 五维有效性判据与两阶段混合 GNLSE-Fresnel 实时校验</p>
+    <div class="section-title"><span class="section-icon">15</span>色散傅里叶光谱测量（Dispersive Fourier Transform）与鞍点近似</div>
+    <p class="section-desc">发展脉络与应用 → 空时对偶与时域夫琅禾费衍射 → 鞍点（稳相）近似与三阶色散 TOD 修正 → 商用光纤（SMF-28 / DCF38 / C-DCF / NZ-DSF）数公里至数十公里工程选型 → 五维有效性判据与两阶段混合 GNLSE-Fresnel 实时校验</p>
   </div>
 
   <div class="tab-switch">
@@ -138,12 +141,20 @@
 
   <!-- ===================== TAB 1: PRINCIPLE ===================== -->
   <div class="tab-panel active" id="panel-principle">
+    <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+      <div class="topic-header"><div class="topic-title">色散傅里叶光谱测量技术的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+      <div class="topic-body">
+        <p><strong>技术演进：</strong>1997 年，Tong、Chan 与 Tsang 首次利用长距离色散光纤与采样示波器将光脉冲光谱直接映射到时域波形；2009–2013 年，Goda 与 Jalali 团队系统建立了光子时间拉伸（Photonic Time Stretch）与色散傅里叶变换（DFT）的理论与工程框架，突破了传统光谱仪的刷新率瓶颈；2016 年以来，Herink、Jalali、Ropers 与 Solli 等课题组借助 90 MHz 级实时单发 DFT 完整捕捉到飞秒激光锁模起振、孤子分子内部振荡、呼吸子失稳与光学怪波（Rogue Wave）等不可重复瞬态过程，并结合分布式拉曼放大与啁啾光纤布拉格光栅（CFBG）将探测带宽与灵敏度不断推向新高度。</p>
+        <p><strong>应用领域：</strong>广泛应用于<strong>超快锁模激光器起振与孤子动力学单发观测、超高速时间拉伸显微流式细胞成像（STEAM，每秒数百万帧血液癌细胞筛查）、超快扫频光学相干断层扫描（OCT）、高通量瞬态吸收光谱以及微波光子时间拉伸模数转换</strong>。</p>
+      </div>
+    </div>
+
     <div class="section">
       <div class="section-title"><span class="section-icon">1</span>空时对偶：从远场夫琅禾费衍射到色散傅里叶变换（DFT）</div>
       <div class="topic-card">
         <div class="topic-header"><div class="topic-title">时间拉伸光谱测量与单发实时动力学探测</div><span class="topic-badge badge-theory">物理图像</span></div>
         <div class="topic-body">
-          <p>在空间波动光学中，光束穿过狭缝后经充分长距离自由传播（远场夫琅禾费区），二次空间相位项将孔径场的空间傅里叶变换直接映射到远场光强分布上。由麦克斯韦傍轴衍射方程与色散脉冲传输方程（第 11 章 GNLSE 的线性极限）的数学同构性，这一过程在时间域存在精确的<strong>空时对偶（Space-Time Duality）</strong>：当超快脉冲穿过一段大群速度色散（GVD）传输介质（如长距离单模光纤 SMF-28、色散补偿光纤 DCF 或啁啾光纤布拉格光栅 CFBG）后，不同频率分量因群速度差异在时间轴上线性分离；在<strong>鞍点近似（稳相近似）</strong>成立的远场条件下，光纤输出端的时域光强包络 $|A(L, T)|^2$ 就是入射脉冲光谱 $|\tilde{A}(0, \omega)|^2$ 的实时“时间副本”。</p>
+          <p>在空间波动光学中，光束穿过狭缝后经充分长距离自由传播（远场夫琅禾费区），二次空间相位项将孔径场的空间傅里叶变换直接映射到远场光强分布上。由麦克斯韦傍轴衍射方程与色散脉冲传输方程（第 6 章 GNLSE 的线性极限）的数学同构性，这一过程在时间域存在精确的<strong>空时对偶（Space-Time Duality）</strong>：当超快脉冲穿过一段大群速度色散（GVD）传输介质（如长距离单模光纤 SMF-28、色散补偿光纤 DCF 或啁啾光纤布拉格光栅 CFBG）后，不同频率分量因群速度差异在时间轴上线性分离；在<strong>鞍点近似（稳相近似）</strong>成立的远场条件下，光纤输出端的时域光强包络 $|A(L, T)|^2$ 就是入射脉冲光谱 $|\tilde{A}(0, \omega)|^2$ 的实时“时间副本”。</p>
           <p>将输出光接入单个高速光电探测器与实时示波器，即可在激光脉冲的<strong>原始重复频率（$10\text{--}500\,\text{MHz}$）</strong>下逐脉冲连续记录<strong>单发实时光谱（Single-Shot Real-Time Spectroscopy）</strong>，填补了高速非重复瞬态动力学（如锁模起振过程、孤子分子振动、怪波 Rogue Wave、呼吸子失稳）实时观测的关键空白。</p>
 
           <div class="diagram-box">
@@ -195,9 +206,9 @@
             <div class="diagram-caption">图 1. 色散傅里叶光谱测量系统（DFT）光路原理、商用光纤总色散需求与决定鞍点近似有效性的五大边界条件</div>
           </div>
 
-          <p><strong>全书四种光谱测量体制的定位对比</strong>：</p>
+          <p><strong>全书四种超快光谱测量体制的定位对比</strong>：</p>
           <table class="data-table">
-            <thead><tr><th>对比维度</th><th>机械扫描 FTIR（第 8 章）</th><th>FROG 时频测量（第 9 章）</th><th>双光梳 DCS（第 12 章）</th><th>色散傅里叶 DFT（本章）</th></tr></thead>
+            <thead><tr><th>对比维度</th><th>机械扫描 FTIR（第 12 章）</th><th>脉冲自相关 / FROG（第 13 章）</th><th>双光梳 DCS（第 14 章）</th><th>色散傅里叶 DFT（本章）</th></tr></thead>
             <tbody>
               <tr><td><strong>核心物理机制</strong></td><td>迈克尔逊动镜自干涉</td><td>和频非线性门控 2D 谱图</td><td>两把频率梳异步多外差拍频</td><td>大群速度色散远场时间拉伸</td></tr>
               <tr><td><strong>采集刷新速率</strong></td><td>$\sim 1\,\text{Hz}$</td><td>$\text{Hz}\text{--}\text{kHz}$</td><td>$\text{kHz}\text{--}\text{MHz}$ ($1/\Delta f_r$)</td><td><strong>单发实时 $10\text{--}500\,\text{MHz}$ ($f_{\text{rep}}$)</strong></td></tr>
@@ -226,8 +237,8 @@
             </tbody>
           </table>
           <ul>
-            <li><strong>SMF-28 方案（反常色散 $\beta_2 &lt; 0$）</strong>：损耗最低（$0.20\,\text{dB/km}$，$10\,\text{km}$ 仅损耗 $2\,\text{dB}$）、非线性系数小（$\gamma = 1.3$）、成本极低且易于盘绕 $10\text{--}25\,\text{km}$；但处于<strong>反常色散区</strong>，入纤峰值功率必须严格衰减控制，否则一旦孤子数 $N \gtrsim 0.7$ 即触发<strong>孤子自束缚</strong>或调制不稳定性，完全破坏时间拉伸。</li>
-            <li><strong>C 波段 DCF / DCF38 方案（正常色散 $\beta_2 &gt; 0$）</strong>：色散系数为 SMF-28 的 $2\text{--}8$ 倍，仅需 $2\text{--}6\,\text{km}$ 即可提供同等总色散量，且<strong>正常色散区不存在亮孤子束缚</strong>，对弱非线性畸变具有更高鲁棒性；其代价是传输损耗较高（$0.45\text{--}0.60\,\text{dB/km}$）、有效模场面积小导致 $\gamma$ 较大（$3\text{--}5.5\,\text{W}^{-1}\text{km}^{-1}$），且全斜率补偿 DCF 带有显著的负三阶色散（$\beta_3 \approx -0.80\,\text{ps}^3/\text{km}$），宽带测量时需进行非线性波长定标。</li>
+            <li><strong>SMF-28 方案（反常色散 $\beta_2 < 0$）</strong>：损耗最低（$0.20\,\text{dB/km}$，$10\,\text{km}$ 仅损耗 $2\,\text{dB}$）、非线性系数小（$\gamma = 1.3$）、成本极低且易于盘绕 $10\text{--}25\,\text{km}$；但处于<strong>反常色散区</strong>，入纤峰值功率必须严格衰减控制，否则一旦孤子数 $N \gtrsim 0.7$ 即触发<strong>孤子自束缚</strong>或调制不稳定性，完全破坏时间拉伸。</li>
+            <li><strong>C 波段 DCF / DCF38 方案（正常色散 $\beta_2 > 0$）</strong>：色散系数为 SMF-28 的 $2\text{--}8$ 倍，仅需 $2\text{--}6\,\text{km}$ 即可提供同等总色散量，且<strong>正常色散区不存在亮孤子束缚</strong>，对弱非线性畸变具有更高鲁棒性；其代价是传输损耗较高（$0.45\text{--}0.60\,\text{dB/km}$）、有效模场面积小导致 $\gamma$ 较大（$3\text{--}5.5\,\text{W}^{-1}\text{km}^{-1}$），且全斜率补偿 DCF 带有显著的负三阶色散（$\beta_3 \approx -0.80\,\text{ps}^3/\text{km}$），宽带测量时需进行非线性波长定标。</li>
           </ul>
         </div>
       </div>
@@ -241,19 +252,19 @@
           <p>在真实长距离光纤链路（由完整 GNLSE 控制）中，只有当输入脉冲参数与光纤色散、损耗、非线性同时落入<strong>有效工作窗口</strong>时，鞍点近似才与 GNLSE 高度一致并真实反映原始光谱：</p>
           <ul>
             <li><strong>① 远场夫琅禾费判据（色散长度下限）</strong>：要求 $D_{\text{FF}} = L / L_{D,\text{eff}} \gg 1$（典型 $D_{\text{FF}} \ge 4$）。若光纤过短，脉冲仍处于菲涅耳近场，时域波形保留原脉冲结构（如双脉冲尚未演化出光谱干涉条纹），远场近似失效。</li>
-            <li><strong>② 弱非线性与反孤子判据（功率上限）</strong>：在<strong>正常色散 DCF（$\beta_2 &gt; 0$）</strong>中，高功率强 SPM 引发剧烈光谱展宽与光波分裂，输出光谱偏离入射真谱（$R_{\text{spec}}$ 暴跌）；在<strong>反常色散 SMF-28（$\beta_2 &lt; 0$）</strong>中，当孤子数 $N = \sqrt{L_D\gamma P_0} \gtrsim 0.65$ 时，Kerr 自聚焦抵消色散展宽形成<strong>孤子自束缚</strong>，脉冲拒绝被拉伸，DFT 失效。</li>
+            <li><strong>② 弱非线性与反孤子判据（功率上限）</strong>：在<strong>正常色散 DCF（$\beta_2 > 0$）</strong>中，高功率强 SPM 引发剧烈光谱展宽与光波分裂，输出光谱偏离入射真谱（$R_{\text{spec}}$ 暴跌）；在<strong>反常色散 SMF-28（$\beta_2 < 0$）</strong>中，当孤子数 $N = \sqrt{L_D\gamma P_0} \gtrsim 0.65$ 时，Kerr 自聚焦抵消色散展宽形成<strong>孤子自束缚</strong>，脉冲拒绝被拉伸，DFT 失效。</li>
             <li><strong>③ 三阶色散（TOD）畸变判据</strong>：当脉冲极短或使用 NZ-DSF 等近零色散光纤时，$\eta_{\text{TOD}} = |\beta_3|\Delta\omega / (2|\beta_2|)$ 显著增大。中等 TOD（$0.06 \sim 0.40$）使线性映射刻度弯曲偏移，但<strong>启用含 $\beta_3$ 修正的非线性鞍点定标与雅可比幅值补偿仍可高保真救回光谱</strong>；若 $\eta_{\text{TOD}} \ge 0.40$ 跨越零色散点，群延迟曲线折返形成焦散重叠，单值时频映射崩溃。</li>
-            <li><strong>④ 相邻脉冲重叠判据（长度/重频上限）</strong>：展宽后的脉冲全宽 $T_{\text{out}}$ 必须小于重复周期 $T_{\text{rep}} = 1/f_{\text{rep}}$（占空比 $\xi_{\text{ov}} = T_{\text{out}} f_{\text{rep}} &lt; 0.70$），否则相邻脉冲首尾交叠造成帧间混叠。</li>
+            <li><strong>④ 相邻脉冲重叠判据（长度/重频上限）</strong>：展宽后的脉冲全宽 $T_{\text{out}}$ 必须小于重复周期 $T_{\text{rep}} = 1/f_{\text{rep}}$（占空比 $\xi_{\text{ov}} = T_{\text{out}} f_{\text{rep}} < 0.70$），否则相邻脉冲首尾交叠造成帧间混叠。</li>
             <li><strong>⑤ 传输损耗与拉伸峰值信噪比判据（功率下限）</strong>：数公里至数十公里光纤引入指数损耗 $e^{-\alpha_{\text{lin}} L}$，叠加色散大倍率拉伸导致的峰值功率反比下跌 $\propto 1/M$，若输出峰值 $P_{\text{out,pk}}$ 跌近高速 PD 噪声基底（$P_{\text{NEP}} \approx 2\,\mu\text{W}$），单发光谱将被噪声淹没（工程中常采用分布式拉曼放大来补偿长 DCF 损耗）。</li>
           </ul>
           <table class="data-table">
             <thead><tr><th>判据编号</th><th>无量纲判定指标</th><th>🟢 有效区</th><th>🟡 临界 / 需修正</th><th>🔴 失效区及物理后果</th></tr></thead>
             <tbody>
-              <tr><td><strong>① 远场判据</strong></td><td>$D_{\text{FF}} = L / L_{D,\text{eff}}$</td><td>$D_{\text{FF}} \ge 4$</td><td>$1.5 \le D_{\text{FF}} &lt; 4$</td><td>$D_{\text{FF}} &lt; 1.5$：菲涅耳近场，未完成时频转换</td></tr>
-              <tr><td><strong>② 非线性判据</strong></td><td>$\Phi_{\text{NL,eff}} = \int_0^L \gamma P_{\text{pk}}(z)\,\mathrm{d}z$</td><td>$&lt; 0.30\,\text{rad}$</td><td>$0.30 \sim 0.80\,\text{rad}$</td><td>$\ge 0.80\,\text{rad}$ 或反常 $N \ge 0.65$：SPM 展宽或孤子束缚</td></tr>
-              <tr><td><strong>③ TOD 判据</strong></td><td>$\eta_{\text{TOD}} = \dfrac{|\beta_3|\Delta\omega}{2|\beta_2|}$</td><td>$&lt; 0.06$</td><td>$0.06 \sim 0.40$（TOD 定标救回）</td><td>$\ge 0.40$：跨零色散点焦散折叠，单值映射崩溃</td></tr>
-              <tr><td><strong>④ 重叠判据</strong></td><td>$\xi_{\text{ov}} = T_{\text{out}}\cdot f_{\text{rep}}$</td><td>$&lt; 0.70$</td><td>$0.70 \sim 0.95$</td><td>$\ge 0.95$：相邻脉冲首尾重叠，帧间混叠</td></tr>
-              <tr><td><strong>⑤ 损耗 SNR</strong></td><td>$\text{SNR}_{\text{out}} = 10\log_{10}(P_{\text{out,pk}}/P_{\text{NEP}})$</td><td>$\ge 18\,\text{dB}$</td><td>$10 \sim 18\,\text{dB}$</td><td>$&lt; 10\,\text{dB}$：损耗+拉伸致单发信号淹没于噪声</td></tr>
+              <tr><td><strong>① 远场判据</strong></td><td>$D_{\text{FF}} = L / L_{D,\text{eff}}$</td><td>$D_{\text{FF}} \ge 4$</td><td>$1.5 \le D_{\text{FF}} < 4$</td><td>$D_{\text{FF}} < 1.5$：菲涅耳近场，未完成时频转换</td></tr>
+              <tr><td><strong>② 非线性判据</strong></td><td>$\Phi_{\text{NL,eff}} = \int_0^L \gamma P_{\text{pk}}(z)\,\mathrm{d}z$</td><td>$< 0.30\,\text{rad}$</td><td>$0.30 \sim 0.80\,\text{rad}$</td><td>$\ge 0.80\,\text{rad}$ 或反常 $N \ge 0.65$：SPM 展宽或孤子束缚</td></tr>
+              <tr><td><strong>③ TOD 判据</strong></td><td>$\eta_{\text{TOD}} = \dfrac{|\beta_3|\Delta\omega}{2|\beta_2|}$</td><td>$< 0.06$</td><td>$0.06 \sim 0.40$（TOD 定标救回）</td><td>$\ge 0.40$：跨零色散点焦散折叠，单值映射崩溃</td></tr>
+              <tr><td><strong>④ 重叠判据</strong></td><td>$\xi_{\text{ov}} = T_{\text{out}}\cdot f_{\text{rep}}$</td><td>$< 0.70$</td><td>$0.70 \sim 0.95$</td><td>$\ge 0.95$：相邻脉冲首尾重叠，帧间混叠</td></tr>
+              <tr><td><strong>⑤ 损耗 SNR</strong></td><td>$\text{SNR}_{\text{out}} = 10\log_{10}(P_{\text{out,pk}}/P_{\text{NEP}})$</td><td>$\ge 18\,\text{dB}$</td><td>$10 \sim 18\,\text{dB}$</td><td>$< 10\,\text{dB}$：损耗+拉伸致单发信号淹没于噪声</td></tr>
             </tbody>
           </table>
         </div>
@@ -284,9 +295,9 @@
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="section-icon">2</span>鞍点近似（稳相法）、波长域非均匀定标与分辨率工程设计</div>
+      <div class="section-title"><span class="section-icon">2</span>鞍点近似（稳相法）、波长域非均匀定标与分辨率及采样点数设计</div>
       <div class="topic-card">
-        <div class="topic-header"><div class="topic-title">驻相积分展开、雅可比幅值修正与多公里总色散设计方程</div><span class="topic-badge badge-formula">鞍点推导</span></div>
+        <div class="topic-header"><div class="topic-title">驻相积分展开、雅可比幅值修正、总分辨率与示波器采样估算</div><span class="topic-badge badge-formula">鞍点推导</span></div>
         <div class="topic-body">
           <p>在弱非线性极限（$\gamma \to 0$）下，采用傅里叶约定 $\tilde{A}(z, \omega) = \int_{-\infty}^{+\infty} A(z, T)e^{+i\omega T}\mathrm{d}T$，线性色散传输的精确解为振荡积分：</p>
           <div class="formula-box">
@@ -298,11 +309,11 @@
             $$\text{（B）含 TOD 修正的非线性鞍点：}\quad \omega_s(T) = \frac{-\beta_2 + \operatorname{sgn}(\beta_2)\sqrt{\beta_2^2 + \frac{2\beta_3 T}{L}}}{\beta_3}, \qquad |A_{\text{SP,TOD}}(L, T)|^2 = \frac{e^{-\alpha_{\text{lin}} L}}{2\pi\, L\sqrt{\beta_2^2 + \frac{2\beta_3 T}{L}}}\left|\tilde{A}\!\big(0,\, \omega_s(T)\big)\right|^2$$
             <div class="formula-label">雅可比因子 $|\Phi''(\omega_s)| = L|\beta_2 + \beta_3\omega_s| = L\sqrt{\beta_2^2 + 2\beta_3 T/L}$；当 $\beta_2^2 + 2\beta_3 T/L \le 0$ 时形成焦散边界，单值映射崩溃</div>
           </div>
-          <p><strong>波长域映射关系与数公里光纤长度需求</strong>：等价地在波长偏移 $\Delta\lambda = \lambda - \lambda_0$ 下展开群延迟，并联合高速光电探测器带宽 $B_{\text{PD}}$（典型 $25\,\text{GHz}$）确定总光谱分辨率：</p>
+          <p><strong>波长域映射、三项综合分辨率与单发示波器采样估算</strong>：等价地在波长偏移 $\Delta\lambda = \lambda - \lambda_0$ 下展开群延迟，实际 DFT 系统的总光谱分辨率由色散近场极限 $\delta\lambda_{\text{disp}}$、高速探测器带宽 $B_{\text{PD}}$ 与实时示波器采样率 $f_s$（典型 $50\text{--}80\,\text{GSa/s}$）三者共同决定：</p>
           <div class="formula-box">
-            $$\Delta T(\Delta\lambda) = D L\,\Delta\lambda + \frac{1}{2} S L\,(\Delta\lambda)^2, \qquad \delta\lambda_{\text{disp}} \approx \lambda_0\sqrt{\frac{2}{c\,|D L|}}, \qquad \delta\lambda_{\text{PD}} = \frac{1}{|D L|\,B_{\text{PD}}}$$
-            $$L \ge \max\!\left(4\,L_{D,\text{eff}},\;\; \frac{1}{|D|\,B_{\text{PD}}\,\delta\lambda_{\text{target}}}\right)$$
-            <div class="formula-label">例：欲在 $B_{\text{PD}} = 25\,\text{GHz}$ 下获得 $\delta\lambda_{\text{PD}} \le 0.25\,\text{nm}$ 分辨率，需 $|DL| \ge 160\,\text{ps/nm}$，对应 $L_{\text{SMF-28}} \ge 9.4\,\text{km}$ 或 $L_{\text{C-DCF}} \ge 1.6\,\text{km}$</div>
+            $$\Delta T(\Delta\lambda) = D L\,\Delta\lambda + \frac{1}{2} S L\,(\Delta\lambda)^2, \qquad \delta\lambda_{\text{disp}} \approx \lambda_0\sqrt{\frac{2}{c\,|D L|}}, \qquad \delta\lambda_{\text{PD}} = \frac{1}{|D L|\,B_{\text{PD}}}, \qquad \delta\lambda_{\text{ADC}} = \frac{1}{|D L|\,f_s}$$
+            $$\delta\lambda_{\text{tot}} = \sqrt{\delta\lambda_{\text{disp}}^2 + \delta\lambda_{\text{PD}}^2 + \delta\lambda_{\text{ADC}}^2}, \qquad L \ge \max\!\left(4\,L_{D,\text{eff}},\;\; \frac{1}{|D|\,B_{\text{PD}}\,\delta\lambda_{\text{target}}}\right)$$
+            <div class="formula-label">例：在 $B_{\text{PD}} = 25\,\text{GHz}$、$f_s = 80\,\text{GSa/s}$ 下欲获 $\delta\lambda_{\text{PD}} \le 0.25\,\text{nm}$，需 $|DL| \ge 160\,\text{ps/nm}$（对应 $L_{\text{SMF-28}} \ge 9.4\,\text{km}$ 或 $L_{\text{C-DCF}} \ge 1.6\,\text{km}$）；对 $10\,\text{nm}$ 宽带脉冲，拉伸后脉宽 $T_{\text{out}} \approx 1.6\,\text{ns}$，单发波形仅需示波器采样 $N_{\text{shot}} = f_s T_{\text{out}} \approx 128$ 点（单重复周期 $25\,\text{ns}$ 仅 $2000$ 点），因此可轻松实现 $40\,\text{MHz}$ 连续单发记录</div>
           </div>
         </div>
       </div>
@@ -320,7 +331,7 @@
           </div>
           <p><strong>二、两阶段混合自适应 GNLSE + 单步精确 Fresnel 变换算法（突破数十公里网格瓶颈）</strong>：在 $L = 10\text{--}30\,\text{km}$ 真实光纤中，脉冲时间拉伸比 $M$ 可达数百至上千倍，若全程在单一固定等间距 FFT 网格上积分，同时解析入纤皮秒脉冲与出纤纳秒波形需 $N > 2^{17}$ 点。仿真器利用超快脉冲非线性作用高度局域在光纤前段的物理特性，将传输严格分解为两阶段：</p>
           <ol>
-            <li><strong>阶段一（活跃非线性区 $0 \to z_{\text{nl}}$）</strong>：在精细时域网格（$N \in \{4096, 8192, 16384\}$，$\Delta t \le T_0/4$）上以自适应步长 Strang 分裂 SSFM 求解完整 GNLSE（含 $\alpha, \beta_2, \beta_3$、SPM、拉曼与自陡峭）。当脉冲充分展宽使剩余非线性相移 $\gamma P_{\text{pk}}(z)(L-z) &lt; 0.015\,\text{rad}$ 或接近阶段一窗口边缘时退出（若为反常色散孤子束缚态，脉冲不展宽则自动保持全段 SSFM 推进）。</li>
+            <li><strong>阶段一（活跃非线性区 $0 \to z_{\text{nl}}$）</strong>：在精细时域网格（$N \in \{4096, 8192, 16384\}$，$\Delta t \le T_0/4$）上以自适应步长 Strang 分裂 SSFM 求解完整 GNLSE（含 $\alpha, \beta_2, \beta_3$ 与 SPM；开启高阶效应时，非线性步采用 2 阶中点 RK2 与频域精确自陡峭算符 $\mathcal{F}\{\mathcal{N}(A)\} = i\gamma(1 + \omega/\omega_0)\,\mathcal{F}\{A(|A|^2 - \tau_R\partial_T|A|^2)\}$，严格保持冲击波前沿陡化与拉曼红移）。当脉冲充分展宽使剩余非线性相移 $\gamma P_{\text{pk}}(z)(L-z) < 0.015\,\text{rad}$ 或接近阶段一窗口边缘时退出（若为反常色散孤子束缚态，脉冲不展宽则自动保持全段 SSFM 推进）。</li>
             <li><strong>阶段二（长程纯线性色散区 $z_{\text{nl}} \to L$，$\Delta z = L - z_{\text{nl}}$）</strong>：先在频域精确施加三阶色散相位 $\exp\!\left(i\frac{\beta_3\Delta z}{6}\omega^3\right)$ 得到 $A_{\text{tod}}(z_{\text{nl}}, t')$，再对大二阶色散 $\beta_2\Delta z$ 实施<strong>数学上严格精确的单步 Fresnel 因子化傅里叶变换</strong>：
               <div class="formula-box">
                 $$A_{\text{lin}}(L, T) = \frac{e^{-\alpha_{\text{lin}}\Delta z/2 + i\operatorname{sgn}(\beta_2\Delta z)\frac{\pi}{4}}}{\sqrt{2\pi |\beta_2 \Delta z|}}\,e^{-i\frac{T^2}{2\beta_2 \Delta z}} \int_{-\infty}^{+\infty}\!\left[A_{\text{tod}}(z_{\text{nl}}, t')\,e^{-i\frac{t'^2}{2\beta_2 \Delta z}}\right] e^{+i\left(\frac{T}{\beta_2\Delta z}\right)t'}\,\mathrm{d}t'$$
@@ -465,17 +476,17 @@
               <div class="dft-slider-row"><span>光纤长度 L (0.05 ~ 30 km)</span><span class="val" id="dft-vl-L" style="color:#185FA5;">10.0 km</span></div>
               <input type="range" id="dft-sl-L" min="-1.30" max="1.48" step="0.02" value="1.00">
             </div>
-            <label class="dft-chk-row"><input type="checkbox" id="dft-chk-ho" checked onchange="dftRecompute()"> 开启拉曼散射 (τ_R=3 fs) 与自陡峭</label>
+            <label class="dft-chk-row"><input type="checkbox" id="dft-chk-ho" checked onchange="dftRecompute()"> 开启拉曼散射 (τ_R=3 fs) 与精确自陡峭</label>
           </div>
         </aside>
 
         <div class="dft-main-col">
-          <div class="dft-eq-bar" id="dft-eq-bar">正在计算总色散量 |DL|、25 GHz PD 分辨率与混合求解器状态...</div>
+          <div class="dft-eq-bar" id="dft-eq-bar">正在计算总色散量 |DL|、色散/PD 分辨率与混合求解器状态...</div>
 
           <div class="dft-charts-grid">
             <div class="dft-chart-card">
               <div class="dft-chart-head">
-                <div class="dft-chart-title"><span class="dft-badge">13A</span>输出时域波形：GNLSE vs 鞍点近似</div>
+                <div class="dft-chart-title"><span class="dft-badge">15A</span>输出时域波形：GNLSE vs 鞍点近似</div>
                 <div class="dft-chart-sub">
                   <span class="leg">蓝实：GNLSE · 橙虚：线性鞍点 · 青：TOD鞍点</span>
                   <span class="btns">
@@ -489,7 +500,7 @@
 
             <div class="dft-chart-card">
               <div class="dft-chart-head">
-                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">13B</span>光谱反演保真度：映射谱 vs 真实谱</div>
+                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">15B</span>光谱反演保真度：映射谱 vs 真实谱</div>
                 <div class="dft-chart-sub">
                   <span class="leg">红虚：输入真谱 · 紫：线性反演 · 青：TOD反演 · 灰点：输出真谱</span>
                 </div>
@@ -499,7 +510,7 @@
 
             <div class="dft-chart-card">
               <div class="dft-chart-head">
-                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">13C</span>2D 有效参数相图 (L: 0.03~32 km · 点击调参)</div>
+                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">15C</span>2D 有效参数相图 (L: 0.03~32 km · 点击/拖动调参)</div>
                 <div class="dft-chart-sub">
                   <span class="leg">绿区：有效 DFT 窗口 · 红/橙/蓝边界：四大物理极限</span>
                 </div>
@@ -509,7 +520,7 @@
 
             <div class="dft-chart-card">
               <div class="dft-chart-head">
-                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">13D</span>沿光纤距离 z 演化：一致性 R(z) 与 Φ_NL(z)</div>
+                <div class="dft-chart-title"><span class="dft-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">15D</span>沿光纤距离 z 演化：一致性 R(z) 与 Φ_NL(z)</div>
                 <div class="dft-chart-sub">
                   <span class="leg">紫：R_lin(z) · 青虚：R_TOD(z) · 橙：Φ_NL(z) (右轴)</span>
                 </div>
@@ -522,6 +533,7 @@
     </div>
   </div>
 
+  <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
   <div class="ref-section">
     <div class="ref-title">参考文献</div>
     <ol class="ref-list">
@@ -552,10 +564,10 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
   var TAU_R_PS = 0.003;
 
   var FIBERS = {
-    smf28: { beta2: -21.7,  beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 10.0 },
-    dcf38: { beta2: +48.5,  beta3: -0.29, alpha: 0.45, gamma: 3.0, L: 5.0  },
-    cdcf:  { beta2: +130.0, beta3: -0.80, alpha: 0.50, gamma: 4.5, L: 3.0  },
-    nzdsf: { beta2: -5.4,   beta3: +0.15, alpha: 0.20, gamma: 1.6, L: 12.0 }
+    smf28: { beta2: -21.7, beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 10.0 },
+    dcf38: { beta2: +48.5, beta3: -0.29, alpha: 0.45, gamma: 3.0, L: 5.0 },
+    cdcf: { beta2: +130.0, beta3: -0.80, alpha: 0.50, gamma: 4.5, L: 3.0 },
+    nzdsf: { beta2: -5.4, beta3: +0.15, alpha: 0.20, gamma: 1.6, L: 12.0 }
   };
 
   var S = {
@@ -674,8 +686,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
       for (var i1 = 0; i1 < n; i1++) outI1[i1] = oR[i1] * oR[i1] + oI[i1] * oI[i1];
       return { tOut: new Float64Array(tIn), iOut: outI1, usedFresnel: false };
     } else {
-      // Stage-2 Exact Fresnel-Factored Single-FFT!
-      // Step 1: exact TOD phase in frequency domain
+      // Stage-2 Exact Fresnel-Factored Single-FFT
       for (var k2 = 0; k2 < n; k2++) {
         var w2 = wAxis[k2], phT = (1.0 / 6.0) * b3 * w2 * w2 * w2 * dz;
         var ct = Math.cos(phT), st = Math.sin(phT);
@@ -684,7 +695,6 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
       }
       var aTodR = new Float64Array(n), aTodI = new Float64Array(n);
       toTime(awR, awI, aTodR, aTodI, dt);
-      // Step 2: multiply by chirp exp(-i * t'^2 / (2 * b2 * dz)) and take single FFT
       var inv2b2z = -1.0 / (2.0 * b2 * dz);
       for (var i2 = 0; i2 < n; i2++) {
         var phC = tIn[i2] * tIn[i2] * inv2b2z, cc = Math.cos(phC), sc = Math.sin(phC);
@@ -801,11 +811,42 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
       }
     }
 
-    // 2. Stage 1: Adaptive Strang-Split SSFM in active nonlinear zone (0 -> zNL)
+    // 2. Stage 1: Adaptive Strang-Split SSFM with exact frequency-domain self-steepening & Raman (RK2)
     var curR = new Float64Array(aR), curI = new Float64Array(aI);
     var tmpR = new Float64Array(N), tmpI = new Float64Array(N);
     var iArr = new Float64Array(N), diR = new Float64Array(N), diI = new Float64Array(N);
+    var nlR = new Float64Array(N), nlI = new Float64Array(N);
+    var midR = new Float64Array(N), midI = new Float64Array(N);
     var spLinTmp = new Float64Array(N), spTodTmp = new Float64Array(N);
+
+    // Exact GNLSE nonlinear RHS: F{N(A)} = i * gamma * (1 + w / w0) * F{A * (|A|^2 - tau_R * d|A|^2/dT)}
+    function evalExactHighOrderNL(inR, inI, outR, outI) {
+      for (var m = 0; m < N; m++) iArr[m] = inR[m] * inR[m] + inI[m] * inI[m];
+      diI.fill(0);
+      toFreq(iArr, diI, tmpR, tmpI, dt);
+      for (var kr = 0; kr < N; kr++) {
+        var wk = wAxis[kr], tr = wk * tmpI[kr], ti = -wk * tmpR[kr];
+        tmpR[kr] = tr; tmpI[kr] = ti;
+      }
+      toTime(tmpR, tmpI, diR, diI, dt);
+      for (var m2 = 0; m2 < N; m2++) {
+        var effI = iArr[m2] - TAU_R_PS * diR[m2];
+        outR[m2] = inR[m2] * effI;
+        outI[m2] = inI[m2] * effI;
+      }
+      toFreq(outR, outI, tmpR, tmpI, dt);
+      for (var ks = 0; ks < N; ks++) {
+        var wRatio = wAxis[ks] / W0_RAD_PS;
+        if (wRatio < -0.8) wRatio = -0.8;
+        else if (wRatio > 0.8) wRatio = 0.8;
+        var gEff = gamma * (1.0 + wRatio);
+        // Multiply by i * gEff: i * gEff * (R + i I) = -gEff * I + i * gEff * R
+        var sr = -gEff * tmpI[ks], si = gEff * tmpR[ks];
+        tmpR[ks] = sr; tmpI[ks] = si;
+      }
+      toTime(tmpR, tmpI, outR, outI, dt);
+    }
+
     var z = 0.0, phiNL = 0.0, step = 0, maxSteps = 210;
     var zHist = [0], rLinHist = [0], rTodHist = [0], phiHist = [0];
     var nextChk = L / 18.0;
@@ -845,26 +886,18 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
       if (gamma > 1e-9) {
         if (S.highOrder) {
-          diI.fill(0);
-          toFreq(iArr, diI, tmpR, tmpI, dt);
-          for (var kr = 0; kr < N; kr++) {
-            var wk = wAxis[kr], tr = wk * tmpI[kr], ti = -wk * tmpR[kr];
-            tmpR[kr] = tr; tmpI[kr] = ti;
+          // 2nd-order midpoint RK2 on exact self-steepening + Raman operator
+          evalExactHighOrderNL(curR, curI, nlR, nlI);
+          var halfDz = 0.5 * dz;
+          for (var mh = 0; mh < N; mh++) {
+            midR[mh] = curR[mh] + halfDz * nlR[mh];
+            midI[mh] = curI[mh] + halfDz * nlI[mh];
           }
-          toTime(tmpR, tmpI, diR, diI, dt);
-          for (var m2 = 0; m2 < N; m2++) {
-            var nPh = gamma * (iArr[m2] - TAU_R_PS * diR[m2]) * dz;
-            var cn = Math.cos(nPh), sn = Math.sin(nPh), ur = curR[m2], ui = curI[m2];
-            curR[m2] = ur * cn - ui * sn; curI[m2] = ur * sn + ui * cn;
+          evalExactHighOrderNL(midR, midI, nlR, nlI);
+          for (var mf = 0; mf < N; mf++) {
+            curR[mf] += dz * nlR[mf];
+            curI[mf] += dz * nlI[mf];
           }
-          toFreq(curR, curI, fR, fI, dt);
-          var ssShift = (gamma * pMid * dz) / W0_RAD_PS;
-          for (var ks = 0; ks < N; ks++) {
-            var phS = wAxis[ks] * ssShift * 0.5, cs = Math.cos(phS), ss = Math.sin(phS);
-            var sr = fR[ks] * cs - fI[ks] * ss, si = fR[ks] * ss + fI[ks] * cs;
-            fR[ks] = sr; fI[ks] = si;
-          }
-          toTime(fR, fI, curR, curI, dt);
         } else {
           for (var m3 = 0; m3 < N; m3++) {
             var nPh0 = gamma * iArr[m3] * dz, cn0 = Math.cos(nPh0), sn0 = Math.sin(nPh0);
@@ -894,7 +927,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     var zNL = z;
     var phiAtSwitch = phiNL;
 
-    // 3. Stage 2: Exact Dual-Regime Fresnel Propagation from zNL to L (+ checkpoints for Chart D)
+    // 3. Stage 2: Exact Dual-Regime Fresnel Propagation from zNL to L (+ checkpoints for Chart 15D)
     if (zNL < L - 1e-9) {
       var zScale = Math.max(zNL, L_D);
       var nStage2Chk = 10;
@@ -927,7 +960,6 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     }
     var tOutRms = Math.sqrt(tOutSq / (eOut + 1e-30));
 
-    // Exact GNLSE output true spectrum (linear propagation preserves spectral shape up to exp(-alpha*(L-zNL)))
     toFreq(curR, curI, fR, fI, dt);
     var attStage2 = Math.exp(-alphaLin * (L - zNL));
     var sGnlseSh = new Float64Array(N);
@@ -939,7 +971,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     var iSpLin = new Float64Array(N), iSpTod = new Float64Array(N);
     evalSaddleOnGrid(tOut, L, Math.exp(-alphaLin * L), iSpLin, iSpTod);
 
-    // Map GNLSE output time waveform back to frequency grid for Chart B
+    // Map GNLSE output time waveform back to frequency grid for Chart 15B
     var M_SPEC = 480;
     var wViewHalf = Math.min(wShift[N - 1] * 0.9, Math.max(3.6 * wRms, 4.0 / T0));
     var nuTHzGrid = new Float64Array(M_SPEC);
@@ -1084,18 +1116,20 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
     var Ddisp = -R.b2 / FAC_DISP;
     var totDL = Math.abs(Ddisp * S.L); // ps/nm
-    var dLamPD = 1000.0 / (Math.max(1e-3, totDL) * 25.0); // nm at B_PD = 25 GHz (1/(ps/nm * 0.025 /ps) = 40/DL)
-    var dLamPDExact = 1.0 / (Math.max(1e-3, totDL) * 0.025);
+    var dLamDisp = LAM_NM * Math.sqrt(2.0 / (C_NM_PS * Math.max(1e-3, totDL)));
+    var dLamPD = 1.0 / (Math.max(1e-3, totDL) * 0.025); // nm at B_PD = 25 GHz
     var stageTag = R.usedFresnel ? ('两阶段混合 (SSFM至' + R.zNL.toFixed(2) + 'km + 精确Fresnel)') : ('全程SSFM (N=' + R.N + ')');
     document.getElementById('dft-eq-bar').textContent =
-      stageTag + ' · 总色散 |DL| = ' + (totDL >= 100 ? totDL.toFixed(0) : totDL.toFixed(1)) + ' ps/nm · 25GHz PD 波长分辨 δλ_PD = ' +
-      (dLamPDExact >= 10 ? dLamPDExact.toFixed(1) : dLamPDExact.toFixed(3)) + ' nm · 拉伸比 M = ' + R.stretchM.toFixed(1) + '×';
+      stageTag + ' · 总色散 |DL| = ' + (totDL >= 100 ? totDL.toFixed(0) : totDL.toFixed(1)) +
+      ' ps/nm · 色散极限 δλ_disp = ' + (dLamDisp >= 10 ? dLamDisp.toFixed(1) : dLamDisp.toFixed(3)) +
+      ' nm · 25GHz PD 分辨 δλ_PD = ' + (dLamPD >= 10 ? dLamPD.toFixed(1) : dLamPD.toFixed(3)) +
+      ' nm · 拉伸比 M = ' + R.stretchM.toFixed(1) + '×';
 
     document.getElementById('dft-sync-p0').textContent = 'P₀ = ' + (S.P0 >= 10 ? S.P0.toFixed(1) : S.P0.toFixed(2)) + ' W';
     document.getElementById('dft-sync-pavg').textContent = 'P_avg = ' + (R.pAvgMW >= 10 ? R.pAvgMW.toFixed(1) : R.pAvgMW.toFixed(3)) + ' mW';
     document.getElementById('dft-sync-ep').textContent = 'E_p = ' + (R.ePulsePJ >= 100 ? R.ePulsePJ.toFixed(0) : R.ePulsePJ.toFixed(2)) + ' pJ';
 
-    // 13A: Time-domain waveform
+    // 15A: Time-domain waveform
     var rA = setupCV('dft-cv-time'), cA = rA.ctx;
     var tHalfView = Math.min(Math.abs(R.tOut[R.N - 1]) * 0.96, Math.max(4.5 * R.tRmsIn, Math.abs(R.b2) * S.L * 3.8 * R.wRms));
     var maxPk = 1e-30;
@@ -1125,7 +1159,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     if (Math.abs(S.beta3) > 0.01) strokeTime(R.iSpTod, '#0F6E56', 1.5, [8, 3, 2, 3]);
     cA.restore();
 
-    // 13B: Spectral Reconstruction
+    // 15B: Spectral Reconstruction
     var rB = setupCV('dft-cv-spec'), cB = rB.ctx, M_SPEC = R.nuTHzGrid.length, yMaxB = 1.15;
     for (var b0 = 0; b0 < M_SPEC; b0++) if (R.specRecLin[b0] > yMaxB && R.specRecLin[b0] < 2.2) yMaxB = R.specRecLin[b0] * 1.08;
     var axB = drawGrid(cB, rB.w, rB.h, pad, R.nuTHzGrid[0], R.nuTHzGrid[M_SPEC - 1], 0, yMaxB, '相对光频 Δν (THz)', '归一化功率谱', 2);
@@ -1144,7 +1178,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     strokeSpec(R.specTrueIn, '#dc2626', 1.5, [5, 3]);
     cB.restore();
 
-    // 13C: 2D Valid Operating Window Phase Diagram (L from 0.03 km to 32 km)
+    // 15C: 2D Valid Operating Window Phase Diagram (L from 0.03 km to 32 km)
     var rC = setupCV('dft-cv-phase'), cC = rC.ctx, padC = { l: 43, r: 13, t: 11, b: 27 };
     var lxMin = -1.5, lxMax = 1.5, pyMin = -1.5, pyMax = 2.5;
     var axC = drawGrid(cC, rC.w, rC.h, padC, lxMin, lxMax, pyMin, pyMax, 'log₁₀(光纤长度 L / km)', 'log₁₀(P₀ / W)', 1);
@@ -1192,7 +1226,7 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     cC.strokeStyle = '#ffffff'; cC.lineWidth = 1.8; cC.stroke();
     cC.restore();
 
-    // 13D: z-Evolution
+    // 15D: z-Evolution
     var rD = setupCV('dft-cv-evol'), cD = rD.ctx, padD = { l: 43, r: 40, t: 10, b: 27 };
     var axD = drawGrid(cD, rD.w, rD.h, padD, 0, S.L, 0.2, 1.05, '传输距离 z (km)', '一致性 R(z)', S.L >= 5 ? 1 : 2);
     var maxPhiAxis = Math.max(0.6, R.phiNL * 1.15);
@@ -1277,12 +1311,12 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
   };
   window.dftPreset = function(name) {
     var cfgs = {
-      ideal: { fb: 'smf28', pulse: 'double',     tfwhm: 1.50, chirp: 0.0, P0: 0.30, frep: 40,  beta2: -21.7,  beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 10.0 },
-      near:  { fb: 'smf28', pulse: 'double',     tfwhm: 1.50, chirp: 0.0, P0: 0.30, frep: 40,  beta2: -21.7,  beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 0.06 },
-      spm:   { fb: 'cdcf',  pulse: 'double',     tfwhm: 1.50, chirp: 0.0, P0: 50.0, frep: 40,  beta2: +130.0, beta3: -0.80, alpha: 0.50, gamma: 4.5, L: 3.0  },
-      sol:   { fb: 'smf28', pulse: 'sech',       tfwhm: 1.50, chirp: 0.0, P0: 23.5, frep: 40,  beta2: -21.7,  beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 8.0  },
-      tod:   { fb: 'nzdsf', pulse: 'asymmetric', tfwhm: 0.35, chirp: 0.0, P0: 0.20, frep: 40,  beta2: -5.4,   beta3: +0.18, alpha: 0.20, gamma: 1.6, L: 12.0 },
-      loss:  { fb: 'dcf38', pulse: 'double',     tfwhm: 1.20, chirp: 0.0, P0: 0.12, frep: 180, beta2: +48.5,  beta3: -0.29, alpha: 0.90, gamma: 3.0, L: 20.0 }
+      ideal: { fb: 'smf28', pulse: 'double', tfwhm: 1.50, chirp: 0.0, P0: 0.30, frep: 40, beta2: -21.7, beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 10.0 },
+      near: { fb: 'smf28', pulse: 'double', tfwhm: 1.50, chirp: 0.0, P0: 0.30, frep: 40, beta2: -21.7, beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 0.06 },
+      spm: { fb: 'cdcf', pulse: 'double', tfwhm: 1.50, chirp: 0.0, P0: 50.0, frep: 40, beta2: +130.0, beta3: -0.80, alpha: 0.50, gamma: 4.5, L: 3.0 },
+      sol: { fb: 'smf28', pulse: 'sech', tfwhm: 1.50, chirp: 0.0, P0: 23.5, frep: 40, beta2: -21.7, beta3: +0.15, alpha: 0.20, gamma: 1.3, L: 8.0 },
+      tod: { fb: 'nzdsf', pulse: 'asymmetric', tfwhm: 0.35, chirp: 0.0, P0: 0.20, frep: 40, beta2: -5.4, beta3: +0.18, alpha: 0.20, gamma: 1.6, L: 12.0 },
+      loss: { fb: 'dcf38', pulse: 'double', tfwhm: 1.20, chirp: 0.0, P0: 0.12, frep: 180, beta2: +48.5, beta3: -0.29, alpha: 0.90, gamma: 3.0, L: 20.0 }
     };
     var cfg = cfgs[name];
     Object.assign(S, cfg);
@@ -1310,30 +1344,62 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
     syncSliders(); window.dftRecompute();
   });
 
-  document.getElementById('dft-cv-phase').addEventListener('click', function(e) {
+  // Chart 15C: Click + Mouse Drag + Touch Drag
+  var phaseCv = document.getElementById('dft-cv-phase');
+  var isPhaseDrag = false;
+  function updateFromPhasePointer(clientX, clientY) {
     if (!PHASE_GEOM) return;
-    var rect = this.getBoundingClientRect(), g = PHASE_GEOM;
-    var rx = (e.clientX - rect.left - g.pad.l) / g.pw, ry = 1.0 - (e.clientY - rect.top - g.pad.t) / g.ph;
-    if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return;
+    var rect = phaseCv.getBoundingClientRect(), g = PHASE_GEOM;
+    var rx = (clientX - rect.left - g.pad.l) / g.pw, ry = 1.0 - (clientY - rect.top - g.pad.t) / g.ph;
+    if (rx < -0.02 || rx > 1.02 || ry < -0.02 || ry > 1.02) return;
+    rx = Math.max(0, Math.min(1, rx));
+    ry = Math.max(0, Math.min(1, ry));
     S.L = Math.max(0.05, Math.min(30.0, Math.pow(10, g.lxMin + rx * (g.lxMax - g.lxMin))));
     S.P0 = Math.pow(10, g.pyMin + ry * (g.pyMax - g.pyMin));
     syncSliders(); window.dftRecompute();
-  });
+  }
+  phaseCv.addEventListener('mousedown', function(e) { isPhaseDrag = true; updateFromPhasePointer(e.clientX, e.clientY); });
+  phaseCv.addEventListener('touchstart', function(e) {
+    if (e.touches && e.touches.length) { isPhaseDrag = true; updateFromPhasePointer(e.touches[0].clientX, e.touches[0].clientY); }
+  }, { passive: true });
+  window.addEventListener('mousemove', function(e) { if (isPhaseDrag) updateFromPhasePointer(e.clientX, e.clientY); });
+  window.addEventListener('touchmove', function(e) {
+    if (isPhaseDrag && e.touches && e.touches.length) updateFromPhasePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('mouseup', function() { isPhaseDrag = false; });
+  window.addEventListener('touchend', function() { isPhaseDrag = false; });
+
+  function activateTab(targetName) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + targetName);
+    });
+    isSimTabActive = (targetName === 'simulation');
+    if (isSimTabActive) {
+      syncSliders();
+      if (!RES) runSimulation();
+      renderAll();
+      setTimeout(renderAll, 35);
+      setTimeout(renderAll, 140);
+    }
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch(function() {});
+    }
+  }
 
   document.querySelectorAll('.tab-switch button').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
-      document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
-      isSimTabActive = (btn.dataset.panel === 'simulation');
-      if (isSimTabActive) {
-        setTimeout(function() { syncSliders(); if (!RES) runSimulation(); renderAll(); }, 30);
-      }
-      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = this.getAttribute('data-panel');
+      if (target) activateTab(target);
     });
   });
 
+  function initDFT() { syncSliders(); }
+  window.addEventListener('DOMContentLoaded', initDFT);
+  window.addEventListener('load', initDFT);
   window.addEventListener('resize', function() { if (isSimTabActive) renderAll(); });
 })();
 </script>

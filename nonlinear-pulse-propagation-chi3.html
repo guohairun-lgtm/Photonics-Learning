@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>非线性时域脉冲传输——三阶非线性作用 - 光子学学习</title>
+<style>
+.gnlse-sim { display: flex; flex-direction: column; gap: 0.72rem; margin-bottom: 1.2rem; overflow: hidden; }
+.gnlse-verdict {
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ padding: 0.6rem 0.82rem; border-radius: var(--radius);
+ background: var(--c-purple-50); border: 1px solid var(--c-purple-100); border-left: 4px solid var(--c-purple-600);
+}
+.gnlse-verdict.normal { background: var(--c-amber-50); border-color: var(--c-amber-100); border-left-color: var(--c-amber-400); }
+.gnlse-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.gnlse-lamp {
+ width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+ background: var(--c-purple-600); box-shadow: 0 0 0 4px rgba(83, 74, 183, 0.22);
+}
+.gnlse-verdict.normal .gnlse-lamp { background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.25); }
+.gnlse-vtitle { font-size: 13.2px; font-weight: 700; color: var(--c-purple-800); line-height: 1.35; }
+.gnlse-verdict.normal .gnlse-vtitle { color: var(--c-amber-600); }
+.gnlse-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
+.gnlse-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.gnlse-chip {
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+ padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+ border: 0.5px solid var(--c-border-2); color: var(--c-purple-800);
+}
+.gnlse-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 0.48rem; }
+.gnlse-metric { min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.45rem 0.58rem; }
+.gnlse-metric-lbl { font-size: 10.5px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gnlse-metric-val { font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.6px; font-weight: 600; color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gnlse-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .gnlse-layout { grid-template-columns: minmax(0, 1fr); } }
+.gnlse-sidebar { min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.7rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.gnlse-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.gnlse-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; }
+.gnlse-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.46rem; min-width: 0; }
+.gnlse-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.gnlse-ctrl-head { font-size: 11.2px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.34rem; display: flex; justify-content: space-between; align-items: center; }
+.gnlse-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.gnlse-preset-btn { min-width: 0; padding: 5px 6px; font-size: 10.2px; border: 0.5px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; transition: all 0.15s; font-family: inherit; text-align: left; line-height: 1.32; }
+.gnlse-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.gnlse-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.gnlse-sw-box { background: var(--c-bg); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.45rem 0.52rem; display: flex; flex-direction: column; gap: 5px; }
+.gnlse-sw-sub { display: flex; align-items: center; gap: 6px; font-size: 10.8px; color: var(--c-text-sec); cursor: pointer; line-height: 1.35; }
+.gnlse-sw-sub input { accent-color: var(--c-purple-600); width: 13px; height: 13px; flex-shrink: 0; }
+.gnlse-grid-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 3px; }
+.gnlse-n-btn { padding: 4px 2px; font-size: 10.5px; font-family: "SF Mono", monospace; border: 0.5px solid var(--c-border-2); border-radius: 5px; background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; text-align: center; }
+.gnlse-n-btn.active { background: var(--c-purple-600); color: #fff; border-color: var(--c-purple-600); font-weight: 600; }
+.gnlse-z-row { display: flex; align-items: center; gap: 6px; }
+.gnlse-z-num { width: 56px; padding: 2px 5px; font-size: 11px; font-family: "SF Mono", monospace; border: 0.5px solid var(--c-border-2); border-radius: 4px; background: var(--c-bg); color: var(--c-purple-800); font-weight: 600; text-align: right; }
+.gnlse-slider-grp { display: flex; flex-direction: column; gap: 3px; margin-bottom: 5px; min-width: 0; }
+.gnlse-slider-grp:last-child { margin-bottom: 0; }
+.gnlse-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.8px; color: var(--c-text-sec); }
+.gnlse-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+.gnlse-btn-row { display: flex; gap: 5px; }
+.gnlse-action-btn { flex: 1; padding: 6px 8px; font-size: 11.5px; font-weight: 500; border: 0.5px solid var(--c-border-2); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.gnlse-action-btn.primary { background: var(--c-purple-600); color: #fff; border-color: var(--c-purple-600); }
+.gnlse-action-btn.running { background: #e11d48 !important; border-color: #e11d48 !important; color: #fff; }
+.gnlse-eq-bar { width: 100%; max-width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400); border-radius: var(--radius); padding: 0.42rem 0.68rem; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; color: var(--c-purple-800); margin-bottom: 0.55rem; white-space: normal; word-break: break-word; line-height: 1.5; }
+.gnlse-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.62rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .gnlse-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.gnlse-chart-card { min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.56rem; display: flex; flex-direction: column; gap: 0.32rem; }
+.gnlse-chart-head { display: flex; flex-direction: column; gap: 3px; min-height: 39px; justify-content: space-between; }
+.gnlse-chart-title { font-size: 11.4px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gnlse-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 19px; font-size: 10px; color: var(--c-text-hint); }
+.gnlse-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gnlse-chart-sub .btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.gnlse-badge { font-size: 10px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.gnlse-mini-btn { font-size: 9.8px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; line-height: 1.35; }
+.gnlse-mini-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); font-weight: 600; }
+.gnlse-cv-wrap { width: 100%; height: 210px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.gnlse-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.gnlse-tip { margin-top: 0.58rem; padding: 0.55rem 0.8rem; border-radius: var(--radius); background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100); color: var(--c-blue-600); font-size: 11.8px; line-height: 1.6; }
+
+.nlse-demo-card {
+background: var(--c-bg); border: 0.8px solid var(--c-border-2); border-radius: var(--radius);
+box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.06); padding: 0.78rem 0.9rem; margin: 0.72rem 0;
+display: flex; flex-direction: column; gap: 0.55rem;
+}
+.nlse-demo-bar {
+display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+.nlse-demo-title {
+display: flex; align-items: center; gap: 0.45rem; font-size: 12.4px; font-weight: 700; color: var(--c-text);
+}
+.nlse-demo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nlse-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.nlse-ctrl-btn {
+font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+border: 0.6px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec);
+cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+}
+.nlse-ctrl-btn:hover { background: var(--c-bg-sec); border-color: var(--c-purple-400); color: var(--c-purple-800); }
+.nlse-ctrl-btn.act-blue { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+.nlse-ctrl-btn.act-emerald { background: #059669; color: #ffffff; border-color: #059669; }
+.nlse-ctrl-btn.act-violet { background: #7c3aed; color: #ffffff; border-color: #7c3aed; }
+.nlse-ctrl-btn.act-amber { background: #d97706; color: #ffffff; border-color: #d97706; }
+.nlse-cv-box {
+position: relative; width: 100%; border-radius: var(--radius); overflow: hidden;
+border: 0.6px solid var(--c-border); background: #ffffff;
+}
+.nlse-cv-box canvas { display: block; width: 100%; }
+.nlse-cv-box canvas.drag3d { cursor: grab; touch-action: none; }
+.nlse-cv-box canvas.drag3d:active { cursor: grabbing; }
+.nlse-3d-badge {
+position: absolute; top: 8px; right: 10px;
+background: rgba(15, 23, 42, 0.78); color: #f8fafc;
+font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.5px;
+padding: 3px 8px; border-radius: 6px; pointer-events: none;
+}
+.nlse-sliders {
+display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+gap: 0.6rem; padding-top: 0.5rem; border-top: 0.5px solid var(--c-border);
+}
+.nlse-sl-item { display: flex; flex-direction: column; gap: 3px; }
+.nlse-sl-lbl {
+display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--c-text-sec);
+}
+.nlse-sl-lbl span:last-child { font-family: "SF Mono", monospace; color: var(--c-purple-600); }
+.nlse-sl-item input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; display: block; }
+.nlse-cap {
+font-size: 11.4px; color: var(--c-text-sec); background: var(--c-bg-sec);
+border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.5rem 0.7rem; line-height: 1.52;
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="section">
+<div class="section-title"><span class="section-icon">6</span>非线性时域脉冲传输——三阶非线性作用（1D GNLSE）</div>
+<p class="section-desc">面向非线性光纤与高折射率差硅基/氮化硅集成波导的超快脉冲动力学：3D 矢量麦克斯韦方程 → 横向/纵向分离变量 → 单边带/缓变包络/随动坐标降维图解 → 1D 广义非线性薛定谔方程（SPM / 高阶色散 / 色散波 / 平顶脉冲 / 自陡峭 / 拉曼 / THG）与 RK4IP 仿真</p>
+</div>
+
+<div class="tab-switch">
+<button class="active" data-panel="principle">原理阐述</button>
+<button data-panel="derivation">理论推导</button>
+<button data-panel="simulation">交互仿真</button>
+</div>
+
+<div class="tab-panel active" id="panel-principle">
+<div class="section">
+<div class="section-title"><span class="section-icon">1</span>三阶非线性介质中的超快脉冲物理图景</div>
+
+<div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">三阶非线性行波脉冲传输（1D GNLSE）的技术演进与应用综述</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>1973 年 Hasegawa 与 Tappert 提出光纤中光学孤子的理论预言，1980 年 Mollenauer 等在实验中观测到皮秒孤子；随后非线性薛定谔方程逐步扩展为计入高阶色散、自陡峭与延迟拉曼响应的广义非线性薛定谔方程（GNLSE），并从特种光纤拓展至硅基与氮化硅（$\text{Si}_3\text{N}_4$）集成光子波导。</p>
+ <p><strong>应用领域：</strong>广泛应用于超连续谱光源、飞秒脉冲压缩与孤子光源、全光波长转换与光采样、超快光通信以及精密频率梳自参考（$f_{\text{ceo}}$ 拍频探测）。</p>
+ </div>
+</div>
+
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">非线性光纤与集成硅光波导中的脉冲演化机制</div><span class="topic-badge badge-theory">物理图像</span></div>
+ <div class="topic-body">
+ <p>在各向同性光学介质（如石英光子晶体光纤 PCF、非晶氮化硅 $\text{Si}_3\text{N}_4$ 及晶硅波导）中，空间反演对称性使二阶非线性极化张量恒为零（$\boldsymbol{\chi}^{(2)} \equiv 0$），超快光脉冲的非线性动力学由<strong>三阶非线性极化率 $\boldsymbol{\chi}^{(3)}$</strong> 主导。当飞秒或皮秒脉冲在波导中传输时，线性色散与三阶非线性相互作用催生出丰富的时频演化现象：</p>
+ <ul>
+ <li><strong>反常色散孤子自压缩（Anomalous GVD Soliton Compression, $\beta_2 < 0$）</strong>：反常群速度色散引入负啁啾（高频分量传播更快），自相位调制（SPM）在脉冲前沿产生红移、后沿产生蓝移；当脉冲峰值功率超过基孤子阈值（孤子阶数 $N_{\text{sol}} = \sqrt{L_D/L_{\text{NL}}} \ge 2$）时，SPM 展宽频谱与反常色散压缩相互强化，脉冲在裂变距离 $L_{\text{fiss}} \approx L_D/N_{\text{sol}}$ 附近经历剧烈时域压缩，峰值功率骤增数倍。</li>
+ <li><strong>高阶色散超连续谱与切伦科夫色散波（SCG &amp; Dispersive Waves）</strong>：当脉冲压缩使频谱展宽跨越零色散波长（ZDW）时，三阶色散（$\beta_3$）或四阶色散（$\beta_4$）打破孤子平衡，触发高阶孤子裂变并在正常色散侧满足相位匹配 $\beta_{\text{int}}(\Omega) = \frac{1}{2}\gamma P_s$ 的频率处辐射出窄带<strong>切伦科夫色散波（DW）</strong>，形成跨越倍频程的超连续谱。</li>
+ <li><strong>正常色散平顶脉冲与光波分裂（Normal GVD Flat-Top Pulse, $\beta_2 > 0$）</strong>：在正常色散区，SPM 产生的红移前沿传播更慢、蓝移后沿传播更快，前后沿向脉冲中心挤压并发生干涉波分裂（Optical Wave Breaking），使原本钟形的 $\text{sech}$ 脉冲演化为顶部平坦、边缘陡峭、具有线性正啁啾的<strong>平顶矩形波包</strong>。</li>
+ <li><strong>超短飞秒高阶非线性效应</strong>：当脉宽进入数十飞秒量级时，<strong>自陡峭效应（Self-Steepening, $s \propto 1/(\omega_0 T_0)$）</strong>使光强峰值群速度变慢、后沿变陡并向蓝移侧拖尾；<strong>受激拉曼散射（Raman SRS, $\tau_R$）</strong>由分子振动延迟响应引起，持续将孤子能量向低频转移，产生<strong>孤子自频移（SSFS）</strong>；同时 $\mathcal{E}^3$ 项可在相位匹配窗口附近激发出<strong>同步三倍频（THG, $3\omega_0$）</strong>。</li>
+ </ul>
+ <table class="data-table">
+ <thead><tr><th>特征物理量</th><th>定义表达式</th><th>物理意义与临界判据</th></tr></thead>
+ <tbody>
+ <tr><td><strong>二阶色散长度 $L_D$</strong></td><td>$L_D = \dfrac{T_0^2}{|\beta_2|}$</td><td>脉冲因群速度色散（GVD）展宽 $\sqrt{2}$ 倍的特征传输距离</td></tr>
+ <tr><td><strong>高阶色散长度 $L_{D3}, L_{D4}$</strong></td><td>$L_{D3} = \dfrac{T_0^3}{|\beta_3|},\quad L_{D4} = \dfrac{T_0^4}{|\beta_4|}$</td><td>决定超连续谱非对称性及单/双边切伦科夫色散波辐射位置</td></tr>
+ <tr><td><strong>Kerr 非线性长度 $L_{\text{NL}}$</strong></td><td>$L_{\text{NL}} = \dfrac{1}{\gamma P_0}$</td><td>脉冲峰值处积累 $1\,\text{rad}$ SPM 非线性相移的特征距离</td></tr>
+ <tr><td><strong>孤子阶数与裂变长度</strong></td><td>$N_{\text{sol}} = \sqrt{\dfrac{L_D}{L_{\text{NL}}}},\quad L_{\text{fiss}} \approx \dfrac{L_D}{N_{\text{sol}}}$</td><td>$N_{\text{sol}}=1$ 为保形基孤子；$N_{\text{sol}} \ge 2$ 高阶孤子在 $z \approx L_{\text{fiss}}$ 处发生剧烈自压缩与裂变</td></tr>
+ <tr><td><strong>自陡峭与拉曼特征参数</strong></td><td>$s = \dfrac{1}{\omega_0 T_0},\quad \tau_R = \dfrac{T_R}{T_0}$</td><td>$s$ 表征非线性色散 $\gamma(\omega)\propto\omega$ 导致的后沿陡化；$\tau_R$ 决定拉曼红移速率 $\frac{d\Omega_s}{dz}\propto -\frac{|\beta_2|T_R}{T_s^4}$</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="section-icon">2</span>从 3D 矢量麦克斯韦方程到 1D GNLSE 的四步降维图解</div>
+<div class="topic-card">
+ <div class="topic-header"><div class="topic-title">空间域、时间域与频谱域近似的几何与物理对应</div><span class="topic-badge badge-theory">可视化图解</span></div>
+ <div class="topic-body">
+ <p>将三维矢量电磁场方程化简为一维标量包络方程（1D GNLSE），本质上是在<strong>空间域（Spatial）</strong>、<strong>时间域（Temporal）</strong>与<strong>频谱域（Spectral）</strong>依次施加受控物理近似。下图系统展示了这四个降维阶段：</p>
+ <div class="diagram-box">
+ <svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" style="max-width:860px;">
+ <defs>
+ <marker id="arrStep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+ <marker id="arrTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+ <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#185FA5"/></marker>
+ <marker id="arrAmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#854F0B"/></marker>
+ </defs>
+ <text x="430" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3C3489">从 3D 矢量 Maxwell 方程到 1D GNLSE 的四阶段物理降维路线</text>
+ <rect x="14" y="34" width="404" height="186" rx="8" fill="#ffffff" stroke="#7F77DD" stroke-width="1.4"/>
+ <rect x="14" y="34" width="404" height="24" rx="8" fill="#EEEDFE"/>
+ <text x="24" y="50" font-size="11" font-weight="700" fill="#3C3489">① 空间域 3D 矢量场 E(r⊥, z, t)（自由空间 / 波导截面）</text>
+ <polygon points="48,145 142,102 224,102 130,145" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.2"/>
+ <polygon points="130,145 224,102 224,148 130,191" fill="#B5D4F4" stroke="#378ADD" stroke-width="1.2"/>
+ <polygon points="48,145 130,145 130,191 48,191" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.4"/>
+ <line x1="89" y1="168" x2="255" y2="120" stroke="#185FA5" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arrBlue)"/>
+ <text x="260" y="118" font-size="9.5" font-weight="600" fill="#185FA5">z 传播轴</text>
+ <line x1="89" y1="168" x2="89" y2="122" stroke="#e11d48" stroke-width="2" marker-end="url(#arrStep)"/>
+ <line x1="89" y1="168" x2="125" y2="168" stroke="#0F6E56" stroke-width="1.6" marker-end="url(#arrTeal)"/>
+ <text x="72" y="118" font-size="9.5" font-weight="700" fill="#e11d48">Ey</text>
+ <text x="128" y="164" font-size="9.5" font-weight="700" fill="#0F6E56">Ex</text>
+ <text x="240" y="80" font-size="9.5" fill="#2c2c2a" font-weight="600">∇×(∇×E) + μ₀∂²D/∂t² = 0</text>
+ <text x="240" y="96" font-size="9" fill="#5f5e5a">• 强约束硅光波导: 存在 Ez 分量</text>
+ <text x="240" y="138" font-size="9" fill="#5f5e5a">• 弱导光纤: 近似纯横波 ∇·E ≈ 0</text>
+ <text x="240" y="154" font-size="9" fill="#534AB7" font-weight="600">→ 选定单一主偏振/基模 (如准TE)</text>
+ <text x="240" y="170" font-size="9" fill="#5f5e5a">退化为标量场 E(x, y, z, t)</text>
+ <text x="240" y="186" font-size="8.8" fill="#888780">χ⁽³⁾_xxxx = 3χ⁽³⁾_xxyy (各向同性)</text>
+ <line x1="418" y1="127" x2="440" y2="127" stroke="#534AB7" stroke-width="2" marker-end="url(#arrStep)"/>
+ <rect x="442" y="34" width="404" height="186" rx="8" fill="#ffffff" stroke="#1D9E75" stroke-width="1.4"/>
+ <rect x="442" y="34" width="404" height="24" rx="8" fill="#E1F5EE"/>
+ <text x="452" y="50" font-size="11" font-weight="700" fill="#0F6E56">② 横纵向分离变量: Ẽ(x,y,z,ω) = F(x,y,ω)·Ẽ(z,ω)</text>
+ <rect x="456" y="70" width="110" height="104" rx="6" fill="#faf9f7" stroke="#9FE1CB"/>
+ <ellipse cx="511" cy="122" rx="34" ry="24" fill="rgba(29,158,117,0.18)" stroke="#1D9E75" stroke-width="1.4"/>
+ <ellipse cx="511" cy="122" rx="18" ry="12" fill="rgba(29,158,117,0.42)"/>
+ <text x="511" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F6E56">横向本征模 F(x,y)</text>
+ <text x="511" y="186" text-anchor="middle" font-size="8.8" fill="#5f5e5a">∇⊥²F + (n²k₀² - β²)F = 0</text>
+ <text x="580" y="82" font-size="9.5" font-weight="600" fill="#0F6E56">分离常数 β(ω) = n_eff(ω)·ω/c</text>
+ <text x="580" y="99" font-size="9" fill="#5f5e5a">• 横向积分定义有效模场面积:</text>
+ <text x="586" y="114" font-size="9.2" font-family="monospace" fill="#3C3489">A_eff = (∬|F|²dxdy)² / ∬|F|⁴dxdy</text>
+ <text x="580" y="133" font-size="9" fill="#5f5e5a">• 得到实验室系 1D 非线性波动方程:</text>
+ <text x="586" y="148" font-size="9.2" font-family="monospace" fill="#185FA5">∂²Ẽ/∂z² + β²(ω)Ẽ = -μ₀ω²P̃_NL,eff</text>
+ <text x="580" y="168" font-size="9" fill="#0F6E56" font-weight="600">→ 空间维度从 3D (x,y,z) 降至 1D (z)</text>
+ <text x="580" y="184" font-size="8.8" fill="#888780">弱导光纤 LP₀₁ 与强约束 Si₃N₄ 均适用</text>
+ <line x1="644" y1="220" x2="644" y2="244" stroke="#185FA5" stroke-width="2" marker-end="url(#arrBlue)"/>
+ <rect x="442" y="246" width="404" height="206" rx="8" fill="#ffffff" stroke="#378ADD" stroke-width="1.4"/>
+ <rect x="442" y="246" width="404" height="24" rx="8" fill="#E6F1FB"/>
+ <text x="452" y="262" font-size="11" font-weight="700" fill="#185FA5">③ 频谱域近似: 单边带解析信号 + β(ω) 泰勒展开</text>
+ <rect x="456" y="280" width="174" height="122" rx="6" fill="#faf9f7" stroke="#B5D4F4"/>
+ <line x1="464" y1="376" x2="622" y2="376" stroke="#888780" stroke-width="1"/>
+ <line x1="543" y1="288" x2="543" y2="384" stroke="#888780" stroke-width="0.9" stroke-dasharray="3,2"/>
+ <path d="M 476 376 Q 496 376 504 316 Q 512 376 532 376" fill="rgba(148,163,184,0.18)" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,2"/>
+ <text x="504" y="309" text-anchor="middle" font-size="8.5" fill="#888780">-ω₀ (共轭剔除)</text>
+ <path d="M 554 376 Q 574 376 582 312 Q 590 376 610 376" fill="rgba(55,138,221,0.22)" stroke="#185FA5" stroke-width="1.8"/>
+ <text x="582" y="305" text-anchor="middle" font-size="8.8" font-weight="700" fill="#185FA5">+ω₀ (单边带)</text>
+ <text x="543" y="396" text-anchor="middle" font-size="8.5" fill="#5f5e5a">Ω = ω - ω₀ (基带平移)</text>
+ <text x="640" y="294" font-size="9.2" font-weight="600" fill="#185FA5">1) 实场 E(t) = Re[ℰ(t)] 单边带化:</text>
+ <text x="644" y="309" font-size="8.8" fill="#5f5e5a">保留正频 ω &gt; 0，平移至 Ω = ω - ω₀</text>
+ <text x="640" y="328" font-size="9.2" font-weight="600" fill="#185FA5">2) 前向波因子分解 (忽略背向反射):</text>
+ <text x="644" y="343" font-size="8.8" font-family="monospace" fill="#3C3489">∂²/∂z² + β² = (∂/∂z - iβ)(∂/∂z + iβ)</text>
+ <text x="644" y="357" font-size="8.8" fill="#5f5e5a">→ 一阶前向算子 ∂Ã/∂z = i[β(ω)-β₀]Ã + ...</text>
+ <text x="640" y="376" font-size="9.2" font-weight="600" fill="#185FA5">3) 传播常数 β(ω) 泰勒展开:</text>
+ <text x="644" y="391" font-size="8.8" font-family="monospace" fill="#0F6E56">β(ω) ≈ β₀ + β₁Ω + ½β₂Ω² + ⅙β₃Ω³ + ...</text>
+ <text x="543" y="424" text-anchor="middle" font-size="9" fill="#185FA5" font-weight="600">非线性色散 γ(ω) = γ₀(1 + Ω/ω₀) → 时域自陡峭算子 (1 + i/ω₀·∂/∂T)</text>
+ <text x="543" y="440" text-anchor="middle" font-size="8.8" fill="#888780">相位 Φ(ω) 在实验系含 β₀z + β₁Ωz；进入随动系后仅留高阶色散</text>
+ <line x1="442" y1="349" x2="420" y2="349" stroke="#854F0B" stroke-width="2" marker-end="url(#arrAmb)"/>
+ <rect x="14" y="246" width="404" height="206" rx="8" fill="#ffffff" stroke="#EF9F27" stroke-width="1.4"/>
+ <rect x="14" y="246" width="404" height="24" rx="8" fill="#FDF6EC"/>
+ <text x="24" y="262" font-size="11" font-weight="700" fill="#854F0B">④ 时间域近似: 剥离快变载波 + 随动坐标系 (1D GNLSE)</text>
+ <rect x="28" y="280" width="166" height="122" rx="6" fill="#faf9f7" stroke="#FAC775"/>
+ <path d="M 38 342 Q 52 342 62 336 L 66 350 L 71 328 L 76 358 L 81 318 L 86 368 L 91 308 L 96 376 L 101 302 L 106 378 L 111 302 L 116 376 L 121 308 L 126 368 L 131 318 L 136 358 L 141 328 L 146 350 L 150 336 Q 160 342 182 342" fill="none" stroke="#94a3b8" stroke-width="1"/>
+ <path d="M 38 342 Q 78 342 108 296 Q 138 342 182 342" fill="rgba(239,159,39,0.16)" stroke="#EF9F27" stroke-width="2.1"/>
+ <text x="110" y="394" text-anchor="middle" font-size="8.8" font-weight="600" fill="#854F0B">慢变包络 A(z, T) · T = t - β₁z</text>
+ <text x="204" y="294" font-size="9.2" font-weight="600" fill="#854F0B">1) 剥离中心载频 e^{i(β₀z - ω₀t)}:</text>
+ <text x="208" y="309" font-size="8.8" fill="#5f5e5a">ℰ(z,t) = A(z,t)·exp[i(β₀z - ω₀t)]</text>
+ <text x="204" y="328" font-size="9.2" font-weight="600" fill="#854F0B">2) 随动坐标系变换 T = t - β₁z:</text>
+ <text x="208" y="343" font-size="8.8" fill="#5f5e5a">∂/∂z → ∂/∂z - β₁∂/∂T，消去群速度走离项</text>
+ <text x="204" y="362" font-size="9.2" font-weight="600" fill="#854F0B">3) 缓变包络近似 (SVEA):</text>
+ <text x="208" y="377" font-size="8.8" fill="#5f5e5a">|∂A/∂z| ≪ β₀|A|, |∂A/∂T| ≪ ω₀|A|</text>
+ <text x="216" y="416" text-anchor="middle" font-size="9.4" font-family="monospace" font-weight="700" fill="#3C3489">∂A/∂z = D̂A + iγ(1 + i/ω₀·∂_T)(A∫R(T')|A|²dT')</text>
+ <text x="216" y="438" text-anchor="middle" font-size="8.8" fill="#0F6E56" font-weight="600">最终得到一维广义非线性薛定谔方程 (1D GNLSE)</text>
+ </svg>
+ <div class="diagram-caption">图 1. 从三维矢量麦克斯韦方程组到一维广义非线性薛定谔方程（1D GNLSE）的四阶段空间-频谱-时间降维图解</div>
+ </div>
+ </div>
+ </div>
+</div>
+</div>
+
+<div class="tab-panel" id="panel-derivation">
+<div class="section">
+<div class="section-title"><span class="section-icon">1</span>完整麦克斯韦方程组与 3D 矢量波动方程（自由空间偏振演示）</div>
+<div class="topic-card">
+ <div class="topic-header"><div class="topic-title">宏观麦克斯韦方程组到三维矢量波动方程</div><span class="topic-badge badge-formula">Stage 1</span></div>
+ <div class="topic-body">
+ <p>在包含自由电荷密度 $\rho_{\text{free}}$ 与自由电流密度 $\mathbf{J}_{\text{free}}$ 的宏观电介质中，麦克斯韦方程组为：</p>
+ <div class="formula-box">
+ $$\nabla \cdot \mathbf{D} = \rho_{\text{free}}, \quad \nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}, \quad \nabla \cdot \mathbf{B} = 0, \quad \nabla \times \mathbf{H} = \mathbf{J}_{\text{free}} + \frac{\partial \mathbf{D}}{\partial t}$$
+ </div>
+ <p>在无源非磁介质（$\mathbf{B} = \mu_0 \mathbf{H}$、$\rho_{\text{free}}=0$、$\mathbf{J}_{\text{free}}=0$）及本构关系 $\mathbf{D} = \varepsilon_0 \mathbf{E} + \mathbf{P}_{\text{L}} + \mathbf{P}_{\text{NL}}$ 下，对法拉第定律取旋度并代入 $\nabla \times (\nabla \times \mathbf{E}) = \nabla(\nabla \cdot \mathbf{E}) - \nabla^2 \mathbf{E}$ 得到 <strong>3D 矢量波动方程</strong>：</p>
+ <div class="formula-box">
+ $$\nabla^2 \mathbf{E} - \nabla(\nabla \cdot \mathbf{E}) - \frac{1}{c^2}\frac{\partial^2 \mathbf{E}}{\partial t^2} = \mu_0 \frac{\partial^2}{\partial t^2}\big(\mathbf{P}_{\text{L}} + \mathbf{P}_{\text{NL}}\big), \qquad c = \frac{1}{\sqrt{\varepsilon_0 \mu_0}}$$
+ </div>
+
+ <div class="nlse-demo-card">
+ <div class="nlse-demo-bar">
+ <div class="nlse-demo-title"><span class="nlse-demo-dot" style="background:#2563eb;"></span>1.1 自由空间 3D 矢量波与偏振态演示（支持拖拽旋转 3D 视角）</div>
+ <div class="nlse-btn-row">
+ <button class="nlse-ctrl-btn act-blue" id="s1-pol-linear">线偏振 ($E_y=0$)</button>
+ <button class="nlse-ctrl-btn" id="s1-pol-circ">圆偏振 ($E_y/E_x=1, \Delta\phi=0.5\pi$)</button>
+ <button class="nlse-ctrl-btn" id="s1-pol-ellip">椭圆偏振 ($0.55, 0.35\pi$)</button>
+ <button class="nlse-ctrl-btn" id="s1-toggle-h">切换 $\mathbf{H}$ 场</button>
+ <button class="nlse-ctrl-btn" id="s1-play-btn">暂停</button>
+ <button class="nlse-ctrl-btn" id="s1-reset-view">重置 3D</button>
+ </div>
+ </div>
+ <div class="nlse-cv-box">
+ <canvas id="canvas-s1" class="drag3d" height="310"></canvas>
+ <div class="nlse-3d-badge" id="s1-angle-readout">Yaw: -38° | Pitch: 24°</div>
+ </div>
+ <div class="nlse-sliders">
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>振幅比 $E_y / E_x$</span><span id="s1-ratio-val">0.00</span></div><input type="range" id="s1-ratio-slider" min="0.00" max="1.00" step="0.05" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>相位差 $\Delta\phi / \pi$</span><span id="s1-dphi-val">0.00</span></div><input type="range" id="s1-dphi-slider" min="-1.00" max="1.00" step="0.05" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>波矢 $k$</span><span id="s1-k-val">1.60</span></div><input type="range" id="s1-k-slider" min="0.80" max="3.00" step="0.10" value="1.60"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>角频率 $\omega$</span><span id="s1-w-val">2.40</span></div><input type="range" id="s1-w-slider" min="0.80" max="4.50" step="0.10" value="2.40"></div>
+ </div>
+ <p class="nlse-cap" id="s1-pol-summary"><strong>偏振状态：</strong>沿 $\hat{\mathbf{x}}$ 线偏振（$E_y/E_x = 0.00$，$\Delta\phi = 0.00\pi$）。拖拽画布可观察正交的 $\mathbf{E}$、$\mathbf{H}$ 与传播方向 $\mathbf{k}$。</p>
+ </div>
+ </div>
+ </div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="section-icon">2</span>坐标对应（$\mathbf{r} \to z$）、标量/强约束约化与分离变量模场</div>
+<div class="topic-card">
+ <div class="topic-header"><div class="topic-title">横截面模场 $F(x,y,\omega)$、有效模场面积 $A_{\text{eff}}$ 与 3D 可旋转波导</div><span class="topic-badge badge-formula">Stage 2–3</span></div>
+ <div class="topic-body">
+ <p>将传播方向对齐 $z$ 轴，令 $\mathbf{r} = \mathbf{r}_\perp(x,y) + z\hat{\mathbf{z}}$，$\nabla^2 = \nabla_\perp^2 + \frac{\partial^2}{\partial z^2}$。弱导光纤（$\Delta n \ll 1$）可忽略 $\nabla(\nabla\cdot\mathbf{E})$ 近似为纯横波；强约束 $\text{Si}_3\text{N}_4$ 波导（$n_{\text{core}}\approx 2.0, n_{\text{clad}}\approx 1.5$）存在纵向分量 $E_z \approx \frac{i}{\beta}\nabla_\perp\cdot\mathbf{E}_\perp$ 与准 TE/TM 混合模，通过主导模投影约化为标量频域场 $\tilde{E}(x,y,z,\omega) = F(x,y,\omega)\tilde{E}(z,\omega)$：</p>
+ <div class="formula-box">
+ $$\nabla_\perp^2 F + \left[n^2(x,y,\omega)\frac{\omega^2}{c^2} - \beta^2(\omega)\right]F = 0, \qquad A_{\text{eff}} = \frac{\left(\iint |F(x,y,\omega_0)|^2\,dx\,dy\right)^2}{\iint |F(x,y,\omega_0)|^4\,dx\,dy}, \qquad \gamma = \frac{n_2\omega_0}{c A_{\text{eff}}}$$
+ </div>
+
+ <div class="nlse-demo-card">
+ <div class="nlse-demo-bar">
+ <div class="nlse-demo-title"><span class="nlse-demo-dot" style="background:#7c3aed;"></span>3.1 3D 可旋转波导/光纤演示：端面模场 $F(x,y,\omega)$ 与侧向传输（$\mathbf{r}\to z$）</div>
+ <div class="nlse-btn-row">
+ <button class="nlse-ctrl-btn act-violet" id="s3-wg-fiber">光纤 ($\text{LP}_{01}$)</button>
+ <button class="nlse-ctrl-btn" id="s3-wg-si3n4">$\text{Si}_3\text{N}_4$ 波导 ($n=2.0/1.5$)</button>
+ <button class="nlse-ctrl-btn" id="s3-reset-view">重置 3D</button>
+ </div>
+ </div>
+ <div class="nlse-cv-box">
+ <canvas id="canvas-s3" class="drag3d" height="320"></canvas>
+ <div class="nlse-3d-badge" id="s3-angle-readout">Yaw: -34° | Pitch: 22°</div>
+ </div>
+ <div class="nlse-sliders">
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>模场半径 $w_0$ ($\mu\text{m}$)</span><span id="s3-w0-val">1.50</span></div><input type="range" id="s3-w0-slider" min="0.45" max="2.40" step="0.05" value="1.50"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>频偏 $\Delta\omega / \omega_0$</span><span id="s3-dw-val">0.00</span></div><input type="range" id="s3-dw-slider" min="-0.25" max="0.25" step="0.01" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>Kerr 非线性 ($\gamma$)</span><span id="s3-nl-val">0.50</span></div><input type="range" id="s3-nl-slider" min="0.00" max="1.50" step="0.05" value="0.50"></div>
+ </div>
+ <p class="nlse-cap" id="s3-mode-readout"><strong>模态投影说明：</strong>坐标 $\mathbf{r}\to z$ 对齐波导轴向，前端面展示横向模场 $F(x,y,\omega)$，轴向展示沿 $z$ 传播的脉冲包络。</p>
+ </div>
+ </div>
+ </div>
+</div>
+
+<div class="section">
+<div class="section-title"><span class="section-icon">3</span>频谱域、时域包络与随动坐标降维到 1D NLSE / GNLSE</div>
+<div class="topic-card">
+ <div class="topic-header"><div class="topic-title">双边带/单边带/随动基带、复包络与归一化 GNLSE 演示</div><span class="topic-badge badge-formula">Stage 4</span></div>
+ <div class="topic-body">
+ <p>在 $\omega_0$ 附近展开传播常数 $\beta(\omega) = \beta_0 + \beta_1\Omega + \frac{1}{2}\beta_2\Omega^2 + \frac{1}{6}\beta_3\Omega^3 + \cdots$（$\Omega = \omega - \omega_0$），剥离载波并转入随动时间坐标 $\tau = t - \beta_1 z$，即得一维 NLSE 及其计入三阶色散、自陡峭与拉曼响应的广义形式（GNLSE）：</p>
+ <div class="formula-box">
+ $$i\frac{\partial U}{\partial \xi} - \frac{\operatorname{sgn}(\beta_2)}{2}\frac{\partial^2 U}{\partial T^2} - i\delta_3 \frac{\partial^3 U}{\partial T^3} + N^2 \left(1 + i s \frac{\partial}{\partial T}\right)\left(U\left[|U|^2 - \tau_R \frac{\partial |U|^2}{\partial T}\right]\right) = 0, \qquad \xi = \frac{z}{L_D},\quad T = \frac{\tau}{T_0}$$
+ </div>
+
+ <div class="nlse-demo-card">
+ <div class="nlse-demo-bar">
+ <div class="nlse-demo-title"><span class="nlse-demo-dot" style="background:#d97706;"></span>4.1 频谱域双面板：振幅谱 $|\tilde{E}(\omega)|$ 与共轭相位 $\Phi(\omega)$（含单边带/随动基带 $\Omega=\omega-\omega_0$）</div>
+ <div class="nlse-btn-row">
+ <button class="nlse-ctrl-btn act-amber" id="s4-spec-lab">1. 实验室系（双边带+共轭）</button>
+ <button class="nlse-ctrl-btn" id="s4-spec-ssb">2. 单边带（$\omega<0$ 变暗）</button>
+ <button class="nlse-ctrl-btn" id="s4-spec-cotravel">3. 随动基带 $\Omega=\omega-\omega_0$</button>
+ </div>
+ </div>
+ <div class="nlse-cv-box"><canvas id="canvas-s4-spec" height="340"></canvas></div>
+ <div class="nlse-sliders">
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>传输距离 $z$</span><span id="s4-zspec-val">1.00</span></div><input type="range" id="s4-zspec-slider" min="0.0" max="2.5" step="0.05" value="1.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>载波相位 $\beta(\omega_0)$</span><span id="s4-b0-val">3.00</span></div><input type="range" id="s4-b0-slider" min="0.0" max="6.0" step="0.1" value="3.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>群延迟斜率 $\beta^{(1)}(\omega_0)$</span><span id="s4-b1-val">1.50</span></div><input type="range" id="s4-b1-slider" min="-3.0" max="3.0" step="0.1" value="1.50"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>二阶色散 $\beta^{(2)}(\omega_0)$</span><span id="s4-b2spec-val">-0.80</span></div><input type="range" id="s4-b2spec-slider" min="-2.0" max="2.0" step="0.05" value="-0.80"></div>
+ </div>
+ <p class="nlse-cap">实验室系满足共轭相位 $\Phi(-\omega) = -\Phi(+\omega)$；单边带模式将负频区（$\omega < 0$）变暗屏蔽；随动基带模式平移至 $\Omega = \omega - \omega_0$ 并突出 $\frac{1}{2}\beta^{(2)}(\omega_0)\Omega^2 z$。</p>
+ </div>
+
+ <div class="nlse-demo-card">
+ <div class="nlse-demo-bar">
+ <div class="nlse-demo-title"><span class="nlse-demo-dot" style="background:#2563eb;"></span>4.2 时域场、解析信号与去载波复包络 $A(z,\tau)$（含初始啁啾 $C$）</div>
+ <div class="nlse-btn-row">
+ <button class="nlse-ctrl-btn act-blue" id="s4-temp-all">三视图同屏</button>
+ <button class="nlse-ctrl-btn" id="s4-temp-lab">时域实场</button>
+ <button class="nlse-ctrl-btn" id="s4-temp-analytic">解析信号 (SSB)</button>
+ <button class="nlse-ctrl-btn" id="s4-temp-env">复包络 $A(z,\tau)$</button>
+ </div>
+ </div>
+ <div class="nlse-cv-box"><canvas id="canvas-s4-temp" height="305"></canvas></div>
+ <div class="nlse-sliders">
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>载波频率 $\omega_0$</span><span id="s4-w0-val">7.50</span></div><input type="range" id="s4-w0-slider" min="3.0" max="14.0" step="0.25" value="7.50"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>脉宽 $T_0$</span><span id="s4-t0-val">1.35</span></div><input type="range" id="s4-t0-slider" min="0.70" max="2.40" step="0.05" value="1.35"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>初始啁啾 $C$</span><span id="s4-chirp-val">0.00</span></div><input type="range" id="s4-chirp-slider" min="-2.00" max="2.00" step="0.05" value="0.00"></div>
+ </div>
+ <p class="nlse-cap">$C = 0$ 对应变换极限脉冲（复包络相位平坦）；非零 $C$ 引入二次相位 $\phi(\tau) = -\frac{C}{2}(\tau/T_0)^2$，改变瞬时载波间距。</p>
+ </div>
+
+ <div class="nlse-demo-card">
+ <div class="nlse-demo-bar">
+ <div class="nlse-demo-title"><span class="nlse-demo-dot" style="background:#7c3aed;"></span>4.3 归一化 GNLSE 实时 SSFM 仿真：$\operatorname{sgn}(\beta_2)$、孤子阶数 $N$、$\xi = z/L_D$ 与高阶项</div>
+ <div class="nlse-btn-row">
+ <button class="nlse-ctrl-btn act-violet" id="s4-lab-btn">实验室系 ($T_{\text{lab}}$)</button>
+ <button class="nlse-ctrl-btn" id="s4-comoving-btn">随动坐标 ($T=\tau/T_0$)</button>
+ <button class="nlse-ctrl-btn" id="s4-soliton-btn">反常 $N=1$ 孤子</button>
+ <button class="nlse-ctrl-btn" id="s4-soliton2-btn">反常 $N=2$ 呼吸子</button>
+ <button class="nlse-ctrl-btn" id="s4-reset-ho-btn">清零高阶项</button>
+ <button class="nlse-ctrl-btn" id="s4-frame-play-btn">暂停</button>
+ </div>
+ </div>
+ <div class="nlse-cv-box"><canvas id="canvas-s4-frame" height="305"></canvas></div>
+ <div class="nlse-sliders">
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>色散符号 $\operatorname{sgn}(\beta_2)$</span><span id="s4-sgnb2-val">-1 (Anomalous)</span></div><input type="range" id="s4-sgnb2-slider" min="-1" max="1" step="2" value="-1"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>孤子阶数 $N = \sqrt{L_D/L_{\text{NL}}}$</span><span id="s4-n-val">1.00</span></div><input type="range" id="s4-n-slider" min="0.00" max="2.50" step="0.05" value="1.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>归一化距离 $\xi = z/L_D$</span><span id="s4-z-val">0.00</span></div><input type="range" id="s4-z-slider" min="0.0" max="3.20" step="0.02" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>三阶色散 $\delta_3$</span><span id="s4-d3-val">0.00</span></div><input type="range" id="s4-d3-slider" min="-0.15" max="0.15" step="0.01" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>自陡峭 $s$</span><span id="s4-ss-val">0.00</span></div><input type="range" id="s4-ss-slider" min="0.00" max="0.25" step="0.01" value="0.00"></div>
+ <div class="nlse-sl-item"><div class="nlse-sl-lbl"><span>拉曼响应 $\tau_R$</span><span id="s4-ram-val">0.00</span></div><input type="range" id="s4-ram-slider" min="0.00" max="0.20" step="0.01" value="0.00"></div>
+ </div>
+ <p class="nlse-cap" id="s4-soliton-readout"><strong>归一化 GNLSE 校验：</strong>反常色散（$\operatorname{sgn}(\beta_2)=-1$）下 $N=1$ 基孤子保形传播，完整孤子周期为 $\xi = \pi \approx 3.14$。</p>
+ </div>
+ </div>
+ </div>
+</div>
+</div>
+
+<div class="tab-panel" id="panel-simulation">
+<div class="gnlse-verdict" id="c3-verdict">
+ <div class="gnlse-verdict-left">
+ <div class="gnlse-lamp"></div>
+ <div>
+ <div class="gnlse-vtitle" id="c3-vtitle">场景 ①：反常色散高阶孤子自压缩（N_sol = 3.0, β₂ = −1.00）</div>
+ <div class="gnlse-vsub" id="c3-vsub">SPM 展宽频谱与反常 GVD 负啁啾协同压缩，脉冲在裂变长度 L_fiss ≈ 0.33 L_D 附近达到极窄时域尖峰</div>
+ </div>
+ </div>
+ <div class="gnlse-scores">
+ <span class="gnlse-chip" id="c3chip-lfiss">L_fiss ≈ 0.33 L_D</span>
+ <span class="gnlse-chip" id="c3chip-comp">压缩比 = —</span>
+ </div>
+</div>
+
+<div class="sim-container gnlse-sim" id="sec-chi3" style="margin-bottom:0;">
+ <div class="gnlse-metrics">
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">传输距离 z / Z_max</div><div class="gnlse-metric-val" id="c3m-z">0.00 / 0.55</div></div>
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">零色散点 Ω_ZDW±</div><div class="gnlse-metric-val" id="c3m-zdw" style="color:#185FA5;">无双 ZDW</div></div>
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">红移色散波 Ω_DW−</div><div class="gnlse-metric-val" id="c3m-dwl" style="color:var(--c-teal-600);">无</div></div>
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">蓝移色散波 Ω_DW+</div><div class="gnlse-metric-val" id="c3m-dwr" style="color:var(--c-teal-600);">无</div></div>
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">三倍频效率 η_THG</div><div class="gnlse-metric-val" id="c3m-thg" style="color:#e11d48;">0.00%</div></div>
+ <div class="gnlse-metric"><div class="gnlse-metric-lbl">自适应步长 Δz</div><div class="gnlse-metric-val" id="c3m-dz" style="color:var(--c-amber-600);">—</div></div>
+ </div>
+
+ <div class="gnlse-layout">
+ <aside class="gnlse-sidebar">
+ <div class="gnlse-ctrl-sec">
+ <div class="gnlse-ctrl-head">1D GNLSE 典型三阶非线性场景预设</div>
+ <div class="gnlse-preset-grid">
+ <button class="gnlse-preset-btn active" id="c3pre-comp" onclick="c3Preset('comp')">① 反常色散孤子压缩<br><span style="font-size:9px;opacity:0.75;">N=3.0, β₂&lt;0 纯自压缩</span></button>
+ <button class="gnlse-preset-btn" id="c3pre-scg" onclick="c3Preset('scg')">② 高阶色散 SCG+DW<br><span style="font-size:9px;opacity:0.75;">β₂+β₃+β₄ 双边色散波</span></button>
+ <button class="gnlse-preset-btn" id="c3pre-flat" onclick="c3Preset('flat')">③ 正常色散平顶脉冲<br><span style="font-size:9px;opacity:0.75;">β₂&gt;0 光波分裂矩形化</span></button>
+ <button class="gnlse-preset-btn" id="c3pre-thg" onclick="c3Preset('thg')">④ 同步三倍频 THG<br><span style="font-size:9px;opacity:0.75;">孤子压缩触发 3ω₀ 爆发</span></button>
+ <button class="gnlse-preset-btn" id="c3pre-steep" onclick="c3Preset('steep')">⑤ 自陡峭冲击波前沿<br><span style="font-size:9px;opacity:0.75;">s=0.05 后沿陡化蓝拖尾</span></button>
+ <button class="gnlse-preset-btn" id="c3pre-raman" onclick="c3Preset('raman')">⑥ 拉曼孤子自频移<br><span style="font-size:9px;opacity:0.75;">τ_R=0.03 频谱持续红移</span></button>
+ </div>
+ </div>
+
+ <div class="gnlse-ctrl-sec">
+ <div class="gnlse-ctrl-head">三阶效应与色散物理项独立开关</div>
+ <div class="gnlse-sw-box">
+ <label class="gnlse-sw-sub"><input type="checkbox" id="c3sw-spm" checked>三阶 Kerr SPM (自相位调制)</label>
+ <label class="gnlse-sw-sub"><input type="checkbox" id="c3sw-hod">高阶色散 HOD (β₃ / β₄ 色散波)</label>
+ <label class="gnlse-sw-sub"><input type="checkbox" id="c3sw-ss">自陡峭 s 与拉曼 SRS (τ_R)</label>
+ <label class="gnlse-sw-sub"><input type="checkbox" id="c3sw-thg">同步三倍频 THG (3ω₀)</label>
+ </div>
+ </div>
+
+ <div class="gnlse-ctrl-sec">
+ <div class="gnlse-ctrl-head">传输长度 Z_max 与 FFT 网格 N</div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>传输长度 Z_max / L_D</span><div class="gnlse-z-row"><input type="number" id="c3n-zmax" class="gnlse-z-num" min="0.2" max="15.0" step="0.05" value="0.55"></div></div>
+ <input type="range" id="c3s-zmax" min="0.2" max="8.0" step="0.05" value="0.55">
+ </div>
+ <div class="gnlse-slider-row" style="margin-top:3px;"><span>采样点数 N (FFT 网格)</span><span class="val" id="c3v-Ngrid">512</span></div>
+ <div class="gnlse-grid-opts" id="c3-nopts">
+ <button class="gnlse-n-btn" data-n="256" onclick="c3SetGridN(256)">256</button>
+ <button class="gnlse-n-btn active" data-n="512" onclick="c3SetGridN(512)">512</button>
+ <button class="gnlse-n-btn" data-n="1024" onclick="c3SetGridN(1024)">1024</button>
+ <button class="gnlse-n-btn" data-n="2048" onclick="c3SetGridN(2048)">2048</button>
+ </div>
+ </div>
+
+ <div class="gnlse-ctrl-sec">
+ <div class="gnlse-btn-row">
+ <button class="gnlse-action-btn primary" id="c3btn-run" onclick="c3ToggleRun()">▶ 运行 / 暂停</button>
+ <button class="gnlse-action-btn" onclick="c3Reset(true)">重置</button>
+ </div>
+ </div>
+
+ <div class="gnlse-ctrl-sec">
+ <div class="gnlse-ctrl-head">1D GNLSE 色散与三阶非线性参数</div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>输入孤子阶数 N_sol</span><span class="val" id="c3v-N">3.0</span></div>
+ <input type="range" id="c3s-N" min="0.8" max="4.0" step="0.1" value="3.0">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>二阶色散 β₂ (负=反常/正=正常)</span><span class="val" id="c3v-b2">-1.00</span></div>
+ <input type="range" id="c3s-b2" min="-2.00" max="1.50" step="0.05" value="-1.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>三阶色散 β₃ (非对称色散波)</span><span class="val" id="c3v-b3">0.00</span></div>
+ <input type="range" id="c3s-b3" min="-0.25" max="0.25" step="0.01" value="0.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>四阶色散 β₄ (双零色散 DW±)</span><span class="val" id="c3v-b4" style="color:var(--c-teal-600);">0.00</span></div>
+ <input type="range" id="c3s-b4" min="-0.10" max="0.45" step="0.01" value="0.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>三倍频 THG 耦合 κ₃</span><span class="val" id="c3v-k3" style="color:#e11d48;">0.00</span></div>
+ <input type="range" id="c3s-k3" min="0.00" max="0.20" step="0.01" value="0.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>自陡峭系数 s (非线性色散)</span><span class="val" id="c3v-ss">0.00</span></div>
+ <input type="range" id="c3s-ss" min="0.00" max="0.08" step="0.01" value="0.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>拉曼响应时间 τ_R</span><span class="val" id="c3v-tr">0.000</span></div>
+ <input type="range" id="c3s-tr" min="0.00" max="0.05" step="0.005" value="0.00">
+ </div>
+ <div class="gnlse-slider-grp">
+ <div class="gnlse-slider-row"><span>双光子吸收损耗 TPA</span><span class="val" id="c3v-tpa">0.00</span></div>
+ <input type="range" id="c3s-tpa" min="0.00" max="0.10" step="0.01" value="0.00">
+ </div>
+ </div>
+ </aside>
+
+ <div class="gnlse-main-col">
+ <div class="gnlse-eq-bar" id="c3-eq-bar">活跃方程：∂A₁/∂z = (−iβ₂/2·∂²)A₁ + iγ|A₁|²A₁</div>
+ <div class="gnlse-charts-grid">
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge">1</span>时域脉冲演化 |A_j(T)|²</div>
+ <div class="gnlse-chart-sub">
+ <span class="leg">虚线：输入 · 蓝：基频 · 红：THG</span>
+ <span class="btns"><button class="gnlse-mini-btn active" id="c3btn-lin" onclick="c3SetLog(false)">线性</button><button class="gnlse-mini-btn" id="c3btn-log" onclick="c3SetLog(true)">dB</button></span>
+ </div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-time"></canvas></div>
+ </div>
+
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge" style="background:#fef2f2;color:#e11d48;">2</span>频域光谱与色散波标记 (dB)</div>
+ <div class="gnlse-chart-sub"><span class="leg">紫：基频光谱 · 青线：DW± · 红：THG</span></div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-spec"></canvas></div>
+ </div>
+
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">3</span>积分色散 β_int(Ω) 与色散波相位匹配</div>
+ <div class="gnlse-chart-sub"><span class="leg">蓝：β_int · 橙虚：β₂_eff · 红点：DW±</span></div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-disp"></canvas></div>
+ </div>
+
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">4</span>基频传输演化 2D 瀑布图</div>
+ <div class="gnlse-chart-sub">
+ <span class="leg">沿距离 z 演化轨迹</span>
+ <span class="btns"><button class="gnlse-mini-btn active" id="c3btn-wt" onclick="c3SetMapMode('time')">时域 T</button><button class="gnlse-mini-btn" id="c3btn-wf" onclick="c3SetMapMode('freq')">频域 Ω</button></span>
+ </div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-map"></canvas></div>
+ </div>
+
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">5</span>RK4IP 自适应步长与峰值压缩比</div>
+ <div class="gnlse-chart-sub"><span class="leg">蓝：峰值 |A₁|²_max · 橙：步长 Δz</span></div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-dz"></canvas></div>
+ </div>
+
+ <div class="gnlse-chart-card">
+ <div class="gnlse-chart-head">
+ <div class="gnlse-chart-title"><span class="gnlse-badge" style="background:#fef2f2;color:#e11d48;">6</span>总能量与三倍频转换效率</div>
+ <div class="gnlse-chart-sub"><span class="leg">紫：E_tot/E₀ · 红虚：η_THG</span></div>
+ </div>
+ <div class="gnlse-cv-wrap"><canvas id="c3cv-cons"></canvas></div>
+ </div>
+ </div>
+
+ <div class="gnlse-tip" id="c3-tip">
+ <strong>实验指南：</strong>点击左侧 6 个预设按钮可一键切换并对比三阶非线性脉冲传输的核心机制——① <strong>反常色散孤子压缩</strong>（时域窄化）；② <strong>高阶色散超连续谱 + 色散波</strong>（频域展宽 + DW± 辐射）；③ <strong>正常色散平顶脉冲</strong>（$\beta_2 > 0$ 光波分裂矩形化）；④ <strong>同步三倍频 THG</strong>；⑤ <strong>自陡峭效应</strong>（后沿陡化、蓝移拖尾）；⑥ <strong>拉曼效应</strong>（孤子自频移连续红移）。
+ </div>
+ </div>
+ </div>
+</div>
+</div>
+
+<div class="ref-section">
+<div class="ref-title">参考文献</div>
+<ol class="ref-list">
+<li><span class="ref-num">[1]</span>Agrawal, G. P. <em>Nonlinear Fiber Optics</em>, 6th ed., Ch. 2, 4, 5 &amp; 13 (Academic Press, 2019).</li>
+<li><span class="ref-num">[2]</span>Roy, S., Bhadra, S. K. &amp; Agrawal, G. P. Dispersive waves emitted by solitons perturbed by third-order and fourth-order dispersions. <em>Phys. Rev. A</em> <strong>79</strong>, 023824 (2009).</li>
+<li><span class="ref-num">[3]</span>Dudley, J. M., Genty, G. &amp; Coen, S. Supercontinuum generation in photonic crystal fiber. <em>Rev. Mod. Phys.</em> <strong>78</strong>, 1135–1184 (2006).</li>
+<li><span class="ref-num">[4]</span>Hult, J. A fourth-order Runge-Kutta in the interaction picture method for simulating supercontinuum generation in optical fibers. <em>J. Lightwave Technol.</em> <strong>25</strong>, 3770–3775 (2007).</li>
+</ol>
+</div>
+
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ var activeTabName = 'principle';
+ var onTabChanged = null;
+
+ function setActiveClass(el, cls, active) {
+ if (!el) return;
+ if (active) el.classList.add(cls);
+ else el.classList.remove(cls);
+ }
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ var target = btn.getAttribute('data-panel');
+ activeTabName = target;
+ document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); });
+ btn.classList.add('active');
+ document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+ var el = document.getElementById('panel-' + target);
+ if (el) el.classList.add('active');
+ if (typeof onTabChanged === 'function') {
+ setTimeout(function() { onTabChanged(target); }, 35);
+ }
+ if (window.MathJax && MathJax.typesetPromise) {
+ MathJax.typesetPromise().catch(function() {});
+ }
+ });
+ });
+
+ function fft(re, im, inv) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) {
+ var bit = n >> 1;
+ for (; j & bit; bit >>= 1) j ^= bit;
+ j ^= bit;
+ if (i < j) { var tr = re[i]; re[i] = re[j]; re[j] = tr; var ti = im[i]; im[i] = im[j]; im[j] = ti; }
+ }
+ var sign = inv ? 1 : -1;
+ for (var len = 2; len <= n; len <<= 1) {
+ var half = len >> 1, ang = sign * 2 * Math.PI / len, wR = Math.cos(ang), wI = Math.sin(ang);
+ for (var i0 = 0; i0 < n; i0 += len) {
+ var cR = 1, cI = 0;
+ for (var k = 0; k < half; k++) {
+ var u = i0 + k, v = u + half;
+ var tR = cR * re[v] - cI * im[v], tI = cR * im[v] + cI * re[v];
+ re[v] = re[u] - tR; im[v] = im[u] - tI; re[u] += tR; im[u] += tI;
+ var nR = cR * wR - cI * wI; cI = cR * wI + cI * wR; cR = nR;
+ }
+ }
+ }
+ if (inv) { for (var m = 0; m < n; m++) { re[m] /= n; im[m] /= n; } }
+ }
+
+ function setupCV(id) {
+ var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ var parentW = c.parentElement ? c.parentElement.clientWidth : 0;
+ var w = Math.max(10, Math.round(rect.width || parentW || 420));
+ var h = Math.max(10, Math.round(rect.height || 210));
+ if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ return { ctx: ctx, w: w, h: h };
+ }
+
+ function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl) {
+ var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+ var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+ var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+ ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.5px monospace'; ctx.fillStyle = '#888780';
+ for (var i = 0; i <= 4; i++) {
+ var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+ ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+ ctx.textAlign = 'right'; ctx.fillText(Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2), pad.l - 5, py + 3);
+ var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+ ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+ ctx.textAlign = 'center'; ctx.fillText(Math.abs(xv) >= 10 ? xv.toFixed(0) : xv.toFixed(1), px, h - pad.b + 12);
+ }
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+ ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+ return { toX: toX, toY: toY, pw: pw, ph: ph };
+ }
+
+ function colormap(v) {
+ v = Math.max(0, Math.min(1, v));
+ var s = [[0, 15, 12, 41], [0.25, 65, 25, 128], [0.55, 180, 48, 125], [0.8, 240, 130, 50], [1, 254, 248, 195]];
+ for (var i = 0; i < s.length - 1; i++) {
+ if (v <= s[i + 1][0]) {
+ var f = (v - s[i][0]) / (s[i + 1][0] - s[i][0]);
+ return [Math.round(s[i][1] + f * (s[i + 1][1] - s[i][1])), Math.round(s[i][2] + f * (s[i + 1][2] - s[i][2])), Math.round(s[i][3] + f * (s[i + 1][3] - s[i][3]))];
+ }
+ }
+ return [254, 248, 195];
+ }
+
+ var N = 512, Tmax = 24.0, dt = (2 * Tmax) / N, ZMAX = 0.55;
+ var tAxis, wAxis, wShift, initEnv;
+ var Scur, Sc, Sm, Sf, SI, SK1, SK2, SK3, SK4, ST, tmpR, tmpI, p1GradR, p1GradI;
+ function makeSt(n) { return { r1: new Float64Array(n), i1: new Float64Array(n), r3: new Float64Array(n), i3: new Float64Array(n) }; }
+ function copySt(s, d) { d.r1.set(s.r1); d.i1.set(s.i1); d.r3.set(s.r3); d.i3.set(s.i3); }
+ function alloc(newN) {
+ N = newN; dt = (2 * Tmax) / N;
+ tAxis = new Float64Array(N); wAxis = new Float64Array(N); wShift = new Float64Array(N); initEnv = new Float64Array(N);
+ for (var i = 0; i < N; i++) {
+ tAxis[i] = -Tmax + i * dt;
+ var k = i < N / 2 ? i : i - N;
+ wAxis[i] = (2 * Math.PI * k) / (2 * Tmax);
+ wShift[i] = (2 * Math.PI * (i - N / 2)) / (2 * Tmax);
+ }
+ Scur = makeSt(N); Sc = makeSt(N); Sm = makeSt(N); Sf = makeSt(N);
+ SI = makeSt(N); SK1 = makeSt(N); SK2 = makeSt(N); SK3 = makeSt(N); SK4 = makeSt(N); ST = makeSt(N);
+ tmpR = new Float64Array(N); tmpI = new Float64Array(N); p1GradR = new Float64Array(N); p1GradI = new Float64Array(N);
+ }
+ alloc(512);
+
+ var SW = { spm: true, hod: false, ss: false, thg: false };
+ var P = { Nsol: 3.0, b2: -1.00, b3: 0.00, b4: 0.00, k3: 0.00, dk3: 0.5, ss: 0.00, tr: 0.00, tpa: 0.00 };
+ var activePreset = 'comp';
+ var PRESETS = {
+ comp: { title: '场景 ①：反常色散高阶孤子自压缩（N_sol = 3.0, β₂ = −1.00）', sub: 'SPM 展宽频谱与反常 GVD 负啁啾协同压缩，脉冲在裂变长度 L_fiss ≈ 0.33 L_D 附近达到极窄时域尖峰', sw: { spm: true, hod: false, ss: false, thg: false }, p: { Nsol: 3.0, b2: -1.00, b3: 0.00, b4: 0.00, k3: 0.00, dk3: 0.5, ss: 0.00, tr: 0.000, tpa: 0.00 }, zmax: 0.55, mapMode: 'time' },
+ scg: { title: '场景 ②：高阶色散超连续谱 + 双边切伦科夫色散波（β₂ + β₃ + β₄）', sub: '四阶色散形成双零色散点 Ω_ZDW±，高阶孤子裂变并在高低频两侧同步辐射出 DW− 与 DW+ 色散波', sw: { spm: true, hod: true, ss: true, thg: false }, p: { Nsol: 3.2, b2: -1.00, b3: 0.06, b4: 0.16, k3: 0.00, dk3: 0.5, ss: 0.02, tr: 0.010, tpa: 0.00 }, zmax: 1.15, mapMode: 'freq' },
+ flat: { title: '场景 ③：正常色散平顶脉冲演化（β₂ = +1.00 > 0, 光波分裂）', sub: '正常 GVD 使红移前沿变慢、蓝移后沿变快并向中心挤压，sech 脉冲演化为平顶陡边线性啁啾波包', sw: { spm: true, hod: false, ss: false, thg: false }, p: { Nsol: 2.8, b2: +1.00, b3: 0.00, b4: 0.00, k3: 0.00, dk3: 0.5, ss: 0.00, tr: 0.000, tpa: 0.00 }, zmax: 1.20, mapMode: 'time' },
+ thg: { title: '场景 ④：孤子自压缩驱动的同步三倍频爆发（THG, 3ω₀）', sub: '在孤子时域压缩峰值处，三阶极化 ℰ³ 项剧烈增强，在 3ω₀ 波段激发出清晰的三倍频脉冲', sw: { spm: true, hod: true, ss: true, thg: true }, p: { Nsol: 3.0, b2: -1.00, b3: 0.04, b4: 0.14, k3: 0.09, dk3: 0.4, ss: 0.02, tr: 0.010, tpa: 0.00 }, zmax: 0.90, mapMode: 'freq' },
+ steep: { title: '场景 ⑤：自陡峭效应与光学冲击波前沿（s = 0.05）', sub: '非线性色散 γ(ω) = γ₀(1 + Ω/ω₀) 使高光强峰值群速度减慢，脉冲后沿变陡并在频谱蓝侧产生长拖尾', sw: { spm: true, hod: false, ss: true, thg: false }, p: { Nsol: 2.6, b2: -0.80, b3: 0.00, b4: 0.00, k3: 0.00, dk3: 0.5, ss: 0.05, tr: 0.000, tpa: 0.00 }, zmax: 1.10, mapMode: 'time' },
+ raman: { title: '场景 ⑥：受激拉曼散射与孤子自频移（SSFS, τ_R = 0.030）', sub: '声子延迟响应将孤子能量持续泵向低频 Stokes 侧，频谱重心随传输距离 z 线性红移，时域脉冲同步减速后移', sw: { spm: true, hod: false, ss: true, thg: false }, p: { Nsol: 2.8, b2: -1.00, b3: 0.00, b4: 0.00, k3: 0.00, dk3: 0.5, ss: 0.02, tr: 0.030, tpa: 0.00 }, zmax: 1.35, mapMode: 'freq' }
+ };
+
+ var zCurr = 0, dzCurr = 0.008, E0 = 1.0, peakSolMax = 9.0, isRun = false, hasInit = false, animId = null;
+ var isLog = false, mapMode = 'time';
+ var zHist = [], dzHist = [], pkHist = [], enHist = [], thgHist = [], tSlices = [], fSlices = [];
+
+ function syncUI() {
+ document.getElementById('c3sw-spm').checked = SW.spm; document.getElementById('c3sw-hod').checked = SW.hod;
+ document.getElementById('c3sw-ss').checked = SW.ss; document.getElementById('c3sw-thg').checked = SW.thg;
+ document.getElementById('c3btn-wt').classList.toggle('active', mapMode === 'time'); document.getElementById('c3btn-wf').classList.toggle('active', mapMode === 'freq');
+ var b3Eff = SW.hod ? P.b3 : 0.0, b4Eff = SW.hod ? P.b4 : 0.0;
+ var dispStr = '(−iβ₂/2·∂²' + (Math.abs(b3Eff) > 1e-4 ? ' + β₃/6·∂³' : '') + (Math.abs(b4Eff) > 1e-4 ? ' + iβ₄/24·∂⁴' : '') + ')A₁';
+ var terms = [dispStr];
+ if (SW.spm) terms.push(SW.ss ? 'iγ(1 + s·i∂_T)(|A₁|² − τ_R∂_T|A₁|²)A₁' : 'iγ|A₁|²A₁');
+ if (SW.thg) terms.push('iκ₃(A₁*)²A₃');
+ document.getElementById('c3-eq-bar').textContent = '活跃方程：∂A₁/∂z = ' + terms.join(' + ');
+ var vEl = document.getElementById('c3-verdict'); vEl.classList.toggle('normal', P.b2 > 0);
+ var pr = PRESETS[activePreset];
+ if (pr) { document.getElementById('c3-vtitle').textContent = pr.title; document.getElementById('c3-vsub').textContent = pr.sub; }
+ else {
+ document.getElementById('c3-vtitle').textContent = P.b2 > 0 ? '自定义正常色散传输（β₂ = +' + P.b2.toFixed(2) + ' > 0）' : '自定义反常色散传输（β₂ = ' + P.b2.toFixed(2) + ' < 0, N_sol = ' + P.Nsol.toFixed(1) + '）';
+ document.getElementById('c3-vsub').textContent = 'RK4IP 实时求解 1D 广义非线性薛定谔方程，观察时域包络重塑与频谱演化';
+ }
+ var lFiss = (P.b2 < -1e-4 && P.Nsol > 1.0) ? (1.0 / (Math.abs(P.b2) * P.Nsol)).toFixed(2) + ' L_D' : '无裂变';
+ document.getElementById('c3chip-lfiss').textContent = 'L_fiss ≈ ' + lFiss;
+ }
+
+ function findBilateralDWRoots(kSol) {
+ var b3Eff = SW.hod ? P.b3 : 0.0, b4Eff = SW.hod ? P.b4 : 0.0, roots = [];
+ function fn(w) { return 0.5 * P.b2 * w * w + (1 / 6) * b3Eff * w * w * w + (1 / 24) * b4Eff * Math.pow(w, 4) - kSol; }
+ var wMin = -22.0, wMax = 22.0, steps = 800, dw = (wMax - wMin) / steps, prev = fn(wMin);
+ for (var i = 1; i <= steps; i++) {
+ var w = wMin + i * dw, cur = fn(w);
+ if (prev * cur <= 0 && Math.abs(w) > 1.5) { var frac = Math.abs(prev) / (Math.abs(prev) + Math.abs(cur) + 1e-12); roots.push((w - dw) + frac * dw); }
+ prev = cur;
+ }
+ return roots;
+ }
+
+ function linHalf(src, dst, h2) {
+ copySt(src, dst);
+ var b3Eff = SW.hod ? P.b3 : 0.0, b4Eff = SW.hod ? P.b4 : 0.0;
+ fft(dst.r1, dst.i1, false);
+ for (var i = 0; i < N; i++) {
+ var w = wAxis[i], w2 = w * w, w3 = w2 * w, w4 = w2 * w2, ph = h2 * (0.5 * P.b2 * w2 + (1 / 6) * b3Eff * w3 + (1 / 24) * b4Eff * w4);
+ var c = Math.cos(ph), s = Math.sin(ph), r = dst.r1[i] * c - dst.i1[i] * s, m = dst.r1[i] * s + dst.i1[i] * c;
+ dst.r1[i] = r; dst.i1[i] = m;
+ }
+ fft(dst.r1, dst.i1, true);
+ if (SW.thg && P.k3 > 1e-4) {
+ fft(dst.r3, dst.i3, false);
+ for (var i3 = 0; i3 < N; i3++) {
+ var w = wAxis[i3], ph3 = h2 * (0.35 * w + 0.25 * P.b2 * w * w), c3 = Math.cos(ph3), s3 = Math.sin(ph3);
+ var r3 = dst.r3[i3] * c3 - dst.i3[i3] * s3, m3 = dst.r3[i3] * s3 + dst.i3[i3] * c3;
+ dst.r3[i3] = r3; dst.i3[i3] = m3;
+ }
+ fft(dst.r3, dst.i3, true);
+ }
+ }
+
+ function nlEval(src, dst, zVal) {
+ var ss = SW.ss ? P.ss : 0.0, tr = SW.ss ? P.tr : 0.0, tpa = P.tpa, doSPM = SW.spm, doTHG = SW.thg && P.k3 > 1e-4;
+ if (doSPM) {
+ if (tr > 1e-5) {
+ for (var g = 0; g < N; g++) { p1GradR[g] = src.r1[g] * src.r1[g] + src.i1[g] * src.i1[g]; p1GradI[g] = 0; }
+ fft(p1GradR, p1GradI, false);
+ for (var g2 = 0; g2 < N; g2++) { var w = wAxis[g2], nr = w * p1GradI[g2], ni = -w * p1GradR[g2]; p1GradR[g2] = nr; p1GradI[g2] = ni; }
+ fft(p1GradR, p1GradI, true);
+ } else { p1GradR.fill(0); }
+ for (var i = 0; i < N; i++) { var r1 = src.r1[i], i1 = src.i1[i], p1 = r1 * r1 + i1 * i1, effP = p1 - tr * p1GradR[i]; dst.r1[i] = r1 * effP; dst.i1[i] = i1 * effP; }
+ if (ss > 1e-4) {
+ fft(dst.r1, dst.i1, false);
+ for (var q = 0; q < N; q++) { var fac = Math.max(0.0, 1.0 + ss * wAxis[q]), nr = fac * (-tpa * dst.r1[q] - dst.i1[q]), ni = fac * (dst.r1[q] - tpa * dst.i1[q]); dst.r1[q] = nr; dst.i1[q] = ni; }
+ fft(dst.r1, dst.i1, true);
+ } else {
+ for (var q2 = 0; q2 < N; q2++) { var nr2 = -tpa * dst.r1[q2] - dst.i1[q2], ni2 = dst.r1[q2] - tpa * dst.i1[q2]; dst.r1[q2] = nr2; dst.i1[q2] = ni2; }
+ }
+ } else { dst.r1.fill(0); dst.i1.fill(0); }
+ if (doTHG) {
+ var c3 = Math.cos(P.dk3 * zVal), s3 = Math.sin(P.dk3 * zVal);
+ for (var j = 0; j < N; j++) {
+ var r1 = src.r1[j], i1 = src.i1[j], p1 = r1 * r1 + i1 * i1, r3 = src.r3[j], i3 = src.i3[j];
+ var a1sqR = r1 * r1 - i1 * i1, a1sqI = 2 * r1 * i1, a1cbR = a1sqR * r1 - a1sqI * i1, a1cbI = a1sqR * i1 + a1sqI * r1;
+ var rt3bR = a1cbR * c3 + a1cbI * s3, rt3bI = a1cbI * c3 - a1cbR * s3;
+ dst.r3[j] = -P.k3 * rt3bI - (doSPM ? 1.2 * p1 * i3 : 0); dst.i3[j] = P.k3 * rt3bR + (doSPM ? 1.2 * p1 * r3 : 0);
+ if (doSPM) { var p3R = a1sqR * r3 + a1sqI * i3, p3I = a1sqR * i3 - a1sqI * r3, rt3R = p3R * c3 - p3I * s3, rt3I = p3R * s3 + p3I * c3; dst.r1[j] += -P.k3 * rt3I; dst.i1[j] += P.k3 * rt3R; }
+ }
+ } else { dst.r3.fill(0); dst.i3.fill(0); }
+ }
+
+ function addSc(b, k, sc, o) { for (var i = 0; i < N; i++) { o.r1[i] = b.r1[i] + sc * k.r1[i]; o.i1[i] = b.i1[i] + sc * k.i1[i]; o.r3[i] = b.r3[i] + sc * k.r3[i]; o.i3[i] = b.i3[i] + sc * k.i3[i]; } }
+
+ function rk4ip(src, dst, z0, h) {
+ var h2 = 0.5 * h;
+ linHalf(src, SI, h2); nlEval(src, ST, z0); linHalf(ST, SK1, h2);
+ addSc(SI, SK1, h2, ST); nlEval(ST, SK2, z0 + h2);
+ addSc(SI, SK2, h2, ST); nlEval(ST, SK3, z0 + h2);
+ addSc(SI, SK3, h, ST); linHalf(ST, dst, h2); nlEval(dst, SK4, z0 + h);
+ var h6 = h / 6;
+ for (var i = 0; i < N; i++) {
+ ST.r1[i] = SI.r1[i] + h6 * (SK1.r1[i] + 2 * SK2.r1[i] + 2 * SK3.r1[i]);
+ ST.i1[i] = SI.i1[i] + h6 * (SK1.i1[i] + 2 * SK2.i1[i] + 2 * SK3.i1[i]);
+ ST.r3[i] = SI.r3[i] + h6 * (SK1.r3[i] + 2 * SK2.r3[i] + 2 * SK3.r3[i]);
+ ST.i3[i] = SI.i3[i] + h6 * (SK1.i3[i] + 2 * SK2.i3[i] + 2 * SK3.i3[i]);
+ }
+ linHalf(ST, dst, h2);
+ for (var j = 0; j < N; j++) { dst.r1[j] += h6 * SK4.r1[j]; dst.i1[j] += h6 * SK4.i1[j]; dst.r3[j] += h6 * SK4.r3[j]; dst.i3[j] += h6 * SK4.i3[j]; }
+ }
+
+ function stepAdapt() {
+ var tol = 3e-4;
+ for (var t = 0; t < 6; t++) {
+ var h = Math.min(dzCurr, ZMAX - zCurr);
+ if (h <= 1e-6) { zCurr = ZMAX; return; }
+ rk4ip(Scur, Sc, zCurr, h); rk4ip(Scur, Sm, zCurr, 0.5 * h); rk4ip(Sm, Sf, zCurr + 0.5 * h, 0.5 * h);
+ var dSq = 0, nSq = 1e-18;
+ for (var i = 0; i < N; i++) {
+ var d1r = Sf.r1[i] - Sc.r1[i], d1i = Sf.i1[i] - Sc.i1[i], d3r = Sf.r3[i] - Sc.r3[i], d3i = Sf.i3[i] - Sc.i3[i];
+ dSq += d1r * d1r + d1i * d1i + d3r * d3r + d3i * d3i;
+ nSq += Sf.r1[i] * Sf.r1[i] + Sf.i1[i] * Sf.i1[i] + Sf.r3[i] * Sf.r3[i] + Sf.i3[i] * Sf.i3[i];
+ }
+ var err = Math.sqrt(dSq / nSq);
+ if (err <= 2.0 * tol || h <= 0.0005) {
+ var pk = 0, e1 = 0, e3 = 0;
+ for (var j = 0; j < N; j++) {
+ Scur.r1[j] = (16 / 15) * Sf.r1[j] - (1 / 15) * Sc.r1[j]; Scur.i1[j] = (16 / 15) * Sf.i1[j] - (1 / 15) * Sc.i1[j];
+ Scur.r3[j] = (16 / 15) * Sf.r3[j] - (1 / 15) * Sc.r3[j]; Scur.i3[j] = (16 / 15) * Sf.i3[j] - (1 / 15) * Sc.i3[j];
+ var p1 = Scur.r1[j] * Scur.r1[j] + Scur.i1[j] * Scur.i1[j], p3 = Scur.r3[j] * Scur.r3[j] + Scur.i3[j] * Scur.i3[j];
+ if (p1 > pk) pk = p1; e1 += p1 * dt; e3 += p3 * dt;
+ }
+ if (pk > peakSolMax) peakSolMax = pk;
+ zCurr += h; zHist.push(zCurr); dzHist.push(h); pkHist.push(pk); enHist.push((e1 + e3) / E0); thgHist.push(e3 / E0); recSlice();
+ var fac = err > 1e-12 ? Math.min(1.5, Math.max(0.5, 0.9 * Math.pow(tol / err, 0.2))) : 1.4;
+ dzCurr = Math.min(0.035, Math.max(0.0005, h * fac)); return;
+ } else { dzCurr = Math.max(0.0005, 0.7 * h * Math.pow(tol / Math.max(err, 1e-12), 0.25)); }
+ }
+ }
+
+ function recSlice() {
+ var tSl = new Float32Array(N), fSl = new Float32Array(N), pk = 1e-12;
+ for (var i = 0; i < N; i++) { var p = Scur.r1[i] * Scur.r1[i] + Scur.i1[i] * Scur.i1[i]; tSl[i] = p; if (p > pk) pk = p; }
+ for (var i2 = 0; i2 < N; i2++) tSl[i2] /= pk;
+ tmpR.set(Scur.r1); tmpI.set(Scur.i1); fft(tmpR, tmpI, false);
+ var half = N >> 1, maxS = 1e-12;
+ for (var k = 0; k < N; k++) { var si = (k + half) & (N - 1); var sp = tmpR[si] * tmpR[si] + tmpI[si] * tmpI[si]; fSl[k] = sp; if (sp > maxS) maxS = sp; }
+ for (var k2 = 0; k2 < N; k2++) fSl[k2] = Math.max(0, (10 * Math.log10(fSl[k2] / maxS + 1e-8) + 45) / 45);
+ tSlices.push(tSl); fSlices.push(fSl);
+ }
+
+ function renderSim() {
+ var pad = { l: 44, r: 12, t: 10, b: 28 };
+ var kSol = 0.5 * Math.max(P.Nsol * P.Nsol, peakSolMax * 0.72), dwRoots = findBilateralDWRoots(kSol);
+ var leftRoots = dwRoots.filter(function(w) { return w < 0; }), rightRoots = dwRoots.filter(function(w) { return w > 0; });
+ var wDWL = leftRoots.length ? leftRoots[leftRoots.length - 1] : null, wDWR = rightRoots.length ? rightRoots[0] : null;
+
+ var rA = setupCV('c3cv-time'), cA = rA.ctx, p1 = new Float64Array(N), p3 = new Float64Array(N), maxP = 1e-9;
+ for (var i = 0; i < N; i++) { p1[i] = Scur.r1[i] * Scur.r1[i] + Scur.i1[i] * Scur.i1[i]; p3[i] = Scur.r3[i] * Scur.r3[i] + Scur.i3[i] * Scur.i3[i]; if (p1[i] > maxP) maxP = p1[i]; if (initEnv[i] > maxP) maxP = initEnv[i]; }
+ var yMinA = isLog ? -45 : 0, yMaxA = isLog ? 3 : Math.max(1.2, maxP * 1.12);
+ var axA = drawGrid(cA, rA.w, rA.h, pad, -10, 10, yMinA, yMaxA, '随动时间 T / T₀', isLog ? '强度 (dB)' : '强度 |A_j|²');
+ cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+ function stT(arr, col, lw, dash) {
+ cA.strokeStyle = col; cA.lineWidth = lw; cA.setLineDash(dash || []); cA.beginPath(); var st = false;
+ for (var ii = 0; ii < N; ii++) { if (tAxis[ii] < -10 || tAxis[ii] > 10) continue; var v = isLog ? Math.max(-50, 10 * Math.log10(arr[ii] / maxP + 1e-10)) : arr[ii]; if (!st) { cA.moveTo(axA.toX(tAxis[ii]), axA.toY(v)); st = true; } else cA.lineTo(axA.toX(tAxis[ii]), axA.toY(v)); }
+ cA.stroke(); cA.setLineDash([]);
+ }
+ stT(initEnv, '#94a3b8', 1.3, [4, 3]); stT(p1, '#378ADD', 2.0, []); if (SW.thg && P.k3 > 1e-4) stT(p3, '#e11d48', 1.7, []);
+ cA.restore();
+
+ var rB = setupCV('c3cv-spec'), cB = rB.ctx, half = N >> 1;
+ function getSp(re, im) { tmpR.set(re); tmpI.set(im); fft(tmpR, tmpI, false); var out = new Float64Array(N), mx = 1e-14; for (var k = 0; k < N; k++) { var si = (k + half) & (N - 1); out[k] = tmpR[si] * tmpR[si] + tmpI[si] * tmpI[si]; if (out[k] > mx) mx = out[k]; } return { arr: out, max: mx }; }
+ var sp1 = getSp(Scur.r1, Scur.i1), sp3 = getSp(Scur.r3, Scur.i3), refM = Math.max(sp1.max, 1e-12), wView = 22.0;
+ var axB = drawGrid(cB, rB.w, rB.h, pad, -wView, wView, -55, 5, '相对频偏 Ω·T₀', '光谱 (dB)');
+ cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+ cB.strokeStyle = 'rgba(15,110,86,0.75)'; cB.lineWidth = 1.3; cB.setLineDash([4, 3]); cB.fillStyle = '#0F6E56'; cB.font = 'bold 9.5px monospace'; cB.textAlign = 'center';
+ if (wDWL !== null && wDWL >= -wView) { var xL = axB.toX(wDWL); cB.beginPath(); cB.moveTo(xL, pad.t); cB.lineTo(xL, pad.t + axB.ph); cB.stroke(); cB.fillText('DW−', xL, pad.t + 11); }
+ if (wDWR !== null && wDWR <= wView) { var xR = axB.toX(wDWR); cB.beginPath(); cB.moveTo(xR, pad.t); cB.lineTo(xR, pad.t + axB.ph); cB.stroke(); cB.fillText('DW+', xR, pad.t + 11); }
+ cB.setLineDash([]);
+ function stS(arr, col, lw) { cB.strokeStyle = col; cB.lineWidth = lw; cB.beginPath(); var st = false; for (var k = 0; k < N; k++) { if (wShift[k] < -wView || wShift[k] > wView) continue; var db = Math.max(-60, 10 * Math.log10(arr[k] / refM + 1e-10)); if (!st) { cB.moveTo(axB.toX(wShift[k]), axB.toY(db)); st = true; } else cB.lineTo(axB.toX(wShift[k]), axB.toY(db)); } cB.stroke(); }
+ stS(sp1.arr, '#534AB7', 1.9); if (SW.thg && P.k3 > 1e-4) stS(sp3.arr, '#e11d48', 1.5);
+ cB.restore();
+
+ var rC0 = setupCV('c3cv-disp'), cC0 = rC0.ctx, b3Eff = SW.hod ? P.b3 : 0.0, b4Eff = SW.hod ? P.b4 : 0.0, wSpanD = 18.0, yLimD = 45.0;
+ var axC0 = drawGrid(cC0, rC0.w, rC0.h, pad, -wSpanD, wSpanD, -25, yLimD, '角频率偏移 Ω·T₀', 'β_int(Ω)');
+ cC0.save(); cC0.beginPath(); cC0.rect(pad.l, pad.t, axC0.pw, axC0.ph); cC0.clip();
+ cC0.strokeStyle = '#94a3b8'; cC0.lineWidth = 0.9; cC0.setLineDash([3, 3]); cC0.beginPath(); cC0.moveTo(pad.l, axC0.toY(0)); cC0.lineTo(rC0.w - pad.r, axC0.toY(0)); cC0.stroke();
+ cC0.strokeStyle = 'rgba(225,29,72,0.7)'; cC0.lineWidth = 1.2; cC0.beginPath(); cC0.moveTo(pad.l, axC0.toY(kSol)); cC0.lineTo(rC0.w - pad.r, axC0.toY(kSol)); cC0.stroke(); cC0.setLineDash([]);
+ cC0.fillStyle = '#e11d48'; cC0.font = '9px monospace'; cC0.textAlign = 'left'; cC0.fillText('k_sol = ½γP_s', pad.l + 4, axC0.toY(kSol) - 3);
+ cC0.strokeStyle = '#EF9F27'; cC0.lineWidth = 1.5; cC0.setLineDash([5, 3]); cC0.beginPath();
+ for (var j2 = 0; j2 <= 180; j2++) { var wv2 = -wSpanD + (j2 / 180) * (2 * wSpanD), b2e = P.b2 + b3Eff * wv2 + 0.5 * b4Eff * wv2 * wv2, px2 = axC0.toX(wv2), py2 = axC0.toY(b2e * 2.0); j2 === 0 ? cC0.moveTo(px2, py2) : cC0.lineTo(px2, py2); }
+ cC0.stroke(); cC0.setLineDash([]);
+ cC0.strokeStyle = '#185FA5'; cC0.lineWidth = 2.1; cC0.beginPath();
+ for (var j1 = 0; j1 <= 180; j1++) { var wv1 = -wSpanD + (j1 / 180) * (2 * wSpanD), bi = 0.5 * P.b2 * wv1 * wv1 + (1 / 6) * b3Eff * Math.pow(wv1, 3) + (1 / 24) * b4Eff * Math.pow(wv1, 4), px1 = axC0.toX(wv1), py1 = axC0.toY(bi); j1 === 0 ? cC0.moveTo(px1, py1) : cC0.lineTo(px1, py1); }
+ cC0.stroke();
+ [wDWL, wDWR].forEach(function(wr) { if (wr !== null && Math.abs(wr) <= wSpanD) { cC0.fillStyle = '#e11d48'; cC0.beginPath(); cC0.arc(axC0.toX(wr), axC0.toY(kSol), 4.2, 0, Math.PI * 2); cC0.fill(); } });
+ cC0.restore();
+
+ var rC = setupCV('c3cv-map'), cC = rC.ctx, pwC = rC.w - pad.l - pad.r, phC = rC.h - pad.t - pad.b, slices = mapMode === 'time' ? tSlices : fSlices, xSpan = mapMode === 'time' ? 10.0 : wView;
+ if (slices.length >= 2) {
+ var Wimg = 128, Himg = Math.min(128, slices.length), off = document.createElement('canvas'); off.width = Wimg; off.height = Himg;
+ var octx = off.getContext('2d'), img = octx.createImageData(Wimg, Himg), d = img.data;
+ for (var py = 0; py < Himg; py++) {
+ var sIdx = Math.min(slices.length - 1, Math.floor(((Himg - 1 - py) / Math.max(1, Himg - 1)) * (slices.length - 1))), row = slices[sIdx];
+ for (var px = 0; px < Wimg; px++) {
+ var xv = -xSpan + (px / (Wimg - 1)) * (2 * xSpan), idxG = mapMode === 'time' ? Math.round((xv + Tmax) / dt) : Math.round(xv / (wShift[1] - wShift[0]) + N / 2);
+ var val = (idxG >= 0 && idxG < N) ? row[idxG] : 0, rgb = colormap(mapMode === 'time' ? Math.pow(val, 0.5) : val), pIdx = (py * Wimg + px) * 4;
+ d[pIdx] = rgb[0]; d[pIdx + 1] = rgb[1]; d[pIdx + 2] = rgb[2]; d[pIdx + 3] = 255;
+ }
+ }
+ octx.putImageData(img, 0, 0); cC.drawImage(off, pad.l, pad.t, pwC, phC);
+ }
+ drawGrid(cC, rC.w, rC.h, pad, -xSpan, xSpan, 0, Math.max(0.2, zCurr), mapMode === 'time' ? '随动时间 T / T₀' : '角频率 Ω·T₀', '距离 z / L_D');
+
+ var rD = setupCV('c3cv-dz'), cD = rD.ctx, maxDz = 0.015, maxPkH = 1.0;
+ for (var m = 0; m < dzHist.length; m++) { if (dzHist[m] > maxDz) maxDz = dzHist[m]; if (pkHist[m] > maxPkH) maxPkH = pkHist[m]; }
+ var axD = drawGrid(cD, rD.w, rD.h, pad, 0, ZMAX, 0, maxDz * 1.15, '传输距离 z / L_D', '步长 Δz');
+ if (zHist.length > 1) {
+ cD.strokeStyle = 'rgba(55,138,221,0.85)'; cD.lineWidth = 1.7; cD.beginPath();
+ for (var d1 = 0; d1 < zHist.length; d1++) { var px1 = axD.toX(zHist[d1]), py1 = axD.toY((pkHist[d1] / maxPkH) * maxDz); d1 === 0 ? cD.moveTo(px1, py1) : cD.lineTo(px1, py1); }
+ cD.stroke(); cD.strokeStyle = '#EF9F27'; cD.lineWidth = 2.0; cD.beginPath();
+ for (var d2 = 0; d2 < zHist.length; d2++) { var px2 = axD.toX(zHist[d2]), py2 = axD.toY(dzHist[d2]); d2 === 0 ? cD.moveTo(px2, py2) : cD.lineTo(px2, py2); }
+ cD.stroke();
+ }
+
+ var rF = setupCV('c3cv-cons'), cF = rF.ctx, axF = drawGrid(cF, rF.w, rF.h, pad, 0, ZMAX, 0, 1.12, '传输距离 z / L_D', '能量占比');
+ cF.save(); cF.beginPath(); cF.rect(pad.l, pad.t, axF.pw, axF.ph); cF.clip();
+ if (zHist.length > 1) {
+ function plH3(arr, col, lw, dash) { cF.strokeStyle = col; cF.lineWidth = lw; cF.setLineDash(dash || []); cF.beginPath(); for (var f1 = 0; f1 < zHist.length; f1++) { var px = axF.toX(zHist[f1]), py = axF.toY(Math.min(1.12, arr[f1])); f1 === 0 ? cF.moveTo(px, py) : cF.lineTo(px, py); } cF.stroke(); cF.setLineDash([]); }
+ plH3(enHist, '#534AB7', 2.0, []); if (SW.thg) plH3(thgHist, '#e11d48', 1.7, [4, 2]);
+ }
+ cF.restore();
+
+ var zdwStr = '无双 ZDW';
+ if (b4Eff > 1e-4 && P.b2 < -1e-4 && Math.abs(b3Eff) < 1e-4) zdwStr = '±' + Math.sqrt(2 * Math.abs(P.b2) / b4Eff).toFixed(2);
+ else if (b4Eff > 1e-4 && P.b2 < -1e-4) { var disc = b3Eff * b3Eff - 2 * P.b2 * b4Eff; if (disc >= 0) zdwStr = ((-b3Eff - Math.sqrt(disc)) / b4Eff).toFixed(1) + ' / +' + ((-b3Eff + Math.sqrt(disc)) / b4Eff).toFixed(1); }
+ var curTHG = thgHist.length ? thgHist[thgHist.length - 1] * 100 : 0, pkInit = P.Nsol * P.Nsol, pkNow = pkHist.length ? pkHist[pkHist.length - 1] : pkInit;
+ document.getElementById('c3m-z').textContent = zCurr.toFixed(2) + ' / ' + ZMAX.toFixed(2); document.getElementById('c3m-zdw').textContent = zdwStr;
+ document.getElementById('c3m-dwl').textContent = wDWL !== null ? wDWL.toFixed(1) : '无'; document.getElementById('c3m-dwr').textContent = wDWR !== null ? ('+' + wDWR.toFixed(1)) : '无';
+ document.getElementById('c3m-thg').textContent = SW.thg ? (curTHG.toFixed(2) + '%') : 'OFF'; document.getElementById('c3m-dz').textContent = dzCurr.toFixed(4);
+ document.getElementById('c3chip-comp').textContent = '峰值比 = ' + (pkNow / Math.max(1e-6, pkInit)).toFixed(2) + '×';
+ }
+
+ function loopSim() {
+ if (!isRun) return;
+ var spf = N >= 1024 ? 1 : 2;
+ for (var s = 0; s < spf && zCurr < ZMAX - 1e-5; s++) stepAdapt();
+ renderSim();
+ if (zCurr >= ZMAX - 1e-5) { isRun = false; var b = document.getElementById('c3btn-run'); b.classList.remove('running'); b.textContent = '▶ 运行 / 暂停'; renderSim(); return; }
+ animId = requestAnimationFrame(loopSim);
+ }
+
+ window.c3ToggleRun = function() { if (zCurr >= ZMAX - 1e-5) { window.c3Reset(true); return; } isRun = !isRun; var b = document.getElementById('c3btn-run'); b.classList.toggle('running', isRun); b.textContent = isRun ? '⏸ 暂停传输' : '▶ 运行 / 暂停'; if (isRun) animId = requestAnimationFrame(loopSim); };
+ window.c3Reset = function(auto) {
+ if (animId) cancelAnimationFrame(animId);
+ isRun = false; zCurr = 0; dzCurr = 0.008; peakSolMax = P.Nsol * P.Nsol;
+ zHist = [0]; dzHist = [0.008]; pkHist = [peakSolMax]; enHist = [1.0]; thgHist = [0]; tSlices = []; fSlices = []; E0 = 0;
+ for (var i = 0; i < N; i++) { var v = Math.abs(tAxis[i]) > 25 ? 0 : P.Nsol / Math.cosh(tAxis[i]); Scur.r1[i] = v; Scur.i1[i] = 0; Scur.r3[i] = 0; Scur.i3[i] = 0; initEnv[i] = v * v; E0 += v * v * dt; }
+ recSlice(); syncUI(); var b = document.getElementById('c3btn-run'); b.classList.remove('running'); b.textContent = '▶ 运行 / 暂停'; renderSim();
+ if (auto) window.c3ToggleRun();
+ };
+ window.c3SetGridN = function(newN) { alloc(newN); document.getElementById('c3v-Ngrid').textContent = String(newN); document.querySelectorAll('#c3-nopts .gnlse-n-btn').forEach(function(b) { b.classList.toggle('active', Number(b.dataset.n) === newN); }); window.c3Reset(true); };
+ window.c3SetLog = function(lg) { isLog = lg; document.getElementById('c3btn-lin').classList.toggle('active', !lg); document.getElementById('c3btn-log').classList.toggle('active', lg); renderSim(); };
+ window.c3SetMapMode = function(m) { mapMode = m; document.getElementById('c3btn-wt').classList.toggle('active', m === 'time'); document.getElementById('c3btn-wf').classList.toggle('active', m === 'freq'); renderSim(); };
+ window.c3Preset = function(name) {
+ var c = PRESETS[name]; if (!c) return;
+ activePreset = name; Object.assign(SW, c.sw); Object.assign(P, c.p); ZMAX = c.zmax; mapMode = c.mapMode || 'time';
+ document.getElementById('c3s-zmax').value = ZMAX; document.getElementById('c3n-zmax').value = ZMAX.toFixed(2);
+ document.getElementById('c3s-N').value = P.Nsol; document.getElementById('c3v-N').textContent = P.Nsol.toFixed(1);
+ document.getElementById('c3s-b2').value = P.b2; document.getElementById('c3v-b2').textContent = P.b2.toFixed(2);
+ document.getElementById('c3s-b3').value = P.b3; document.getElementById('c3v-b3').textContent = P.b3.toFixed(2);
+ document.getElementById('c3s-b4').value = P.b4; document.getElementById('c3v-b4').textContent = (P.b4 > 0 ? '+' : '') + P.b4.toFixed(2);
+ document.getElementById('c3s-k3').value = P.k3; document.getElementById('c3v-k3').textContent = P.k3.toFixed(2);
+ document.getElementById('c3s-ss').value = P.ss; document.getElementById('c3s-tr').value = P.tr; document.getElementById('c3s-tpa').value = P.tpa;
+ document.getElementById('c3v-ss').textContent = P.ss.toFixed(2); document.getElementById('c3v-tr').textContent = P.tr.toFixed(3); document.getElementById('c3v-tpa').textContent = P.tpa.toFixed(2);
+ ['comp', 'scg', 'flat', 'thg', 'steep', 'raman'].forEach(function(id) { document.getElementById('c3pre-' + id).classList.toggle('active', id === name); });
+ window.c3Reset(true);
+ };
+ function clearPresetHighlight() { activePreset = null; ['comp', 'scg', 'flat', 'thg', 'steep', 'raman'].forEach(function(id) { document.getElementById('c3pre-' + id).classList.remove('active'); }); }
+ ['spm', 'hod', 'ss', 'thg'].forEach(function(k) {
+ document.getElementById('c3sw-' + k).addEventListener('change', function(e) {
+ SW[k] = e.target.checked;
+ if (k === 'hod' && SW.hod && Math.abs(P.b3) < 1e-4 && Math.abs(P.b4) < 1e-4) { P.b4 = 0.16; document.getElementById('c3s-b4').value = 0.16; document.getElementById('c3v-b4').textContent = '+0.16'; }
+ if (k === 'ss' && SW.ss && P.ss < 1e-4 && P.tr < 1e-4) { P.ss = 0.03; document.getElementById('c3s-ss').value = 0.03; document.getElementById('c3v-ss').textContent = '0.03'; }
+ if (k === 'thg' && SW.thg && P.k3 < 1e-4) { P.k3 = 0.08; document.getElementById('c3s-k3').value = 0.08; document.getElementById('c3v-k3').textContent = '0.08'; }
+ clearPresetHighlight(); window.c3Reset(true);
+ });
+ });
+ var zs = document.getElementById('c3s-zmax'), zn = document.getElementById('c3n-zmax');
+ zs.addEventListener('input', function() { ZMAX = Math.max(0.2, parseFloat(zs.value)); zn.value = ZMAX.toFixed(2); clearPresetHighlight(); window.c3Reset(true); });
+ zn.addEventListener('change', function() { var v = parseFloat(zn.value); if (!isFinite(v) || v < 0.2) v = 0.2; if (v > 15) v = 15; ZMAX = v; zn.value = v.toFixed(2); if (v <= 8) zs.value = v; clearPresetHighlight(); window.c3Reset(true); });
+ function bind3(id, key, fmt) {
+ document.getElementById('c3s-' + id).addEventListener('input', function(e) {
+ P[key] = parseFloat(e.target.value); document.getElementById('c3v-' + id).textContent = fmt();
+ if ((key === 'b3' || key === 'b4') && Math.abs(P[key]) > 1e-4) SW.hod = true;
+ if ((key === 'ss' || key === 'tr') && Math.abs(P[key]) > 1e-4) SW.ss = true;
+ if (key === 'k3' && Math.abs(P[key]) > 1e-4) SW.thg = true;
+ clearPresetHighlight(); window.c3Reset(true);
+ });
+ }
+ bind3('N', 'Nsol', function() { return P.Nsol.toFixed(1); }); bind3('b2', 'b2', function() { return P.b2.toFixed(2); });
+ bind3('b3', 'b3', function() { return P.b3.toFixed(2); }); bind3('b4', 'b4', function() { return (P.b4 > 0 ? '+' : '') + P.b4.toFixed(2); });
+ bind3('k3', 'k3', function() { return P.k3.toFixed(2); }); bind3('ss', 'ss', function() { return P.ss.toFixed(2); });
+ bind3('tr', 'tr', function() { return P.tr.toFixed(3); }); bind3('tpa', 'tpa', function() { return P.tpa.toFixed(2); });
+
+ function prepRefCV(id, cssH) {
+ var cv = document.getElementById(id); if (!cv) return null;
+ var rect = cv.getBoundingClientRect(), pw = cv.parentElement ? cv.parentElement.clientWidth : 0;
+ var width = Math.max(240, Math.floor(rect.width || pw || 680)), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ if (cv.width !== Math.floor(width * dpr) || cv.height !== Math.floor(cssH * dpr)) {
+ cv.width = Math.floor(width * dpr); cv.height = Math.floor(cssH * dpr);
+ }
+ var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ return { ctx: ctx, width: width, height: cssH };
+ }
+
+ function drawRefArrow(ctx, x1, y1, x2, y2, color, lw, headLen) {
+ lw = lw || 1.6; headLen = headLen || 6;
+ var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+ if (len < 1.5) return;
+ var ang = Math.atan2(dy, dx);
+ ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+ ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(x2, y2);
+ ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+ ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+ ctx.closePath(); ctx.fill();
+ }
+
+ function proj3D(x, y, z, yaw, pitch, cx, cy, sc) {
+ var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
+ var x1 = x * cyaw - z * syaw, z1 = x * syaw + z * cyaw, y2 = y * cpitch - z1 * spitch;
+ return { x: cx + x1 * sc, y: cy - y2 * sc };
+ }
+
+ var s1 = { yaw: -0.66, pitch: 0.42, drag: false, lx: 0, ly: 0, ratio: 0.0, dphi: 0.0, k: 1.60, w: 2.40, showH: true, playing: true, phaseTime: 0.0 };
+ var s1Cv = document.getElementById('canvas-s1');
+ function updS1Badge() { var el = document.getElementById('s1-angle-readout'); if (el) el.textContent = 'Yaw: ' + Math.round(s1.yaw * 180 / Math.PI) + '° | Pitch: ' + Math.round(s1.pitch * 180 / Math.PI) + '°'; }
+ function updS1Sum() {
+ var el = document.getElementById('s1-pol-summary'); if (!el) return;
+ var st = s1.ratio < 0.03 ? '沿 x̂ 线偏振' : (Math.abs(Math.sin(s1.dphi * Math.PI)) < 0.05 ? ('倾斜线偏振 ' + (Math.atan(s1.ratio) * 180 / Math.PI).toFixed(1) + '°') : (Math.abs(s1.ratio - 1.0) < 0.04 && Math.abs(Math.abs(s1.dphi) - 0.5) < 0.04 ? (s1.dphi > 0 ? '右旋圆偏振 (RHCP)' : '左旋圆偏振 (LHCP)') : '椭圆偏振'));
+ el.innerHTML = '<strong>偏振状态：</strong>' + st + '（$E_y/E_x = ' + s1.ratio.toFixed(2) + '$，$\\Delta\\phi = ' + s1.dphi.toFixed(2) + '\\pi$）。拖拽画布可旋转三维矢量场。';
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(function() {});
+ }
+ function drawStage1() {
+ var info = prepRefCV('canvas-s1', 310); if (!info) return;
+ var ctx = info.ctx, width = info.width, height = info.height; ctx.clearRect(0, 0, width, height);
+ var cx = width * 0.46, cy = height * 0.52, sc = Math.min(width, height) * 0.25;
+ var proj = function(x, y, z) { return proj3D(x, y, z, s1.yaw, s1.pitch, cx, cy, sc); };
+ var o = proj(0, 0, -1.6), axX = proj(1.15, 0, -1.6), axY = proj(0, 1.15, -1.6), axZ = proj(0, 0, 2.0);
+ drawRefArrow(ctx, o.x, o.y, axX.x, axX.y, '#ef4444', 1.8, 7); drawRefArrow(ctx, o.x, o.y, axY.x, axY.y, '#10b981', 1.8, 7); drawRefArrow(ctx, o.x, o.y, axZ.x, axZ.y, '#0f172a', 2.0, 8);
+ ctx.font = '700 11px monospace'; ctx.fillStyle = '#ef4444'; ctx.fillText('x (Ex)', axX.x + 6, axX.y + 4); ctx.fillStyle = '#10b981'; ctx.fillText('y (Ey)', axY.x + 6, axY.y - 4); ctx.fillStyle = '#0f172a'; ctx.fillText('z (k)', axZ.x + 8, axZ.y + 4);
+ var dphiRad = s1.dphi * Math.PI;
+ ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)'; ctx.lineWidth = 1.4; ctx.beginPath();
+ for (var i = 0; i <= 64; i++) { var a = (i / 64) * Math.PI * 2, p = proj(0.72 * Math.cos(a), 0.72 * s1.ratio * Math.cos(a + dphiRad), -1.6); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+ ctx.stroke();
+ var steps = 72, ePts = [], hPts = [];
+ for (var j = 0; j <= steps; j++) {
+ var z = -1.6 + (3.4 * j) / steps, ph = s1.k * 2.4 * (z + 1.6) - s1.phaseTime, ex = 0.72 * Math.cos(ph), ey = 0.72 * s1.ratio * Math.cos(ph + dphiRad);
+ ePts.push({ p: proj(ex, ey, z), base: proj(0, 0, z) }); hPts.push({ p: proj(-ey * 0.78, ex * 0.78, z), base: proj(0, 0, z) });
+ }
+ for (var m = 0; m <= steps; m += 3) drawRefArrow(ctx, ePts[m].base.x, ePts[m].base.y, ePts[m].p.x, ePts[m].p.y, 'rgba(37, 99, 235, 0.75)', 1.3, 5);
+ ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.beginPath(); ePts.forEach(function(pt, idx) { idx === 0 ? ctx.moveTo(pt.p.x, pt.p.y) : ctx.lineTo(pt.p.x, pt.p.y); }); ctx.stroke();
+ if (s1.showH) {
+ for (var q = 0; q <= steps; q += 3) drawRefArrow(ctx, hPts[q].base.x, hPts[q].base.y, hPts[q].p.x, hPts[q].p.y, 'rgba(225, 29, 72, 0.65)', 1.2, 4.5);
+ ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 1.8; ctx.beginPath(); hPts.forEach(function(pt, idx) { idx === 0 ? ctx.moveTo(pt.p.x, pt.p.y) : ctx.lineTo(pt.p.x, pt.p.y); }); ctx.stroke();
+ }
+ ctx.font = '700 11px monospace'; ctx.fillStyle = '#2563eb'; ctx.fillText('— 电场 E(r,t)', 16, 22);
+ if (s1.showH) { ctx.fillStyle = '#e11d48'; ctx.fillText('— 磁场 H(r,t) ⊥ E', 16, 38); }
+ }
+
+ var s3 = { wgType: 'fiber', yaw: -0.59, pitch: 0.38, drag: false, lx: 0, ly: 0, w0: 1.50, dw: 0.0, nl: 0.50 };
+ var s3Cv = document.getElementById('canvas-s3');
+ function updS3Badge() { var el = document.getElementById('s3-angle-readout'); if (el) el.textContent = 'Yaw: ' + Math.round(s3.yaw * 180 / Math.PI) + '° | Pitch: ' + Math.round(s3.pitch * 180 / Math.PI) + '°'; }
+ function drawStage3() {
+ var info = prepRefCV('canvas-s3', 320); if (!info) return;
+ var ctx = info.ctx, width = info.width, height = info.height; ctx.clearRect(0, 0, width, height);
+ var cx = width * 0.48, cy = height * 0.52, sc = Math.min(width, height) * 0.25;
+ var proj = function(x, y, z) { return proj3D(x, y, z, s3.yaw, s3.pitch, cx, cy, sc); };
+ var zFront = -1.5, zBack = 1.7, effW0 = s3.w0 * (1 - 0.22 * s3.dw);
+ if (s3.wgType === 'fiber') {
+ var rClad = 1.05, rCore = 0.42, segs = 48;
+ [zBack, zFront].forEach(function(zf, idx) {
+ ctx.strokeStyle = idx === 0 ? 'rgba(148, 163, 184, 0.5)' : '#64748b'; ctx.lineWidth = idx === 0 ? 1.2 : 1.8; ctx.beginPath();
+ for (var i = 0; i <= segs; i++) { var a = (i / segs) * Math.PI * 2, p = proj(rClad * Math.cos(a), rClad * Math.sin(a), zf); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+ ctx.stroke();
+ });
+ [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach(function(a) { var p1 = proj(rClad * Math.cos(a), rClad * Math.sin(a), zFront), p2 = proj(rClad * Math.cos(a), rClad * Math.sin(a), zBack); ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); });
+ ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.6; ctx.beginPath();
+ for (var i = 0; i <= segs; i++) { var a = (i / segs) * Math.PI * 2, p = proj(rCore * Math.cos(a), rCore * Math.sin(a), zFront); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+ ctx.stroke();
+ } else {
+ var hw = 0.52, hh = 0.24, subW = 1.15;
+ var sCorners = [proj(-subW, -hh, zFront), proj(subW, -hh, zFront), proj(subW, -hh, zBack), proj(-subW, -hh, zBack)];
+ ctx.fillStyle = 'rgba(226, 232, 240, 0.45)'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.beginPath();
+ sCorners.forEach(function(p, idx) { idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }); ctx.closePath(); ctx.fill(); ctx.stroke();
+ var frontRect = [proj(-hw, -hh, zFront), proj(hw, -hh, zFront), proj(hw, hh, zFront), proj(-hw, hh, zFront)];
+ var backRect = [proj(-hw, -hh, zBack), proj(hw, -hh, zBack), proj(hw, hh, zBack), proj(-hw, hh, zBack)];
+ ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.7;
+ [frontRect, backRect].forEach(function(rect) { ctx.beginPath(); rect.forEach(function(p, idx) { idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }); ctx.closePath(); ctx.stroke(); });
+ for (var j = 0; j < 4; j++) { ctx.beginPath(); ctx.moveTo(frontRect[j].x, frontRect[j].y); ctx.lineTo(backRect[j].x, backRect[j].y); ctx.stroke(); }
+ }
+ [0.82, 0.55, 0.28].forEach(function(lvl, idx) {
+ var rad = effW0 * 0.34 * Math.sqrt(-Math.log(lvl)), rx = s3.wgType === 'si3n4' ? rad * 1.45 : rad, ry = s3.wgType === 'si3n4' ? rad * 0.72 : rad;
+ ctx.strokeStyle = 'rgba(124, 58, 237, ' + (0.85 - idx * 0.22) + ')'; ctx.fillStyle = 'rgba(124, 58, 237, ' + (0.24 - idx * 0.06) + ')'; ctx.lineWidth = 1.5; ctx.beginPath();
+ for (var i = 0; i <= 48; i++) { var a = (i / 48) * Math.PI * 2, p = proj(rx * Math.cos(a), ry * Math.sin(a), zFront); i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }
+ ctx.closePath(); ctx.fill(); ctx.stroke();
+ });
+ var pulseCenterZ = -0.7 + ((s1.phaseTime * 0.22) % 2.1);
+ ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.beginPath();
+ for (var s = 0; s <= 90; s++) {
+ var z = zFront + ((zBack - zFront) * s) / 90, env = Math.exp(-Math.pow((z - pulseCenterZ) / 0.36, 2)), chirp = s3.nl * 3.2 * env;
+ var p = proj(0, 0.52 * env * Math.cos(14 * (z - pulseCenterZ) - chirp), z);
+ s === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+ }
+ ctx.stroke();
+ var o = proj(0, 0, zFront);
+ drawRefArrow(ctx, o.x, o.y, proj(0.95, 0, zFront).x, proj(0.95, 0, zFront).y, '#ef4444', 1.5, 6);
+ drawRefArrow(ctx, o.x, o.y, proj(0, 0.95, zFront).x, proj(0, 0.95, zFront).y, '#10b981', 1.5, 6);
+ drawRefArrow(ctx, o.x, o.y, proj(0, 0, zBack + 0.35).x, proj(0, 0, zBack + 0.35).y, '#0f172a', 1.8, 7);
+ var aEffVal = (Math.PI * effW0 * effW0 * (s3.wgType === 'si3n4' ? 0.55 : 1.0)).toFixed(2);
+ var ro = document.getElementById('s3-mode-readout');
+ if (ro) {
+ ro.innerHTML = '<strong>模态投影（' + (s3.wgType === 'fiber' ? '弱导光纤 LP₀₁' : 'Si₃N₄ 强约束波导') + '）：</strong>有效模场半径 $w_{\\text{eff}}(\\omega) = ' + effW0.toFixed(2) + '\\,\\mu\\text{m}$，$A_{\\text{eff}} \\approx ' + aEffVal + '\\,\\mu\\text{m}^2$。';
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ro]).catch(function() {});
+ }
+ }
+
+ var s4Spec = { frame: 'lab', z: 1.0, b0: 3.0, b1: 1.5, b2: -0.8 };
+ function drawStage4Spec() {
+ var info = prepRefCV('canvas-s4-spec', 340); if (!info) return;
+ var ctx = info.ctx, width = info.width, height = info.height; ctx.clearRect(0, 0, width, height);
+ var padL = 52, padR = 20, plotW = Math.max(120, width - padL - padR), topY1 = 22, topH = 118, botY1 = 172, botH = 132;
+ ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(padL, topY1, plotW, topH); ctx.strokeRect(padL, botY1, plotW, botH);
+ var isCoTravel = s4Spec.frame === 'cotravel', wMax = isCoTravel ? 3.5 : 10.0, w0 = 5.2, dw = 0.85;
+ var toX = function(wVal) { return padL + ((wVal + wMax) / (2 * wMax)) * plotW; };
+ if (s4Spec.frame === 'ssb') {
+ var zx = toX(0); ctx.fillStyle = 'rgba(15, 23, 42, 0.14)'; ctx.fillRect(padL, topY1, zx - padL, topH); ctx.fillRect(padL, botY1, zx - padL, botH);
+ ctx.fillStyle = '#475569'; ctx.font = '700 10px monospace'; ctx.fillText('负频区 ω < 0 已屏蔽', padL + 10, topY1 + 16);
+ }
+ var zeroX = toX(0); ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([3, 3]); ctx.beginPath();
+ ctx.moveTo(zeroX, topY1); ctx.lineTo(zeroX, topY1 + topH); ctx.moveTo(zeroX, botY1); ctx.lineTo(zeroX, botY1 + botH); ctx.moveTo(padL, botY1 + botH * 0.5); ctx.lineTo(padL + plotW, botY1 + botH * 0.5); ctx.stroke(); ctx.setLineDash([]);
+ ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.beginPath();
+ for (var i = 0; i <= 260; i++) {
+ var w = -wMax + (2 * wMax * i) / 260, amp = isCoTravel ? Math.exp(-0.5 * Math.pow(w / dw, 2)) : (Math.exp(-0.5 * Math.pow((w - w0) / dw, 2)) + (s4Spec.frame === 'lab' ? Math.exp(-0.5 * Math.pow((w + w0) / dw, 2)) : 0));
+ var py = topY1 + topH - 10 - amp * (topH - 24); i === 0 ? ctx.moveTo(padL + (i / 260) * plotW, py) : ctx.lineTo(padL + (i / 260) * plotW, py);
+ }
+ ctx.stroke();
+ var phaseMidY = botY1 + botH * 0.5, phaseScale = (botH * 0.42) / 9.0;
+ function evalPhase(w) { if (isCoTravel) return 0.5 * s4Spec.b2 * w * w * s4Spec.z; var dom = Math.abs(w) - w0, ph = s4Spec.b0 * s4Spec.z + s4Spec.b1 * dom * s4Spec.z + 0.5 * s4Spec.b2 * dom * dom * s4Spec.z; return w >= 0 ? ph : -ph; }
+ ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.2; ctx.beginPath(); var started = false;
+ for (var j = 0; j <= 260; j++) {
+ var wv = -wMax + (2 * wMax * j) / 260;
+ if (!isCoTravel && Math.abs(wv) < 0.25) { started = false; continue; }
+ if (s4Spec.frame === 'ssb' && wv < 0) continue;
+ var py2 = Math.max(botY1 + 4, Math.min(botY1 + botH - 4, phaseMidY - evalPhase(wv) * phaseScale));
+ if (!started) { ctx.moveTo(padL + (j / 260) * plotW, py2); started = true; } else ctx.lineTo(padL + (j / 260) * plotW, py2);
+ }
+ ctx.stroke();
+ ctx.font = '700 10.5px monospace'; ctx.fillStyle = '#0f172a'; ctx.fillText('频谱振幅 |Ẽ(ω)|', padL + 8, topY1 + 14);
+ ctx.fillText(isCoTravel ? '基带相位 Φ(Ω) = ½β₂Ω²z（已消去 β₀z 与 β₁Ωz）' : '相位谱 Φ(ω)：正负频共轭对称 Φ(−ω) = −Φ(+ω)', padL + 8, botY1 + 14);
+ ctx.fillStyle = '#475569'; ctx.textAlign = 'center'; ctx.fillText(isCoTravel ? '随动基带频偏 Ω = ω − ω₀' : '角频率 ω (rad/ps)', padL + plotW * 0.5, height - 6); ctx.textAlign = 'left';
+ }
+
+ var s4Temp = { view: 'all', w0: 7.50, t0: 1.35, chirp: 0.0 };
+ function drawStage4Temp() {
+ var info = prepRefCV('canvas-s4-temp', 305); if (!info) return;
+ var ctx = info.ctx, width = info.width, height = info.height; ctx.clearRect(0, 0, width, height);
+ var padL = 46, padR = 18, plotW = Math.max(120, width - padL - padR), tMax = 4.5;
+ var panels = s4Temp.view === 'all' ? [{ key: 'lab', title: '1. 实验室时域实场 E(t)', y0: 12, h: 86 }, { key: 'analytic', title: '2. 单边带解析信号 E₊(t)（实部/虚部）', y0: 110, h: 86 }, { key: 'env', title: '3. 去载波复包络 A(z,τ) 与啁啾相位 φ(τ)', y0: 208, h: 86 }] : [{ key: s4Temp.view, title: '视图：' + s4Temp.view, y0: 18, h: height - 38 }];
+ panels.forEach(function(p) {
+ ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(padL, p.y0, plotW, p.h);
+ var midY = p.y0 + p.h * 0.54, ampScale = p.h * 0.36;
+ ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
+ ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.8; ctx.beginPath();
+ for (var i = 0; i <= 260; i++) { var tau = -tMax + (2 * tMax * i) / 260, env = 1.0 / Math.cosh(tau / s4Temp.t0), py = midY - env * ampScale; i === 0 ? ctx.moveTo(padL + (i / 260) * plotW, py) : ctx.lineTo(padL + (i / 260) * plotW, py); }
+ ctx.stroke();
+ if (p.key === 'lab' || p.key === 'analytic') {
+ ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.6; ctx.beginPath();
+ for (var j = 0; j <= 320; j++) { var tau2 = -tMax + (2 * tMax * j) / 320, env2 = 1.0 / Math.cosh(tau2 / s4Temp.t0), phi = -0.5 * s4Temp.chirp * Math.pow(tau2 / s4Temp.t0, 2), val = env2 * Math.cos(s4Temp.w0 * tau2 - s1.phaseTime * 0.6 - phi), py2 = midY - val * ampScale; j === 0 ? ctx.moveTo(padL + (j / 320) * plotW, py2) : ctx.lineTo(padL + (j / 320) * plotW, py2); }
+ ctx.stroke();
+ if (p.key === 'analytic') {
+ ctx.strokeStyle = 'rgba(225, 29, 72, 0.72)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.4; ctx.beginPath();
+ for (var k = 0; k <= 320; k++) { var tau3 = -tMax + (2 * tMax * k) / 320, env3 = 1.0 / Math.cosh(tau3 / s4Temp.t0), phi3 = -0.5 * s4Temp.chirp * Math.pow(tau3 / s4Temp.t0, 2), val3 = -env3 * Math.sin(s4Temp.w0 * tau3 - s1.phaseTime * 0.6 - phi3), py3 = midY - val3 * ampScale; k === 0 ? ctx.moveTo(padL + (k / 320) * plotW, py3) : ctx.lineTo(padL + (k / 320) * plotW, py3); }
+ ctx.stroke(); ctx.setLineDash([]);
+ }
+ } else if (p.key === 'env') {
+ ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.8; ctx.beginPath();
+ for (var m = 0; m <= 260; m++) { var taum = -tMax + (2 * tMax * m) / 260, phim = -0.5 * s4Temp.chirp * Math.pow(taum / s4Temp.t0, 2), pym = Math.max(p.y0 + 16, Math.min(p.y0 + p.h - 6, midY - phim * (ampScale * 0.35))); m === 0 ? ctx.moveTo(padL + (m / 260) * plotW, pym) : ctx.lineTo(padL + (m / 260) * plotW, pym); }
+ ctx.stroke();
+ }
+ ctx.font = '700 10px monospace'; ctx.fillStyle = '#0f172a'; ctx.fillText(p.title, padL + 8, p.y0 + 13);
+ });
+ }
+
+ var s4Frame = { frame: 'lab', playing: true, sgnB2: -1, solitonN: 1.00, d3: 0.0, ss: 0.0, raman: 0.0, xi: 0.0 };
+ var s4ZSlider = document.getElementById('s4-z-slider'), s4ZVal = document.getElementById('s4-z-val'), s4SolitonReadout = document.getElementById('s4-soliton-readout');
+ var SSFM_N = 512;
+ function fftRadix2(re, im, invert) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { var tr = re[i]; re[i] = re[j]; re[j] = tr; var ti = im[i]; im[i] = im[j]; im[j] = ti; } }
+ for (var len = 2; len <= n; len <<= 1) {
+ var ang = ((2 * Math.PI) / len) * (invert ? 1 : -1), wLenRe = Math.cos(ang), wLenIm = Math.sin(ang);
+ for (var i0 = 0; i0 < n; i0 += len) {
+ var wRe = 1.0, wIm = 0.0, half = len >> 1;
+ for (var k = 0; k < half; k++) {
+ var uRe = re[i0 + k], uIm = im[i0 + k], vRe = re[i0 + k + half] * wRe - im[i0 + k + half] * wIm, vIm = re[i0 + k + half] * wIm + im[i0 + k + half] * wRe;
+ re[i0 + k] = uRe + vRe; im[i0 + k] = uIm + vIm; re[i0 + k + half] = uRe - vRe; im[i0 + k + half] = uIm - vIm;
+ var nextWRe = wRe * wLenRe - wIm * wLenIm; wIm = wRe * wLenIm + wIm * wLenRe; wRe = nextWRe;
+ }
+ }
+ }
+ if (invert) { for (var q = 0; q < n; q++) { re[q] /= n; im[q] /= n; } }
+ }
+ var ssfmCache = { key: '', steps: 160, xiMax: 3.20, tSpanNorm: 40.0, profiles: [] };
+ function getSSFMProfile(xiTarget) {
+ var sgnB2 = s4Frame.sgnB2, N_val = s4Frame.solitonN, N2 = N_val * N_val, d3 = s4Frame.d3, ss = s4Frame.ss, raman = s4Frame.raman;
+ var estShift = 3.5 * (Math.abs(d3) + raman * Math.max(1.0, N2)) * ssfmCache.xiMax;
+ var estBroaden = sgnB2 > 0 ? (1.0 + 3.4 * ssfmCache.xiMax) : 1.0;
+ var tSpanNorm = Math.max(36.0, Math.min(96.0, 22.0 * estBroaden + 2.6 * estShift));
+ var key = sgnB2 + '_' + N_val.toFixed(3) + '_' + d3.toFixed(3) + '_' + ss.toFixed(3) + '_' + raman.toFixed(3);
+ if (ssfmCache.key !== key) {
+ ssfmCache.key = key; ssfmCache.tSpanNorm = tSpanNorm;
+ var nSteps = ssfmCache.steps, dXi = ssfmCache.xiMax / nSteps, dT = tSpanNorm / SSFM_N;
+ var re = new Float64Array(SSFM_N), im = new Float64Array(SSFM_N), initProfile = new Float64Array(SSFM_N), omega = new Float64Array(SSFM_N);
+ for (var i = 0; i < SSFM_N; i++) {
+ var T = -tSpanNorm / 2 + i * dT, sech = Math.abs(T) > 20 ? 0.0 : 1.0 / Math.cosh(T);
+ re[i] = sech; im[i] = 0.0; initProfile[i] = sech * sech;
+ var k = i < SSFM_N / 2 ? i : i - SSFM_N; omega[i] = (2 * Math.PI * k) / tSpanNorm;
+ }
+ ssfmCache.profiles = new Array(nSteps + 1); ssfmCache.profiles[0] = initProfile;
+ var linRe = new Float64Array(SSFM_N), linIm = new Float64Array(SSFM_N);
+ for (var j = 0; j < SSFM_N; j++) { var om = omega[j], ph = (0.5 * sgnB2 * om * om + d3 * om * om * om) * (0.5 * dXi); linRe[j] = Math.cos(ph); linIm[j] = Math.sin(ph); }
+ var pwr = new Float64Array(SSFM_N), dpwr = new Float64Array(SSFM_N), nlRe = new Float64Array(SSFM_N), nlIm = new Float64Array(SSFM_N), dNlRe = new Float64Array(SSFM_N), dNlIm = new Float64Array(SSFM_N);
+ function evalNL(uRe, uIm, outRe, outIm) {
+ for (var a = 0; a < SSFM_N; a++) pwr[a] = uRe[a] * uRe[a] + uIm[a] * uIm[a];
+ for (var b = 0; b < SSFM_N; b++) { var ip = (b + 1) % SSFM_N, im1 = (b - 1 + SSFM_N) % SSFM_N; dpwr[b] = (pwr[ip] - pwr[im1]) / (2 * dT); var effP = pwr[b] - raman * dpwr[b]; nlRe[b] = uRe[b] * effP; nlIm[b] = uIm[b] * effP; }
+ if (ss > 1e-6) {
+ for (var c = 0; c < SSFM_N; c++) { var ip2 = (c + 1) % SSFM_N, im2 = (c - 1 + SSFM_N) % SSFM_N; dNlRe[c] = (nlRe[ip2] - nlRe[im2]) / (2 * dT); dNlIm[c] = (nlIm[ip2] - nlIm[im2]) / (2 * dT); outRe[c] = N2 * (-nlIm[c] - ss * dNlRe[c]); outIm[c] = N2 * (nlRe[c] - ss * dNlIm[c]); }
+ } else {
+ for (var d = 0; d < SSFM_N; d++) { outRe[d] = -N2 * nlIm[d]; outIm[d] = N2 * nlRe[d]; }
+ }
+ }
+ var k1Re = new Float64Array(SSFM_N), k1Im = new Float64Array(SSFM_N), k2Re = new Float64Array(SSFM_N), k2Im = new Float64Array(SSFM_N), midRe = new Float64Array(SSFM_N), midIm = new Float64Array(SSFM_N);
+ for (var st = 1; st <= nSteps; st++) {
+ fftRadix2(re, im, false);
+ for (var x = 0; x < SSFM_N; x++) { var nr = re[x] * linRe[x] - im[x] * linIm[x], ni = re[x] * linIm[x] + im[x] * linRe[x]; re[x] = nr; im[x] = ni; }
+ fftRadix2(re, im, true);
+ evalNL(re, im, k1Re, k1Im);
+ for (var y = 0; y < SSFM_N; y++) { midRe[y] = re[y] + 0.5 * dXi * k1Re[y]; midIm[y] = im[y] + 0.5 * dXi * k1Im[y]; }
+ evalNL(midRe, midIm, k2Re, k2Im);
+ for (var z = 0; z < SSFM_N; z++) { re[z] += dXi * k2Re[z]; im[z] += dXi * k2Im[z]; }
+ fftRadix2(re, im, false);
+ for (var u = 0; u < SSFM_N; u++) { var nr2 = re[u] * linRe[u] - im[u] * linIm[u], ni2 = re[u] * linIm[u] + im[u] * linRe[u]; re[u] = nr2; im[u] = ni2; }
+ fftRadix2(re, im, true);
+ var snap = new Float64Array(SSFM_N);
+ for (var v = 0; v < SSFM_N; v++) snap[v] = re[v] * re[v] + im[v] * im[v];
+ ssfmCache.profiles[st] = snap;
+ }
+ }
+ var idxF = Math.max(0, Math.min(ssfmCache.steps, (xiTarget / ssfmCache.xiMax) * ssfmCache.steps)), i0 = Math.floor(idxF), i1 = Math.min(ssfmCache.steps, i0 + 1), al = idxF - i0;
+ var p0 = ssfmCache.profiles[i0], p1 = ssfmCache.profiles[i1], out = new Float64Array(SSFM_N);
+ for (var w = 0; w < SSFM_N; w++) out[w] = p0[w] * (1 - al) + p1[w] * al;
+ return { init: ssfmCache.profiles[0], current: out, tSpanNorm: ssfmCache.tSpanNorm };
+ }
+
+ function updSolReadout() {
+ if (!s4SolitonReadout) return;
+ var sgnB2 = s4Frame.sgnB2, xi = s4Frame.xi, solitonN = s4Frame.solitonN;
+ var eqTxt = sgnB2 < 0 ? '反常色散（$\\operatorname{sgn}(\\beta_2)=-1$）下色散与 SPM 符号相反，可在 $N = ' + solitonN.toFixed(2) + '$ 时形成孤子平衡（完整孤子周期 $\\xi = \\pi \\approx 3.14$）。' : '正常色散（$\\operatorname{sgn}(\\beta_2)=+1$）下色散与 SPM 同号，脉冲加速展宽并发生光波分裂。';
+ var ho = [];
+ if (Math.abs(s4Frame.d3) > 0.005) ho.push('TOD $\\delta_3=' + s4Frame.d3.toFixed(2) + '$');
+ if (s4Frame.ss > 0.005) ho.push('自陡峭 $s=' + s4Frame.ss.toFixed(2) + '$');
+ if (s4Frame.raman > 0.005) ho.push('拉曼 $\\tau_R=' + s4Frame.raman.toFixed(2) + '$');
+ s4SolitonReadout.innerHTML = '<strong>归一化 GNLSE 校验：</strong>' + eqTxt + ' 当前 $\\xi = z/L_D = ' + xi.toFixed(2) + '$。' + (ho.length ? (' 已激活高阶项：' + ho.join('，') + '。') : '');
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([s4SolitonReadout]).catch(function() {});
+ }
+
+ function drawStage4Frame() {
+ var info = prepRefCV('canvas-s4-frame', 305); if (!info) return;
+ var ctx = info.ctx, width = info.width, height = info.height; ctx.clearRect(0, 0, width, height);
+ var sgnB2 = s4Frame.sgnB2, xi = s4Frame.xi, solitonN = s4Frame.solitonN;
+ var prof = getSSFMProfile(xi), init = prof.init, current = prof.current, tSpanNorm = prof.tSpanNorm;
+ var padL = 48, padR = 20, plotW = Math.max(120, width - padL - padR), baseY = height * 0.80, peakH = (baseY - 36) / 3.9;
+ ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(padL, 28, plotW, baseY - 28);
+ var walkShift = s4Frame.frame === 'lab' ? 1.15 * xi : 0.0, dTGrid = tSpanNorm / SSFM_N, minT = -4.5, maxT = 4.5;
+ for (var i = 0; i < SSFM_N; i++) {
+ if (current[i] > 0.015) { var Tv = -tSpanNorm / 2 + i * dTGrid + walkShift; if (Tv < minT) minT = Tv; if (Tv > maxT) maxT = Tv; }
+ }
+ var maxLabWalk = s4Frame.frame === 'lab' ? 1.15 * Math.PI + 4.5 : 4.5;
+ var viewMinT = Math.min(-5.5, minT - 1.8), viewMaxT = Math.max(maxLabWalk, maxT + 2.2), viewSpanT = viewMaxT - viewMinT;
+ function sampleP(arr, TVal) { var idxF = (TVal + tSpanNorm / 2) / dTGrid; if (idxF <= 0 || idxF >= SSFM_N - 1) return 0.0; var i0 = Math.floor(idxF), f = idxF - i0; return arr[i0] * (1 - f) + arr[i0 + 1] * f; }
+ ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.beginPath();
+ for (var j = 0; j <= 260; j++) { var T = viewMinT + (viewSpanT * j) / 260, py = baseY - sampleP(init, T) * peakH; j === 0 ? ctx.moveTo(padL + (j / 260) * plotW, py) : ctx.lineTo(padL + (j / 260) * plotW, py); }
+ ctx.stroke(); ctx.setLineDash([]);
+ var isFund = sgnB2 < 0 && Math.abs(solitonN - 1.0) < 0.08, isBreath = sgnB2 < 0 && solitonN >= 1.5;
+ ctx.strokeStyle = isFund ? '#059669' : isBreath ? '#d97706' : '#7c3aed'; ctx.lineWidth = 2.5; ctx.beginPath(); var peakNow = 0;
+ for (var k = 0; k <= 280; k++) {
+ var Tk = viewMinT + (viewSpanT * k) / 280, pOut = sampleP(current, Tk - walkShift);
+ if (pOut > peakNow) peakNow = pOut;
+ var py2 = baseY - Math.min(3.85, pOut) * peakH;
+ k === 0 ? ctx.moveTo(padL + (k / 280) * plotW, py2) : ctx.lineTo(padL + (k / 280) * plotW, py2);
+ }
+ ctx.stroke();
+ ctx.font = '700 10.5px monospace'; ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a';
+ ctx.fillText((s4Frame.frame === 'lab' ? '实验室系' : '随动坐标') + ' | sgn(β₂)=' + (sgnB2 > 0 ? '+1' : '-1') + ' | N=' + solitonN.toFixed(2) + ' | ξ=z/L_D=' + xi.toFixed(2) + '/π | 峰值|U|²=' + peakNow.toFixed(2), padL + 10, 44);
+ ctx.fillStyle = '#475569'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+ ctx.fillText(viewMinT.toFixed(1), padL + 14, baseY + 14); ctx.fillText(((viewMinT + viewMaxT) * 0.5).toFixed(1), padL + plotW * 0.5, baseY + 14); ctx.fillText(viewMaxT.toFixed(1), padL + plotW - 14, baseY + 14);
+ ctx.fillText(s4Frame.frame === 'lab' ? '归一化实验室时间 T_lab = (t − β₁z)/T₀ + β₁′ξ' : '归一化随动时间 T = τ / T₀ = (t − β₁z)/T₀', padL + plotW / 2, height - 6);
+ }
+
+ function onB(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+ function onS(id, vId, fmt, fn) { var el = document.getElementById(id), vl = document.getElementById(vId); if (!el) return; el.addEventListener('input', function() { var num = parseFloat(el.value); if (vl) vl.textContent = fmt(num); fn(num); }); }
+
+ function syncS1Sl() {
+ var rSl = document.getElementById('s1-ratio-slider'), rVl = document.getElementById('s1-ratio-val'), pSl = document.getElementById('s1-dphi-slider'), pVl = document.getElementById('s1-dphi-val');
+ if (rSl) rSl.value = s1.ratio.toFixed(2); if (rVl) rVl.textContent = s1.ratio.toFixed(2);
+ if (pSl) pSl.value = s1.dphi.toFixed(2); if (pVl) pVl.textContent = s1.dphi.toFixed(2);
+ updS1Sum(); drawStage1();
+ }
+ onB('s1-pol-linear', function() { s1.ratio = 0.0; s1.dphi = 0.0; syncS1Sl(); });
+ onB('s1-pol-circ', function() { s1.ratio = 1.0; s1.dphi = 0.5; syncS1Sl(); });
+ onB('s1-pol-ellip', function() { s1.ratio = 0.55; s1.dphi = 0.35; syncS1Sl(); });
+ onB('s1-toggle-h', function() { s1.showH = !s1.showH; drawStage1(); });
+ onB('s1-play-btn', function() { s1.playing = !s1.playing; var b = document.getElementById('s1-play-btn'); if (b) b.textContent = s1.playing ? '暂停' : '继续'; });
+ onB('s1-reset-view', function() { s1.yaw = -0.66; s1.pitch = 0.42; updS1Badge(); drawStage1(); });
+ onS('s1-ratio-slider', 's1-ratio-val', function(v) { return v.toFixed(2); }, function(v) { s1.ratio = v; updS1Sum(); drawStage1(); });
+ onS('s1-dphi-slider', 's1-dphi-val', function(v) { return v.toFixed(2); }, function(v) { s1.dphi = v; updS1Sum(); drawStage1(); });
+ onS('s1-k-slider', 's1-k-val', function(v) { return v.toFixed(2); }, function(v) { s1.k = v; drawStage1(); });
+ onS('s1-w-slider', 's1-w-val', function(v) { return v.toFixed(2); }, function(v) { s1.w = v; drawStage1(); });
+
+ onB('s3-wg-fiber', function() {
+ s3.wgType = 'fiber'; s3.w0 = 1.50;
+ var sl = document.getElementById('s3-w0-slider'), vl = document.getElementById('s3-w0-val');
+ if (sl) sl.value = '1.50'; if (vl) vl.textContent = '1.50';
+ setActiveClass(document.getElementById('s3-wg-fiber'), 'act-violet', true);
+ setActiveClass(document.getElementById('s3-wg-si3n4'), 'act-violet', false);
+ drawStage3();
+ });
+ onB('s3-wg-si3n4', function() {
+ s3.wgType = 'si3n4'; s3.w0 = 0.65;
+ var sl = document.getElementById('s3-w0-slider'), vl = document.getElementById('s3-w0-val');
+ if (sl) sl.value = '0.65'; if (vl) vl.textContent = '0.65';
+ setActiveClass(document.getElementById('s3-wg-si3n4'), 'act-violet', true);
+ setActiveClass(document.getElementById('s3-wg-fiber'), 'act-violet', false);
+ drawStage3();
+ });
+ onB('s3-reset-view', function() { s3.yaw = -0.59; s3.pitch = 0.38; updS3Badge(); drawStage3(); });
+ onS('s3-w0-slider', 's3-w0-val', function(v) { return v.toFixed(2); }, function(v) { s3.w0 = v; drawStage3(); });
+ onS('s3-dw-slider', 's3-dw-val', function(v) { return v.toFixed(2); }, function(v) { s3.dw = v; drawStage3(); });
+ onS('s3-nl-slider', 's3-nl-val', function(v) { return v.toFixed(2); }, function(v) { s3.nl = v; drawStage3(); });
+
+ if (s1Cv) {
+ s1Cv.addEventListener('mousedown', function(e) { s1.drag = true; s1.lx = e.clientX; s1.ly = e.clientY; });
+ s1Cv.addEventListener('touchstart', function(e) { if (e.touches.length === 1) { s1.drag = true; s1.lx = e.touches[0].clientX; s1.ly = e.touches[0].clientY; } }, { passive: true });
+ }
+ if (s3Cv) {
+ s3Cv.addEventListener('mousedown', function(e) { s3.drag = true; s3.lx = e.clientX; s3.ly = e.clientY; });
+ s3Cv.addEventListener('touchstart', function(e) { if (e.touches.length === 1) { s3.drag = true; s3.lx = e.touches[0].clientX; s3.ly = e.touches[0].clientY; } }, { passive: true });
+ }
+ window.addEventListener('mousemove', function(e) {
+ if (s1.drag) { s1.yaw += (e.clientX - s1.lx) * 0.009; s1.pitch = Math.max(-1.35, Math.min(1.35, s1.pitch + (e.clientY - s1.ly) * 0.009)); s1.lx = e.clientX; s1.ly = e.clientY; updS1Badge(); drawStage1(); }
+ if (s3.drag) { s3.yaw += (e.clientX - s3.lx) * 0.009; s3.pitch = Math.max(-1.35, Math.min(1.35, s3.pitch + (e.clientY - s3.ly) * 0.009)); s3.lx = e.clientX; s3.ly = e.clientY; updS3Badge(); drawStage3(); }
+ });
+ window.addEventListener('touchmove', function(e) {
+ if (e.touches.length !== 1) return; var tx = e.touches[0].clientX, ty = e.touches[0].clientY;
+ if (s1.drag) { s1.yaw += (tx - s1.lx) * 0.009; s1.pitch = Math.max(-1.35, Math.min(1.35, s1.pitch + (ty - s1.ly) * 0.009)); s1.lx = tx; s1.ly = ty; updS1Badge(); drawStage1(); }
+ if (s3.drag) { s3.yaw += (tx - s3.lx) * 0.009; s3.pitch = Math.max(-1.35, Math.min(1.35, s3.pitch + (ty - s3.ly) * 0.009)); s3.lx = tx; s3.ly = ty; updS3Badge(); drawStage3(); }
+ }, { passive: true });
+ window.addEventListener('mouseup', function() { s1.drag = false; s3.drag = false; });
+ window.addEventListener('touchend', function() { s1.drag = false; s3.drag = false; });
+
+ function setSpecFrame(fr) {
+ s4Spec.frame = fr;
+ ['s4-spec-lab', 's4-spec-ssb', 's4-spec-cotravel'].forEach(function(id) { setActiveClass(document.getElementById(id), 'act-amber', false); });
+ if (fr === 'lab') setActiveClass(document.getElementById('s4-spec-lab'), 'act-amber', true);
+ if (fr === 'ssb') setActiveClass(document.getElementById('s4-spec-ssb'), 'act-amber', true);
+ if (fr === 'cotravel') setActiveClass(document.getElementById('s4-spec-cotravel'), 'act-amber', true);
+ drawStage4Spec();
+ }
+ onB('s4-spec-lab', function() { setSpecFrame('lab'); }); onB('s4-spec-ssb', function() { setSpecFrame('ssb'); }); onB('s4-spec-cotravel', function() { setSpecFrame('cotravel'); });
+ onS('s4-zspec-slider', 's4-zspec-val', function(v) { return v.toFixed(2); }, function(v) { s4Spec.z = v; drawStage4Spec(); });
+ onS('s4-b0-slider', 's4-b0-val', function(v) { return v.toFixed(2); }, function(v) { s4Spec.b0 = v; drawStage4Spec(); });
+ onS('s4-b1-slider', 's4-b1-val', function(v) { return v.toFixed(2); }, function(v) { s4Spec.b1 = v; drawStage4Spec(); });
+ onS('s4-b2spec-slider', 's4-b2spec-val', function(v) { return v.toFixed(2); }, function(v) { s4Spec.b2 = v; drawStage4Spec(); });
+
+ function setTempView(tv) {
+ s4Temp.view = tv;
+ ['s4-temp-all', 's4-temp-lab', 's4-temp-analytic', 's4-temp-env'].forEach(function(id) { setActiveClass(document.getElementById(id), 'act-blue', false); });
+ if (tv === 'all') setActiveClass(document.getElementById('s4-temp-all'), 'act-blue', true);
+ if (tv === 'lab') setActiveClass(document.getElementById('s4-temp-lab'), 'act-blue', true);
+ if (tv === 'analytic') setActiveClass(document.getElementById('s4-temp-analytic'), 'act-blue', true);
+ if (tv === 'env') setActiveClass(document.getElementById('s4-temp-env'), 'act-blue', true);
+ drawStage4Temp();
+ }
+ onB('s4-temp-all', function() { setTempView('all'); }); onB('s4-temp-lab', function() { setTempView('lab'); }); onB('s4-temp-analytic', function() { setTempView('analytic'); }); onB('s4-temp-env', function() { setTempView('env'); });
+ onS('s4-w0-slider', 's4-w0-val', function(v) { return v.toFixed(2); }, function(v) { s4Temp.w0 = v; drawStage4Temp(); });
+ onS('s4-t0-slider', 's4-t0-val', function(v) { return v.toFixed(2); }, function(v) { s4Temp.t0 = v; drawStage4Temp(); });
+ onS('s4-chirp-slider', 's4-chirp-val', function(v) { return v.toFixed(2); }, function(v) { s4Temp.chirp = v; drawStage4Temp(); });
+
+ function syncNormCtrl() {
+ var sgnSl = document.getElementById('s4-sgnb2-slider'), sgnVl = document.getElementById('s4-sgnb2-val'), nSl = document.getElementById('s4-n-slider'), nVl = document.getElementById('s4-n-val');
+ if (sgnSl) sgnSl.value = String(s4Frame.sgnB2); if (sgnVl) sgnVl.textContent = s4Frame.sgnB2 < 0 ? '-1 (Anomalous)' : '+1 (Normal)';
+ if (nSl) nSl.value = s4Frame.solitonN.toFixed(2); if (nVl) nVl.textContent = s4Frame.solitonN.toFixed(2);
+ updSolReadout(); drawStage4Frame();
+ }
+ onB('s4-lab-btn', function() {
+ s4Frame.frame = 'lab'; s4Frame.playing = true;
+ var pb = document.getElementById('s4-frame-play-btn'); if (pb) pb.textContent = '暂停';
+ setActiveClass(document.getElementById('s4-lab-btn'), 'act-violet', true);
+ setActiveClass(document.getElementById('s4-comoving-btn'), 'act-violet', false);
+ drawStage4Frame();
+ });
+ onB('s4-comoving-btn', function() {
+ s4Frame.frame = 'comoving';
+ setActiveClass(document.getElementById('s4-comoving-btn'), 'act-violet', true);
+ setActiveClass(document.getElementById('s4-lab-btn'), 'act-violet', false);
+ drawStage4Frame();
+ });
+ onB('s4-soliton-btn', function() { s4Frame.sgnB2 = -1; s4Frame.solitonN = 1.00; syncNormCtrl(); });
+ onB('s4-soliton2-btn', function() { s4Frame.sgnB2 = -1; s4Frame.solitonN = 2.00; syncNormCtrl(); });
+ onB('s4-reset-ho-btn', function() {
+ s4Frame.d3 = 0.0; s4Frame.ss = 0.0; s4Frame.raman = 0.0;
+ ['d3', 'ss', 'ram'].forEach(function(k) { var sl = document.getElementById('s4-' + k + '-slider'), vl = document.getElementById('s4-' + k + '-val'); if (sl) sl.value = '0.00'; if (vl) vl.textContent = '0.00'; });
+ updSolReadout(); drawStage4Frame();
+ });
+ onB('s4-frame-play-btn', function() { s4Frame.playing = !s4Frame.playing; var pb = document.getElementById('s4-frame-play-btn'); if (pb) pb.textContent = s4Frame.playing ? '暂停' : '继续'; });
+ onS('s4-sgnb2-slider', 's4-sgnb2-val', function(v) { return v < 0 ? '-1 (Anomalous)' : '+1 (Normal)'; }, function(v) { s4Frame.sgnB2 = v < 0 ? -1 : 1; updSolReadout(); drawStage4Frame(); });
+ onS('s4-n-slider', 's4-n-val', function(v) { return v.toFixed(2); }, function(v) { s4Frame.solitonN = v; updSolReadout(); drawStage4Frame(); });
+ onS('s4-z-slider', 's4-z-val', function(v) { return v.toFixed(2); }, function(v) { s4Frame.xi = v; updSolReadout(); drawStage4Frame(); });
+ onS('s4-d3-slider', 's4-d3-val', function(v) { return v.toFixed(2); }, function(v) { s4Frame.d3 = v; updSolReadout(); drawStage4Frame(); });
+ onS('s4-ss-slider', 's4-ss-val', function(v) { return v.toFixed(2); }, function(v) { s4Frame.ss = v; updSolReadout(); drawStage4Frame(); });
+ onS('s4-ram-slider', 's4-ram-val', function(v) { return v.toFixed(2); }, function(v) { s4Frame.raman = v; updSolReadout(); drawStage4Frame(); });
+
+ function renderAllDeriv() { drawStage1(); drawStage3(); drawStage4Spec(); drawStage4Temp(); drawStage4Frame(); }
+
+ onTabChanged = function(tabName) {
+ if (tabName === 'simulation') {
+ if (!hasInit) { hasInit = true; window.c3Reset(true); } else renderSim();
+ } else {
+ if (isRun) window.c3ToggleRun();
+ if (tabName === 'derivation') {
+ updS1Badge(); updS1Sum(); updS3Badge(); updSolReadout(); renderAllDeriv();
+ }
+ }
+ };
+
+ var lastTs = null;
+ function mainRAF(ts) {
+ if (lastTs === null) lastTs = ts;
+ var dtSec = Math.min(0.05, (ts - lastTs) / 1000);
+ lastTs = ts;
+ if (activeTabName === 'derivation') {
+ if (s1.playing) { s1.phaseTime += s1.w * dtSec * 0.65; drawStage1(); drawStage3(); drawStage4Temp(); }
+ if (s4Frame.playing) {
+ s4Frame.xi += dtSec * 0.45;
+ if (s4Frame.xi > 3.20) s4Frame.xi = 0.0;
+ if (s4ZSlider) s4ZSlider.value = s4Frame.xi.toFixed(2);
+ if (s4ZVal) s4ZVal.textContent = s4Frame.xi.toFixed(2);
+ updSolReadout(); drawStage4Frame();
+ }
+ }
+ requestAnimationFrame(mainRAF);
+ }
+ requestAnimationFrame(mainRAF);
+
+ window.addEventListener('resize', function() {
+ if (activeTabName === 'simulation') renderSim();
+ if (activeTabName === 'derivation') renderAllDeriv();
+ });
+})();
+</script>
+</body>
+</html>

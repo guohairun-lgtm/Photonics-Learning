@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>光栅模式耦合：布拉格反射、长周期与侧向辐射 - 光子学学习</title>
+<style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.grt-sim { display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden; }
+.grt-banner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 0.55rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-purple-600);
+}
+.grt-banner-title { font-size: 13.4px; font-weight: 600; color: var(--c-purple-800); line-height: 1.4; }
+.grt-pill {
+  font-size: 10.8px; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-weight: 600;
+  padding: 2.5px 9px; border-radius: 999px;
+  background: var(--c-teal-50); color: var(--c-teal-600); border: 0.5px solid var(--c-teal-100);
+}
+.grt-pill.purple { background: var(--c-purple-50); color: var(--c-purple-800); border-color: var(--c-purple-100); }
+.grt-pill.amber { background: var(--c-amber-50); color: var(--c-amber-600); border-color: var(--c-amber-100); }
+.grt-pill.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+/* Platform Switcher Bar */
+.grt-plat-bar {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem;
+}
+@media (max-width: 640px) { .grt-plat-bar { grid-template-columns: minmax(0, 1fr); } }
+.grt-plat-btn {
+  padding: 0.55rem 0.8rem; border-radius: var(--radius); border: 1px solid var(--c-border-2);
+  background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; font-family: inherit;
+  text-align: left; transition: all 0.16s; display: flex; flex-direction: column; gap: 2px;
+}
+.grt-plat-btn:hover { border-color: var(--c-purple-400); background: var(--c-purple-50); }
+.grt-plat-btn.active {
+  border-color: var(--c-purple-600); background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+  color: var(--c-purple-800); box-shadow: 0 1px 4px rgba(83,74,183,0.12);
+}
+.grt-plat-btn .p-title { font-size: 12.2px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.grt-plat-btn .p-sub { font-size: 10.2px; color: var(--c-text-hint); line-height: 1.35; }
+.grt-plat-btn.active .p-sub { color: var(--c-purple-600); }
+
+.grt-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.48rem; }
+.grt-metric {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.45rem 0.58rem;
+}
+.grt-metric-lbl { font-size: 10.4px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grt-metric-val {
+  font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.2px; font-weight: 600;
+  color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.grt-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .grt-layout { grid-template-columns: minmax(0, 1fr); } }
+.grt-sidebar {
+  min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.68rem; display: flex; flex-direction: column; gap: 0.46rem;
+}
+.grt-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.grt-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.grt-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.grt-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.3rem; display: flex; justify-content: space-between; align-items: center; }
+.grt-regime-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.grt-dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.grt-mode-btn {
+  min-width: 0; padding: 4.5px 4px; font-size: 9.7px; border: 0.5px solid var(--c-border-2);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
+}
+.grt-mode-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.grt-mode-btn.blue.active { background: var(--c-blue-50); border-color: var(--c-blue-600); color: var(--c-blue-600); font-weight: 600; }
+.grt-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.grt-preset-btn {
+  min-width: 0; padding: 4.5px 5.5px; font-size: 9.6px; border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.grt-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.grt-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.grt-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.grt-slider-grp:last-child { margin-bottom: 0; }
+.grt-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.3px; color: var(--c-text-sec); }
+.grt-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+
+.grt-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
+.grt-eq-bar {
+  width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+  border-radius: var(--radius); padding: 0.42rem 0.66rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 10.2px; color: var(--c-purple-800); line-height: 1.5; word-break: break-word;
+}
+.grt-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .grt-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.grt-chart-card {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.grt-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 36px; justify-content: space-between; }
+.grt-chart-title { font-size: 11.3px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grt-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.5px; color: var(--c-text-hint); min-height: 18px; }
+.grt-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grt-chart-sub .btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.grt-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.grt-mini-btn { font-size: 9.3px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; }
+.grt-mini-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); font-weight: 600; }
+.grt-cv-wrap { width: 100%; height: 222px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.grt-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.grt-tip {
+  padding: 0.54rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100);
+  color: var(--c-blue-600); font-size: 11.6px; line-height: 1.6;
+}
+.grt-tip.warn { background: #fef2f2; border-color: #fecaca; color: #be123c; }
+</style>
+</head>
+<body>
+<div class="main">
+
+  <div class="section">
+    <div class="section-title"><span class="section-icon">17</span>光栅模式耦合：布拉格反射、长周期与侧向辐射</div>
+    <p class="section-desc">发展脉络与应用 → 倒格矢相位匹配统一框架 → 氮化硅集成波导机械光栅（侧壁布拉格+侧向辐射联动 / 侧壁 LPG / 上表面垂直耦合光栅）与光纤/镀膜折射率调制光栅（FBG / LPG / 含占空比、渐变梯度、随机误差与 π 相移的介质 DBR）双平台交互仿真</p>
+  </div>
+
+  <div class="tab-switch">
+    <button class="active" data-panel="principle">原理阐述</button>
+    <button data-panel="derivation">理论推导</button>
+    <button data-panel="simulation">交互仿真</button>
+  </div>
+
+  <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+  <div class="tab-panel active" id="panel-principle">
+    <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+      <div class="topic-header"><div class="topic-title">光栅模式耦合技术的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+      <div class="topic-body">
+        <p><strong>技术演进：</strong>1971–1972 年，Kogelnik 与 Shank 提出周期波导耦合波理论并实现分布反馈（DFB）激光器；1978 年，Hill 等人利用光纤光敏效应制成光纤布拉格光栅（FBG），1989 年 Meltz 发展出紫外侧写与相位掩模工艺，开启了窄带光纤滤波与色散补偿时代；1996 年，Vengsarkar 等人提出长周期光纤光栅（LPG），实现了无反射的同向纤芯-包层模式耦合；进入集成光子时代，基于氮化硅（$\text{Si}_3\text{N}_4$）与硅波导微纳刻蚀的<strong>侧壁机械波纹光栅</strong>与<strong>上表面垂直光栅耦合器</strong>将布拉格反射、模间转换与侧向/垂直辐射模式统一于片上平台，而高折射率差多层介质镀膜（标准 DBR、啁啾镜与 $\pi$ 相移 DBR 微腔）则是高反腔镜、超快色散补偿、窄带干涉滤光片与 VCSEL 谐振腔的核心元件。</p>
+        <p><strong>应用领域：</strong>广泛应用于<strong>片上外腔窄线宽激光器（$\text{Si}_3\text{N}_4$ 侧壁布拉格反射器）、片上模分复用模式转换（侧壁 LPG）、光纤-芯片垂直光互联（上表面刻蚀光栅耦合器）、分布式光纤传感（FBG）、EDFA 增益平坦滤波（LPG）以及超宽带介质镀膜反射镜、飞秒啁啾镜与 $\pi$ 相移窄带薄膜滤光片（DBR）</strong>。</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>周期扰动统一框架与两大材料实现平台</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">一维周期光栅的三大模式耦合机制与平台差异</div><span class="topic-badge badge-theory">物理图像</span></div>
+        <div class="topic-body">
+          <p>在波导或介质中引入沿传输方向周期为 $\Lambda$ 的微扰后，光栅提供的<strong>倒格矢 $K_g = \frac{2\pi}{\Lambda}$</strong>可补偿模式间的波矢失配，按动量守恒 $\beta_{\text{out}} = \beta_{\text{in}} - m K_g$ 统一为<strong>布拉格反向反射</strong>（$\lambda_B = 2n_{\text{eff}}\Lambda$）、<strong>长周期前向耦合</strong>（$\lambda_{\text{res}} = \Delta n_{\text{eff}}\Lambda$）与<strong>连续包层辐射耦合</strong>（$|\beta - mK_g| < n_{\text{cl}} k_0$）。在工程实现上，两大主流材料平台具有迥异的微扰物理与器件构型：</p>
+          <ul>
+            <li><strong>平台 A：氮化硅（$\text{Si}_3\text{N}_4$）集成波导平台（机械几何刻蚀光栅）</strong>：利用光刻与干法刻蚀在波导几何轮廓上形成周期机械结构，按刻蚀位置分为两类：
+              <ul>
+                <li><em>左右侧壁机械波纹光栅（Sidewall Corrugation，支持切趾）</em>：用于片上<strong>布拉格反射光栅</strong>（与短波侧的<strong>侧向包层辐射损耗峰</strong>天然联动，可通过高斯切趾抑制旁瓣或插入 $\pi$ 相移形成片上微腔）以及<strong>长周期模间转换光栅（LPG）</strong>（如 $\text{TE}_0 \leftrightarrow \text{TE}_1$，周期仅数十微米）。</li>
+                <li><em>上表面刻蚀垂直耦合光栅（Top-Etched Vertical Grating，一般无切趾）</em>：在波导上方刻入周期光栅槽，<strong>最深可将波导完全刻穿分割为多个独立小段（全刻蚀 $h_e/H = 1$）</strong>，用于上下双向垂直/微倾角光耦合（空气上包层与 $\text{SiO}_2$ 下衬底构成非对称双光锥）。</li>
+              </ul>
+            </li>
+            <li><strong>平台 B：光纤与多层介质镀膜平台（折射率调制光栅）</strong>：不改变外几何轮廓，而是直接通过<strong>折射率变化 $\Delta n$</strong>构建周期结构，涵盖弱折射率调制（$\Delta n \sim 10^{-4}\text{--}10^{-3}$）的<strong>光纤布拉格光栅（FBG）</strong>与<strong>光纤长周期光栅（LPG）</strong>，以及强折射率差（$\Delta n = n_H - n_L \sim 0.5\text{--}0.9$）的四分之一波长<strong>多层介质镀膜 DBR 反射镜</strong>（如 $\text{TiO}_2/\text{SiO}_2$、$\text{Ta}_2\text{O}_5/\text{SiO}_2$）；在两段对称 DBR 之间插入半波长（$\lambda_0/2$）缺陷层即构成<strong>$\pi$ 相移介质镀膜 DBR 谐振腔</strong>（薄膜法布里-珀罗窄带透射滤光片与 VCSEL 谐振腔核心结构）。</li>
+          </ul>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 256" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+              <defs>
+                <marker id="arrG-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+                <marker id="arrG-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+                <marker id="arrG-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+                <marker id="arrG-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+              </defs>
+              <text x="410" y="19" text-anchor="middle" font-size="13.2" font-weight="600" fill="#3C3489">两大材料平台的光栅结构实现：机械几何刻蚀（Si₃N₄）vs 折射率调制（光纤/介质镀膜）</text>
+
+              <rect x="16" y="34" width="254" height="152" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="143" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3C3489">A1. Si₃N₄ 左右侧壁机械光栅（俯视）</text>
+              <path d="M 38 78 L 70 78 L 70 72 L 82 72 L 82 78 L 94 78 L 94 70 L 106 70 L 106 78 L 118 78 L 118 68 L 130 68 L 130 78 L 142 78 L 142 68 L 154 68 L 154 78 L 166 78 L 166 70 L 178 70 L 178 78 L 190 78 L 190 72 L 202 72 L 202 78 L 248 78 L 248 100 L 202 100 L 202 106 L 190 106 L 190 100 L 178 100 L 178 108 L 166 108 L 166 100 L 154 100 L 154 110 L 142 110 L 142 100 L 130 100 L 130 110 L 118 110 L 118 100 L 106 100 L 106 108 L 94 108 L 94 100 L 82 100 L 82 106 L 70 106 L 70 100 L 38 100 Z" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <line x1="22" y1="86" x2="62" y2="86" stroke="#534AB7" stroke-width="2" marker-end="url(#arrG-p)"/>
+              <line x1="62" y1="95" x2="22" y2="95" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrG-r)"/>
+              <line x1="114" y1="67" x2="100" y2="54" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrG-a)"/>
+              <line x1="146" y1="111" x2="132" y2="124" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrG-a)"/>
+              <text x="143" y="140" text-anchor="middle" font-size="8.8" font-weight="600" fill="#534AB7">支持高斯切趾 / π 相移 · 布拉格+侧向辐射联动</text>
+              <text x="143" y="156" text-anchor="middle" font-size="8.4" fill="#5f5e5a">λ_B = 2n_eff Λ（窄反峰）与 λ_cut = (n_eff+n_cl)Λ</text>
+              <text x="143" y="172" text-anchor="middle" font-size="8.4" fill="#5f5e5a">长周期侧壁波纹 ⇒ 片上 TE₀↔TE₁ 模式转换</text>
+
+              <rect x="283" y="34" width="254" height="152" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="410" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#854F0B">A2. Si₃N₄ 上表面刻蚀垂直耦合（侧视）</text>
+              <rect x="300" y="58" width="220" height="32" rx="2" fill="#E6F1FB" fill-opacity="0.5"/>
+              <rect x="300" y="106" width="220" height="24" rx="2" fill="#FEF3C7" fill-opacity="0.6"/>
+              <rect x="304" y="90" width="34" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="348" y="90" width="14" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="372" y="90" width="14" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="396" y="90" width="14" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="420" y="90" width="14" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="444" y="90" width="14" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <rect x="468" y="90" width="46" height="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <line x1="292" y1="98" x2="334" y2="98" stroke="#534AB7" stroke-width="2" marker-end="url(#arrG-p)"/>
+              <line x1="380" y1="88" x2="392" y2="62" stroke="#185FA5" stroke-width="1.6" marker-end="url(#arrG-p)"/>
+              <line x1="404" y1="88" x2="416" y2="62" stroke="#185FA5" stroke-width="1.6" marker-end="url(#arrG-p)"/>
+              <line x1="428" y1="88" x2="440" y2="62" stroke="#185FA5" stroke-width="1.6" marker-end="url(#arrG-p)"/>
+              <line x1="384" y1="108" x2="393" y2="128" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrG-a)"/>
+              <line x1="408" y1="108" x2="417" y2="128" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrG-a)"/>
+              <text x="410" y="143" text-anchor="middle" font-size="8.8" font-weight="600" fill="#854F0B">波导上方刻蚀（最深可刻穿成独立小段）</text>
+              <text x="410" y="159" text-anchor="middle" font-size="8.4" fill="#5f5e5a">上下双向辐射 · 一般无切趾（均匀刻蚀）</text>
+              <text x="410" y="174" text-anchor="middle" font-size="8.4" fill="#5f5e5a">空气/SiO₂ 双光锥 · 微倾角 +10° 避二阶反射</text>
+
+              <rect x="550" y="34" width="254" height="152" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="677" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0F6E56">B. 光纤 / 介质镀膜（含 π 相移 DBR）</text>
+              <rect x="572" y="68" width="210" height="40" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+              <g>
+                <rect x="588" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+                <rect x="602" y="69" width="14" height="38" fill="#d1fae5"/>
+                <rect x="616" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+                <rect x="630" y="69" width="14" height="38" fill="#d1fae5"/>
+                <rect x="644" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+                <rect x="658" y="69" width="28" height="38" fill="#FEF3C7" stroke="#d97706" stroke-width="1"/>
+                <rect x="686" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+                <rect x="700" y="69" width="14" height="38" fill="#d1fae5"/>
+                <rect x="714" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+                <rect x="728" y="69" width="14" height="38" fill="#d1fae5"/>
+                <rect x="742" y="69" width="14" height="38" fill="#0F6E56" fill-opacity="0.72"/>
+              </g>
+              <text x="672" y="91" text-anchor="middle" font-size="7.8" font-weight="700" fill="#92400e">2L</text>
+              <line x1="558" y1="82" x2="584" y2="82" stroke="#534AB7" stroke-width="2" marker-end="url(#arrG-p)"/>
+              <line x1="584" y1="95" x2="558" y2="95" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrG-r)"/>
+              <text x="677" y="128" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0F6E56">折射率调制 Δn（光纤 FBG/LPG · 介质镀膜 DBR）</text>
+              <text x="677" y="145" text-anchor="middle" font-size="8.4" fill="#5f5e5a">占空比 / 啁啾梯度 / 随机误差 ⇒ 反射谱不对称</text>
+              <text x="677" y="162" text-anchor="middle" font-size="8.4" fill="#5f5e5a">π 相移 DBR (HL)ᵐ(LH)ᵐ：中央 2L 缺陷窄透射腔</text>
+
+              <rect x="16" y="196" width="788" height="50" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="410" y="216" text-anchor="middle" font-size="10.6" font-weight="600" fill="#3C3489">统一波矢守恒框架：β_out = β_in − m·(2π/Λ)</text>
+              <text x="410" y="234" text-anchor="middle" font-size="9.1" fill="#5f5e5a">β_out = −β_in ⇒ 布拉格反射 / DBR　｜　β_out = +β_2 ⇒ 长周期前向 LPG　｜　|β_out| &lt; n_cl k₀ ⇒ 侧向/垂直连续辐射模</text>
+            </svg>
+            <div class="diagram-caption">图 1. 氮化硅集成波导机械光栅（左右侧壁波纹、上表面全/浅刻蚀垂直耦合）与光纤/多层介质镀膜（含中央 $2L$ $\pi$ 相移 DBR）对比</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>氮化硅波导布拉格峰与侧向辐射峰的波长联动关系</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">三类 $\text{Si}_3\text{N}_4$ 波导（$1550\,\text{nm}$）布拉格峰、辐射截止边与短波透射恢复</div><span class="topic-badge badge-theory">工程定量分析</span></div>
+        <div class="topic-body">
+          <p>在 $\text{Si}_3\text{N}_4$（$n_{\text{core}}\approx 2.00$）波导左右侧壁刻蚀周期 $\Lambda_B = \lambda_B/(2n_{\text{eff}})$ 的机械波纹光栅时，一阶倒格矢在 $\lambda_B$ 处打开布拉格高反射带隙，同时在短波侧跨过无限大 $\text{SiO}_2$ 包层（$n_{\text{sub}} = 1.444$）的辐射截止波长 $\lambda_{\text{cut,max}} = (n_{\text{eff}} + n_{\text{sub}})\Lambda_B = \frac{n_{\text{eff}} + n_{\text{sub}}}{2n_{\text{eff}}}\lambda_B$ 时激发侧向辐射：</p>
+          <table class="data-table">
+            <thead><tr><th>$\text{Si}_3\text{N}_4$ 波导规格（$\lambda_B=1550\,\text{nm}$）</th><th>基模 $n_{\text{eff}}$</th><th>侧壁周期 $\Lambda_B$</th><th>$\text{SiO}_2$ 辐射截止 $\lambda_{\text{cut,max}}$</th><th>布拉格峰-截止边间距</th><th>上表面垂直耦合周期（$+10^\circ$ 空气）</th></tr></thead>
+            <tbody>
+              <tr><td><strong>厚 $\text{Si}_3\text{N}_4$</strong>（$800\times 1600\,\text{nm}$）</td><td>$1.82$</td><td>$0.426\,\mu\text{m}$</td><td>$1389.9\,\text{nm}$</td><td>$160.1\,\text{nm}$（洁净窗宽）</td><td>$0.941\,\mu\text{m}$（衬底内 $+6.9^\circ$）</td></tr>
+              <tr><td><strong>中厚 $\text{Si}_3\text{N}_4$</strong>（$350\times 1000\,\text{nm}$）</td><td>$1.65$</td><td>$0.470\,\mu\text{m}$</td><td>$1453.2\,\text{nm}$</td><td>$96.8\,\text{nm}$</td><td>$1.050\,\mu\text{m}$（衬底内 $+6.9^\circ$）</td></tr>
+              <tr><td><strong>超薄 $\text{Si}_3\text{N}_4$</strong>（$100\times 2500\,\text{nm}$）</td><td>$1.49$</td><td>$0.520\,\mu\text{m}$</td><td>$1526.1\,\text{nm}$</td><td>仅 $23.9\,\text{nm}$（紧邻短波侧）</td><td>$1.178\,\mu\text{m}$（衬底内 $+6.9^\circ$）</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><strong>横向重叠相消与辐射峰后透射恢复</strong>：跨过 $\lambda_{\text{cut,max}}$ 后，包层横向波矢 $k_\perp = k_0 n_{\text{cl}}\cos\theta$ 由 $0$ 增大，侧向辐射先随态密度攀升至最高峰；波长继续缩短后，$k_\perp$ 增大引起纤芯微扰与辐射行波在横截面上发生剧烈<strong>空间傅里叶相位相消</strong>（同时基模向芯层收缩削弱侧壁微扰），辐射损耗逐渐衰减，基模透射谱重新恢复至近 $100\%$ 完全透射。</li>
+            <li><strong>侧壁切趾 vs 上表面无切趾</strong>：侧壁布拉格/LPG 光栅常引入高斯切趾以平滑波纹包络，可将布拉格旁瓣抑制 $20\text{--}30\,\text{dB}$；而上表面垂直耦合光栅通常采用均匀深刻蚀（最深刻穿成多段分段波导）以最大化紧凑孔径内的垂直散射效率。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">3</span>多层介质镀膜 DBR 布拉格反射不对称性的三大工程成因</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">双介质厚度占空比、厚度渐变梯度（啁啾）与厚度随机误差</div><span class="topic-badge badge-theory">镀膜工程物理</span></div>
+        <div class="topic-body">
+          <p>理想四分之一波长对称镀膜 DBR（$n_H d_H = n_L d_L = \lambda_0/4$）在波数空间具有高度对称的平顶反射带与规整旁瓣。然而在实际光学镀膜设计与离子束/电子束沉积工艺中，以下三类结构偏离会显著打破布拉格反射谱的对称性：</p>
+          <ul>
+            <li><strong>① 双介质光学厚度占空比偏离（$D \ne 0.50$）</strong>：保持单周期总光程 $n_H d_H + n_L d_L = \lambda_0/2$ 不变，当高折射率层光学占空比 $D$ 偏离 $0.50$ 时，一阶基频带隙按 $\sin(\pi D)$ 收缩且两侧旁瓣呈现轻微不对称；更重要的是，半波对称性破缺会在 $\lambda_0/2$ 处激发出原本被严格禁戒的<strong>二阶（偶数阶）布拉格谐波反射峰</strong>。</li>
+            <li><strong>② 厚度渐变梯度（啁啾 DBR，$g_{\text{chirp}} \ne 0$）</strong>：令膜层设计厚度沿镀膜深度线性递增（$g_{\text{chirp}} > 0$，前薄后厚）或递减（$g_{\text{chirp}} < 0$，前厚后薄），可大幅展宽反射带隙并引入可控群延迟色散（超快啁啾镜原理）。由于短波与长波在不同深度处反射，深层反射波需多次穿越前段膜层并受空气/基底端非对称阻抗边界调制，导致反射带顶纹波、带边陡峭度及两侧旁瓣出现<strong>强烈的左右不对称</strong>，且 $g_{\text{chirp}}$ 正负号反转会使不对称方向与群延迟斜率同步反转。</li>
+            <li><strong>③ 厚度随机误差（工艺容差 $\sigma_d > 0$）</strong>：实际镀膜中每层膜厚存在随机监控偏差 $\delta d_k/d_k \sim \mathcal{N}(0, \sigma_d^2)$，破坏周期平移对称性。这会造成高反带边非对称塌陷、旁瓣镜像对称性完全丧失，强误差下带隙内部甚至出现局域散射凹陷；在<strong>$\pi$ 相移 DBR 谐振腔</strong>中，厚度随机误差还会引起中心窄带透射峰发生随机波长漂移与峰值透射率衰减。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: DERIVATION ===================== -->
+  <div class="tab-panel" id="panel-derivation">
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>周期微扰耦合模方程与 $2\times 2$ 分段传输矩阵法（TMM）</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">反向布拉格耦合、高斯切趾、$\pi$ 相移与前向 LPG 统一模型</div><span class="topic-badge badge-formula">耦合模与 TMM</span></div>
+        <div class="topic-body">
+          <p>衔接第 16 章一般模式耦合理论，无论是 $\text{Si}_3\text{N}_4$ 侧壁机械波纹（等效折射率微扰 $\Delta n_{\text{eff}} \propto \Delta W$）还是光纤紫外写入的折射率调制 $\Delta n$，其一阶傅里叶谐波 $K_g = 2\pi/\Lambda$ 驱动的<strong>反向布拉格耦合方程</strong>与<strong>分段传输矩阵</strong>为：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            \frac{\mathrm{d}A}{\mathrm{d}z} = i\hat{\sigma} A + i\kappa(z) B\; ;\qquad \frac{\mathrm{d}B}{\mathrm{d}z} = -i\kappa(z) A - i\hat{\sigma} B\; ,\qquad \hat{\sigma}(\lambda) = 2\pi n_{\text{eff}}\!\left(\frac{1}{\lambda} - \frac{1}{\lambda_B}\right) \\[6pt]
+            \begin{pmatrix}A(0) \\ B(0)\end{pmatrix} = \left(\prod_{k=1}^{M} F_k\right)\begin{pmatrix}A(L) \\ B(L)\end{pmatrix}\; ,\qquad F_k = \begin{pmatrix}\cosh(\gamma_k\Delta z) - i\frac{\hat{\sigma}}{\gamma_k}\sinh(\gamma_k\Delta z) & -i\frac{\kappa_k}{\gamma_k}\sinh(\gamma_k\Delta z) \\ +i\frac{\kappa_k}{\gamma_k}\sinh(\gamma_k\Delta z) & \cosh(\gamma_k\Delta z) + i\frac{\hat{\sigma}}{\gamma_k}\sinh(\gamma_k\Delta z)\end{pmatrix}
+            \end{gathered}$$
+            <div class="formula-label">均匀光栅（$\kappa_k = \kappa_0$）给出 $R_{\max} = \tanh^2(\kappa_0 L)$ 与带隙全宽 $\Delta\lambda_{\text{gap}} = \frac{\kappa_0\lambda_B^2}{\pi n_{\text{eff}}}$；高斯切趾取 $\kappa_k = \kappa_0 e^{-8(z_k/L - 0.5)^2}$；中心乘入 $P_\pi = \operatorname{diag}(e^{-i\pi/2}, e^{+i\pi/2})$ 即得 $\pi$ 相移谐振腔</div>
+          </div>
+          <p><strong>前向长周期光栅（LPG，支持切趾）</strong>：纤芯基模与同向高阶模/包层模满足 $\lambda_{\text{res}} = \Delta n_{\text{eff}}\Lambda$，同向微元传输矩阵 $G_k$ 与均匀解析透射谱为：</p>
+          <div class="formula-box">
+            $$G_k = \begin{pmatrix}\cos(s_k\Delta z) + i\frac{\delta}{s_k}\sin(s_k\Delta z) & i\frac{\kappa_k}{s_k}\sin(s_k\Delta z) \\ i\frac{\kappa_k}{s_k}\sin(s_k\Delta z) & \cos(s_k\Delta z) - i\frac{\delta}{s_k}\sin(s_k\Delta z)\end{pmatrix}\; ,\qquad s_k = \sqrt{\kappa_k^2 + \delta^2}$$
+            <div class="formula-label">均匀 LPG 简化为 $T_{\text{co}}(\lambda) = 1 - \frac{\kappa_0^2}{\kappa_0^2 + \delta^2}\sin^2(s_0 L)$；$\kappa_0 L = \pi/2$ 时实现 $100\%$ 临界转移，切趾可显著抑制 LPG 透射谷两侧的旁瓣</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>无限大包层侧向/上下辐射截止频率与横向重叠高频滚降</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">双光锥截止判据、布拉格-辐射联合透射谱与高斯横向相消</div><span class="topic-badge badge-sim">侧向与垂直辐射</span></div>
+        <div class="topic-body">
+          <p>设波导上包层折射率为 $n_{\text{top}}$、下衬底折射率为 $n_{\text{sub}}$（$n_{\text{top}} \le n_{\text{sub}} < n_{\text{eff}}$）。周期 $\Lambda$ 的一阶衍射纵向波矢 $k_z = \beta - K_g$ 在第 $j \in \{\text{top}, \text{sub}\}$ 侧包层中的横向波矢 $k_{\perp,j}^2 = n_j^2 k_0^2 - k_z^2 > 0$ 给出严格辐射截止窗口与斯涅尔辐射角方程：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            f_{\text{cut,min}}^{(j)} = \frac{c}{(n_{\text{eff}} + n_j)\Lambda} < f < \frac{c}{(n_{\text{eff}} - n_j)\Lambda} = f_{\text{cut,max}}^{(j)}\; ;\qquad \lambda_{\text{cut,max}}^{(j)} = (n_{\text{eff}} + n_j)\Lambda < \lambda_B \\[6pt]
+            n_{\text{top}}\sin\theta_{\text{top}}(\lambda) = n_{\text{sub}}\sin\theta_{\text{sub}}(\lambda) = n_{\text{eff}} - \frac{\lambda}{\Lambda}
+            \end{gathered}$$
+          </div>
+          <p>由 Fermi 黄金定则与横向空间傅里叶重叠积分 $\kappa_{\text{rad}}(k_{\perp,j}) \propto \mathcal{F}_x[\Delta n^2 E_0](k_{\perp,j})$，辐射衰减系数含态密度因子 $\cos\theta_j$ 与横向相位相消滚降 $\exp(-k_{\perp,j}^2 w_{\text{eff}}^2 / 2)$；联立布拉格反向反射 $R_{\text{Bragg}}(\lambda)$（或垂直二阶反射 $R_2(\lambda)$），基模总透射谱严格满足功率守恒 $R + T_0 + \eta_{\text{rad}} = 1$：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            T_0(\lambda) = \big[1 - R(\lambda)\big]\,\exp\!\Big[-2\big(\alpha_{\text{top}}(\lambda) + \alpha_{\text{sub}}(\lambda)\big)L_{\text{eff}}\Big]\; ;\qquad \eta_{\text{rad}}(\lambda) = \big[1 - R(\lambda)\big] - T_0(\lambda) \\[6pt]
+            \alpha_j(\lambda) = \begin{cases} \dfrac{\alpha_0}{2}\,\cos\theta_j(\lambda)\,\exp\!\left(-\dfrac{1}{2}k_{\perp,j}^2 w_{\text{eff}}^2\right), & f_{\text{cut,min}}^{(j)} < f < f_{\text{cut,max}}^{(j)} \\[6pt] 0, & \text{截止区（倏逝波无辐射）} \end{cases}
+            \end{gathered}$$
+            <div class="formula-label">在侧壁布拉格光栅中，宽带扫描可同屏观测长波处窄带布拉格峰 $R(\lambda)$ 与短波处先升后降、透射恢复的辐射损耗峰；在上表面深刻蚀垂直光栅中，刻蚀深度比 $h_e/H \to 1$（波导分段）使 $\alpha_0$ 显著增强</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">3</span>多层介质镀膜 DBR（含占空比、渐变梯度、随机误差与 $\pi$ 相移）的广义 Abeles 矩阵</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">非均匀膜系 Abeles 特征矩阵、布洛赫迹禁带判据、反射群延迟与 $\pi$ 相移微腔</div><span class="topic-badge badge-formula">广义介质镀膜 DBR</span></div>
+        <div class="topic-body">
+          <p>对于由高/低折射率介质（$n_H, n_L$）交替镀制的 $N$ 对非均匀多层膜系，引入<strong>高折射率层光学厚度占空比 $D \in (0, 1)$</strong>、<strong>线性厚度渐变梯度（啁啾）$g_{\text{chirp}}$</strong> 与<strong>单层高斯随机厚度误差 $\sigma_d$</strong>，第 $p$ 对（$p = 1, 2, \dots, N$）的局部设计波长与实际物理膜厚为：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            \lambda_{0,p} = \lambda_0\!\left[1 + g_{\text{chirp}}\left(\frac{p - 1}{N - 1} - \frac{1}{2}\right)\right] \\[6pt]
+            d_{H,p} = \frac{D\,\lambda_{0,p}}{2n_H}\left(1 + \sigma_d\,\xi_{H,p}\right)\; ;\qquad d_{L,p} = \frac{(1 - D)\,\lambda_{0,p}}{2n_L}\left(1 + \sigma_d\,\xi_{L,p}\right)\; ,\qquad \xi \sim \mathcal{N}(0, 1)
+            \end{gathered}$$
+            <div class="formula-label">标准四分之一波长对称膜系对应 $D = 0.50,\; g_{\text{chirp}} = 0,\; \sigma_d = 0$（即 $n_H d_H = n_L d_L = \lambda_0/4$）</div>
+          </div>
+          <p>由于折射率差 $\Delta n = n_H - n_L$ 很大，需采用严格逐层 Abeles $2\times 2$ 薄膜特征矩阵乘积求解复反射系数 $r(\lambda)$、功率反射率 $R(\lambda)$ 与<strong>反射群延迟 $\tau_g(\lambda)$</strong>：</p>
+          <div class="formula-box">
+            $$\begin{gathered}
+            M_{\text{tot}}(\lambda) = \prod_{k=1}^{2N} M_k(\phi_k)\; ,\qquad M_k(\phi_k) = \begin{pmatrix}\cos\phi_k & -\dfrac{i}{n_k}\sin\phi_k \\ -i n_k\sin\phi_k & \cos\phi_k\end{pmatrix}\; ,\qquad \phi_k = \frac{2\pi n_k d_k}{\lambda} \\[6pt]
+            r(\lambda) = \frac{n_{\text{in}}(M_{11} + M_{12}n_{\text{sub}}) - (M_{21} + M_{22}n_{\text{sub}})}{n_{\text{in}}(M_{11} + M_{12}n_{\text{sub}}) + (M_{21} + M_{22}n_{\text{sub}})}\; ;\qquad R_{\text{DBR}}(\lambda) = |r|^2\; ,\qquad \tau_g(\lambda) = -\frac{\lambda^2}{2\pi c}\frac{\mathrm{d}\arg(r)}{\mathrm{d}\lambda}
+            \end{gathered}$$
+          </div>
+          <p><strong>占空比 $D$ 与高阶谐波禁带的布洛赫迹判据</strong>：对于无啁啾、无随机误差的周期双层膜，光子禁带严格由单周期矩阵迹 $|\operatorname{Tr}(M_H M_L)| > 2$ 决定：</p>
+          <div class="formula-box">
+            $$\operatorname{Tr}(M_H M_L) = 2\cos(\phi_H + \phi_L) - \frac{(n_H - n_L)^2}{n_H n_L}\sin\phi_H\sin\phi_L\; ,\qquad \phi_H = \pi D\frac{\lambda_0}{\lambda}\; ,\quad \phi_L = \pi(1-D)\frac{\lambda_0}{\lambda}$$
+            <div class="formula-label">第 $m$ 阶谐波波长 $\lambda_m = \lambda_0/m$ 处 $\sin\phi_H\sin\phi_L = (-1)^{m-1}\sin^2(m\pi D)$：当 $D = 0.50$ 时所有偶数阶（$m=2,4,\dots$）禁带严格闭合；当 $D \ne 0.50$ 时一阶带隙按 $\sin(\pi D)$ 收缩，同时开启 $\lambda_0/2$ 二阶布拉格反射带</div>
+          </div>
+          <p><strong>$\pi$ 相移多层介质镀膜 DBR（半波长 $\lambda_0/2$ 缺陷微腔）</strong>：将 $N = 2m$ 对膜系按对称镜像排布为 $(HL)^m(LH)^m$，中央相邻两层低折射率膜合并为一层半波长间隔层 $2L$（光学厚度 $n_L d_{\text{def}} = \lambda_0/2$，引入往返 $\pi$ 相移）。在理想无误差且 $g_{\text{chirp}} = 0$ 时，中心波长处总传输矩阵退化为单位阵：</p>
+          <div class="formula-box">
+            $$M_{\text{tot}}^{(\pi)} = (M_H M_L)^m (M_L M_H)^m = (M_H M_L)^{m-1} M_H\, M_{2L}\, M_H (M_L M_H)^{m-1}\; ;\qquad M_{\text{tot}}^{(\pi)}(\lambda_0) = I$$
+            <div class="formula-label">在超宽 DBR 高反带隙正中央打开极窄的高透射谐振峰，且内部驻波场强 $|E(z)/E_{\text{in}}|^2$ 在中央 $2L$ 缺陷层处剧烈局域增强；引入随机厚度误差 $\sigma_d$ 或梯度 $g_{\text{chirp}}$ 会直接引起该透射峰的波长漂移、展宽与透射率衰减</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 3: SIMULATION ===================== -->
+  <div class="tab-panel" id="panel-simulation">
+    <div class="sim-container grt-sim">
+      <div class="grt-banner">
+        <div class="grt-banner-title">光栅模式耦合双平台交互仿真器</div>
+        <div class="grt-pill" id="grt-status-pill">氮化硅集成波导 · 侧壁布拉格 + 侧向辐射联动</div>
+      </div>
+
+      <div class="grt-plat-bar">
+        <button class="grt-plat-btn active" id="gplat-sin" onclick="grtSetPlatform('sin')">
+          <span class="p-title">平台 A：氮化硅（Si₃N₄）集成波导平台</span>
+          <span class="p-sub">左右侧壁机械光栅（布拉格+侧向辐射联动 / LPG，支持切趾）· 上表面刻蚀垂直耦合（上下辐射，无切趾）</span>
+        </button>
+        <button class="grt-plat-btn" id="gplat-index" onclick="grtSetPlatform('index')">
+          <span class="p-title">平台 B：光纤 / 多层介质镀膜平台</span>
+          <span class="p-sub">折射率调制 Δn 实现光栅：光纤 FBG / LPG · 含占空比、渐变梯度、随机误差与 π 相移的镀膜 DBR</span>
+        </button>
+      </div>
+
+      <div class="grt-metrics">
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-1">布拉格中心波长 λ_B</div><div class="grt-metric-val" id="gm-val-1">1550.6 nm</div></div>
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-2">辐射截止波长 λ_cut</div><div class="grt-metric-val" id="gm-val-2" style="color:#185FA5;">1390.5 nm</div></div>
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-3">峰-截止间距 / 角度</div><div class="grt-metric-val" id="gm-val-3" style="color:var(--c-teal-600);">160.1 nm</div></div>
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-4">峰值反射 / 耦合效率</div><div class="grt-metric-val" id="gm-val-4" style="color:var(--c-amber-600);">97.3%</div></div>
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-5">带隙宽度 / 辐射峰值</div><div class="grt-metric-val" id="gm-val-5">1.05 nm</div></div>
+        <div class="grt-metric"><div class="grt-metric-lbl" id="gm-lbl-6">当前波长 T₀ / R / η</div><div class="grt-metric-val" id="gm-val-6" style="color:var(--c-purple-800);">T₀=20%</div></div>
+      </div>
+
+      <div class="grt-layout">
+        <aside class="grt-sidebar">
+          <!-- ===== PLATFORM A: Si3N4 INTEGRATED WAVEGUIDE ===== -->
+          <div id="gside-sin">
+            <div class="grt-ctrl-sec">
+              <div class="grt-ctrl-head">Si₃N₄ 光栅器件构型</div>
+              <div class="grt-regime-grid">
+                <button class="grt-mode-btn active" id="gcase-sin_bragg" onclick="grtSetCase('sin_bragg')">侧壁布拉格<br><span style="font-size:8.2px;opacity:0.75;">+侧向辐射联动</span></button>
+                <button class="grt-mode-btn" id="gcase-sin_lpg" onclick="grtSetCase('sin_lpg')">侧壁 LPG<br><span style="font-size:8.2px;opacity:0.75;">TE₀↔TE₁ 转换</span></button>
+                <button class="grt-mode-btn" id="gcase-sin_vert" onclick="grtSetCase('sin_vert')">上表面垂直<br><span style="font-size:8.2px;opacity:0.75;">上下辐射/分段</span></button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec">
+              <div class="grt-ctrl-head">Si₃N₄ 典型工程案例</div>
+              <div class="grt-preset-grid">
+                <button class="grt-preset-btn active" id="gpre-sin_thick" onclick="grtPreset('sin_thick')">① 厚 Si₃N₄ 侧壁联动<br><span style="font-size:8.3px;opacity:0.75;">n_eff=1.82 · 间距 160nm</span></button>
+                <button class="grt-preset-btn" id="gpre-sin_thin" onclick="grtPreset('sin_thin')">② 超薄 Si₃N₄ 侧壁联动<br><span style="font-size:8.3px;opacity:0.75;">n_eff=1.49 · 仅距 24nm</span></button>
+                <button class="grt-preset-btn" id="gpre-sin_apod" onclick="grtPreset('sin_apod')">③ 侧壁高斯切趾 FBG<br><span style="font-size:8.3px;opacity:0.75;">抑制旁瓣 &gt;25 dB</span></button>
+                <button class="grt-preset-btn" id="gpre-sin_lpg_ap" onclick="grtPreset('sin_lpg_ap')">④ 侧壁切趾 LPG 转换<br><span style="font-size:8.3px;opacity:0.75;">TE₀→TE₁ · 无反射</span></button>
+                <button class="grt-preset-btn" id="gpre-sin_vert_sh" onclick="grtPreset('sin_vert_sh')">⑤ 上表面浅刻蚀耦合<br><span style="font-size:8.3px;opacity:0.75;">h_e/H=0.4 · 空气 +10°</span></button>
+                <button class="grt-preset-btn" id="gpre-sin_vert_seg" onclick="grtPreset('sin_vert_seg')">⑥ 全刻穿分段波导耦合<br><span style="font-size:8.3px;opacity:0.75;">h_e/H=1.0 · 强上下辐射</span></button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec">
+              <div class="grt-ctrl-head">Si₃N₄ 波导规格（决定 n_eff）</div>
+              <div class="grt-regime-grid">
+                <button class="grt-mode-btn blue active" id="gsin-thick" onclick="grtSetSiNThickness('thick')">厚 800nm<br><span style="font-size:8.1px;opacity:0.75;">n_eff=1.82</span></button>
+                <button class="grt-mode-btn blue" id="gsin-mid" onclick="grtSetSiNThickness('mid')">中厚 350nm<br><span style="font-size:8.1px;opacity:0.75;">n_eff=1.65</span></button>
+                <button class="grt-mode-btn blue" id="gsin-thin" onclick="grtSetSiNThickness('thin')">超薄 100nm<br><span style="font-size:8.1px;opacity:0.75;">n_eff=1.49</span></button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-sin-apod">
+              <div class="grt-ctrl-head">左右侧壁光栅切趾 / 相移</div>
+              <div class="grt-regime-grid">
+                <button class="grt-mode-btn active" id="gapod-uniform" onclick="grtSetSinApod('uniform')">均匀波纹</button>
+                <button class="grt-mode-btn" id="gapod-apodized" onclick="grtSetSinApod('apodized')">高斯切趾</button>
+                <button class="grt-mode-btn" id="gapod-dfb" onclick="grtSetSinApod('dfb')">π相移腔</button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-sin-bragg">
+              <div class="grt-ctrl-head">侧壁布拉格 + 侧向辐射参数</div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅周期 Λ (μm)</span><span class="val" id="gv-sb-lam">0.426 μm</span></div>
+                <input type="range" id="gs-sb-lam" min="0.400" max="0.550" step="0.002" value="0.426">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>侧壁波纹深度 ΔW (nm)</span><span class="val" id="gv-sb-dw" style="color:#e11d48;">80 nm</span></div>
+                <input type="range" id="gs-sb-dw" min="15" max="180" step="5" value="80">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅总长 L (mm)</span><span class="val" id="gv-sb-len">1.0 mm</span></div>
+                <input type="range" id="gs-sb-len" min="0.2" max="4.0" step="0.1" value="1.0">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>横向重叠尺度 w_eff (μm)</span><span class="val" id="gv-sb-weff" style="color:var(--c-purple-800);">0.68 μm</span></div>
+                <input type="range" id="gs-sb-weff" min="0.20" max="1.20" step="0.02" value="0.68">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>探测波长 λ (nm)</span><span class="val" id="gv-sb-wl" style="color:var(--c-teal-600);">1375 nm</span></div>
+                <input type="range" id="gs-sb-wl" min="1240" max="1620" step="1" value="1375">
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-sin-lpg" style="display:none;">
+              <div class="grt-ctrl-head">侧壁长周期光栅（TE₀↔TE₁）参数</div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>长周期 Λ (μm)</span><span class="val" id="gv-sl-lam">38.8 μm</span></div>
+                <input type="range" id="gs-sl-lam" min="20" max="100" step="0.5" value="38.8">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>模间折射率差 Δn_eff</span><span class="val" id="gv-sl-dn">0.040</span></div>
+                <input type="range" id="gs-sl-dn" min="0.015" max="0.080" step="0.002" value="0.040">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>侧壁波纹强度 κL / π</span><span class="val" id="gv-sl-kl">0.50 π</span></div>
+                <input type="range" id="gs-sl-kl" min="0.15" max="1.40" step="0.02" value="0.50">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅总长 L (mm)</span><span class="val" id="gv-sl-len">2.0 mm</span></div>
+                <input type="range" id="gs-sl-len" min="0.5" max="6.0" step="0.2" value="2.0">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>探测波长偏移 Δλ (nm)</span><span class="val" id="gv-sl-dlam" style="color:var(--c-teal-600);">0 nm</span></div>
+                <input type="range" id="gs-sl-dlam" min="-40" max="40" step="1" value="0">
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-sin-vert" style="display:none;">
+              <div class="grt-ctrl-head">上表面垂直耦合光栅（无切趾·均匀刻蚀）</div>
+              <div class="grt-dual-grid" style="margin-bottom:5px;">
+                <button class="grt-mode-btn active" id="gvclad-air" onclick="grtSetVertClad('air')">空气上包层 (1.0)</button>
+                <button class="grt-mode-btn" id="gvclad-sio2" onclick="grtSetVertClad('sio2')">SiO₂ 上包层 (1.44)</button>
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>上表面刻蚀深度比 h_e / H</span><span class="val" id="gv-sv-etch" style="color:#e11d48;">0.40 (浅刻蚀)</span></div>
+                <input type="range" id="gs-sv-etch" min="0.20" max="1.00" step="0.05" value="0.40">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅周期 Λ (μm)</span><span class="val" id="gv-sv-lam">0.941 μm</span></div>
+                <input type="range" id="gs-sv-lam" min="0.72" max="1.28" step="0.005" value="0.941">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅耦合长度 L (μm)</span><span class="val" id="gv-sv-len">80 μm</span></div>
+                <input type="range" id="gs-sv-len" min="20" max="240" step="5" value="80">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>工作波长 λ (nm)</span><span class="val" id="gv-sv-wl" style="color:var(--c-teal-600);">1550 nm</span></div>
+                <input type="range" id="gs-sv-wl" min="1440" max="1680" step="2" value="1550">
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== PLATFORM B: FIBER / DIELECTRIC THIN-FILM ===== -->
+          <div id="gside-index" style="display:none;">
+            <div class="grt-ctrl-sec">
+              <div class="grt-ctrl-head">光纤 / 镀膜折射率调制构型</div>
+              <div class="grt-regime-grid">
+                <button class="grt-mode-btn active" id="gcase-idx_fbg" onclick="grtSetCase('idx_fbg')">光纤 FBG<br><span style="font-size:8.2px;opacity:0.75;">弱 Δn 窄反</span></button>
+                <button class="grt-mode-btn" id="gcase-idx_lpg" onclick="grtSetCase('idx_lpg')">光纤 LPG<br><span style="font-size:8.2px;opacity:0.75;">纤芯→包层</span></button>
+                <button class="grt-mode-btn" id="gcase-idx_dbr" onclick="grtSetCase('idx_dbr')">镀膜 DBR<br><span style="font-size:8.2px;opacity:0.75;">标准 / π相移</span></button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec">
+              <div class="grt-ctrl-head">光纤与介质镀膜典型案例</div>
+              <div class="grt-preset-grid">
+                <button class="grt-preset-btn active" id="gpre-idx_fbg_u" onclick="grtPreset('idx_fbg_u')">① 均匀光纤 FBG<br><span style="font-size:8.3px;opacity:0.75;">Δn=2.5×10⁻⁴ · L=5mm</span></button>
+                <button class="grt-preset-btn" id="gpre-idx_fbg_dfb" onclick="grtPreset('idx_fbg_dfb')">② π 相移光纤 DFB<br><span style="font-size:8.3px;opacity:0.75;">带隙中心超窄透射峰</span></button>
+                <button class="grt-preset-btn" id="gpre-idx_lpg_c" onclick="grtPreset('idx_lpg_c')">③ 光纤 LPG 临界谷<br><span style="font-size:8.3px;opacity:0.75;">Λ=388 μm · 无反射</span></button>
+                <button class="grt-preset-btn" id="gpre-idx_dbr_ta" onclick="grtPreset('idx_dbr_ta')">④ 标准镀膜 DBR<br><span style="font-size:8.3px;opacity:0.75;">D=0.5 · 偶数阶禁带闭合</span></button>
+                <button class="grt-preset-btn" id="gpre-idx_dbr_asym" onclick="grtPreset('idx_dbr_asym')">⑤ 非对称啁啾/占空比<br><span style="font-size:8.3px;opacity:0.75;">D=0.32 · 梯度+24% 不对称</span></button>
+                <button class="grt-preset-btn" id="gpre-idx_dbr_pi" onclick="grtPreset('idx_dbr_pi')">⑥ π 相移镀膜 DBR 腔<br><span style="font-size:8.3px;opacity:0.75;">(HL)⁵(LH)⁵ · 可加随机误差</span></button>
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-idx-fbg">
+              <div class="grt-ctrl-head">光纤 FBG 折射率调制参数</div>
+              <div class="grt-regime-grid" style="margin-bottom:5px;">
+                <button class="grt-mode-btn active" id="gfbg-uniform" onclick="grtSetFbgSub('uniform')">均匀</button>
+                <button class="grt-mode-btn" id="gfbg-apodized" onclick="grtSetFbgSub('apodized')">高斯切趾</button>
+                <button class="grt-mode-btn" id="gfbg-dfb" onclick="grtSetFbgSub('dfb')">π相移DFB</button>
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>折射率调制 Δn (×10⁻⁴)</span><span class="val" id="gv-fb-dn">2.5 ×10⁻⁴</span></div>
+                <input type="range" id="gs-fb-dn" min="0.5" max="8.0" step="0.1" value="2.5">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅周期 Λ (μm)</span><span class="val" id="gv-fb-lam">0.5345 μm</span></div>
+                <input type="range" id="gs-fb-lam" min="0.5250" max="0.5450" step="0.0005" value="0.5345">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅总长 L (mm)</span><span class="val" id="gv-fb-len">5.0 mm</span></div>
+                <input type="range" id="gs-fb-len" min="1.0" max="15.0" step="0.5" value="5.0">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>探测波长偏移 Δλ (nm)</span><span class="val" id="gv-fb-dlam" style="color:var(--c-teal-600);">0.00 nm</span></div>
+                <input type="range" id="gs-fb-dlam" min="-1.20" max="1.20" step="0.02" value="0.00">
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-idx-lpg" style="display:none;">
+              <div class="grt-ctrl-head">光纤 LPG 折射率调制参数</div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>折射率调制 Δn (×10⁻⁴)</span><span class="val" id="gv-fl-dn">2.0 ×10⁻⁴</span></div>
+                <input type="range" id="gs-fl-dn" min="0.4" max="6.0" step="0.1" value="2.0">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>长周期 Λ (μm)</span><span class="val" id="gv-fl-lam">388 μm</span></div>
+                <input type="range" id="gs-fl-lam" min="220" max="580" step="4" value="388">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>光栅总长 L (mm)</span><span class="val" id="gv-fl-len">30 mm</span></div>
+                <input type="range" id="gs-fl-len" min="10" max="60" step="2" value="30">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>探测波长偏移 Δλ (nm)</span><span class="val" id="gv-fl-dlam" style="color:var(--c-teal-600);">0 nm</span></div>
+                <input type="range" id="gs-fl-dlam" min="-40" max="40" step="1" value="0">
+              </div>
+            </div>
+
+            <div class="grt-ctrl-sec" id="gctrl-idx-dbr" style="display:none;">
+              <div class="grt-ctrl-head">多层介质镀膜 DBR 参数（Abeles 矩阵）</div>
+              <div class="grt-dual-grid" style="margin-bottom:5px;">
+                <button class="grt-mode-btn active" id="gdbr-std" onclick="grtSetDbrSub('std')">标准 DBR (HL)ᴺ</button>
+                <button class="grt-mode-btn" id="gdbr-pi" onclick="grtSetDbrSub('pi')">π相移 (HL)ᵐ(LH)ᵐ</button>
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>高折射率膜 n_H</span><span class="val" id="gv-db-nh">2.15</span></div>
+                <input type="range" id="gs-db-nh" min="1.65" max="2.55" step="0.05" value="2.15">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>低折射率膜 n_L</span><span class="val" id="gv-db-nl" style="color:#185FA5;">1.45</span></div>
+                <input type="range" id="gs-db-nl" min="1.35" max="1.60" step="0.02" value="1.45">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>膜系总周期对数 N (对)</span><span class="val" id="gv-db-n" style="color:#e11d48;">8 对</span></div>
+                <input type="range" id="gs-db-n" min="4" max="16" step="2" value="8">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>高折射率层占空比 D</span><span class="val" id="gv-db-duty" style="color:var(--c-purple-800);">0.50 (λ/4)</span></div>
+                <input type="range" id="gs-db-duty" min="0.20" max="0.80" step="0.02" value="0.50">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>厚度渐变梯度 g_chirp</span><span class="val" id="gv-db-chirp" style="color:var(--c-amber-600);">0%</span></div>
+                <input type="range" id="gs-db-chirp" min="-40" max="40" step="2" value="0">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>厚度随机误差 σ_d</span><span class="val" id="gv-db-err" style="color:#dc2626;">0.0%</span></div>
+                <input type="range" id="gs-db-err" min="0.0" max="10.0" step="0.5" value="0.0">
+              </div>
+              <div class="grt-dual-grid" style="margin:4px 0 5px;">
+                <button class="grt-mode-btn" onclick="grtResampleDbrNoise()">🎲 重新抽样随机误差</button>
+                <button class="grt-mode-btn" onclick="grtResetDbrIdeal()">↺ 恢复理想对称膜系</button>
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>设计中心波长 λ₀ (nm)</span><span class="val" id="gv-db-l0">1550 nm</span></div>
+                <input type="range" id="gs-db-l0" min="1300" max="1700" step="10" value="1550">
+              </div>
+              <div class="grt-slider-grp">
+                <div class="grt-slider-row"><span>探测波长 λ (nm)</span><span class="val" id="gv-db-wl" style="color:var(--c-teal-600);">1550 nm</span></div>
+                <input type="range" id="gs-db-wl" min="700" max="2150" step="5" value="1550">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="grt-main-col">
+          <div class="grt-eq-bar" id="grt-eq-bar">Si₃N₄ 侧壁机械光栅 · λ_B = 1550.6 nm · λ_cut = 1390.5 nm · 间距 160.1 nm</div>
+
+          <div class="grt-charts-grid">
+            <div class="grt-chart-card">
+              <div class="grt-chart-head">
+                <div class="grt-chart-title" id="gt-17a"><span class="grt-badge">17A</span>光谱响应</div>
+                <div class="grt-chart-sub">
+                  <span class="leg" id="gleg-17a">青：基模透射 T₀ · 紫：反射 R · 橙：辐射 η</span>
+                  <span class="btns">
+                    <button class="grt-mini-btn active" id="gbtn-wide" onclick="grtSetZoom(false)" style="display:inline-block;">全景</button>
+                    <button class="grt-mini-btn" id="gbtn-zoom" onclick="grtSetZoom(true)" style="display:inline-block;">放大中心</button>
+                    <button class="grt-mini-btn active" id="gbtn-lin" onclick="grtSetDb(false)">线性</button>
+                    <button class="grt-mini-btn" id="gbtn-db" onclick="grtSetDb(true)">dB</button>
+                  </span>
+                </div>
+              </div>
+              <div class="grt-cv-wrap"><canvas id="gcv-spec"></canvas></div>
+            </div>
+
+            <div class="grt-chart-card">
+              <div class="grt-chart-head">
+                <div class="grt-chart-title" id="gt-17b"><span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿光栅纵向场强分布</div>
+                <div class="grt-chart-sub"><span class="leg" id="gleg-17b">青：前向基模 · 红：后向反射 · 橙：侧向辐射</span></div>
+              </div>
+              <div class="grt-cv-wrap"><canvas id="gcv-field"></canvas></div>
+            </div>
+
+            <div class="grt-chart-card">
+              <div class="grt-chart-head">
+                <div class="grt-chart-title" id="gt-17c"><span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间波矢匹配与光锥图</div>
+                <div class="grt-chart-sub"><span class="leg" id="gleg-17c">光锥圆 · 导模矢 β · 倒格矢 −K_g</span></div>
+              </div>
+              <div class="grt-cv-wrap"><canvas id="gcv-kspace"></canvas></div>
+            </div>
+
+            <div class="grt-chart-card">
+              <div class="grt-chart-head">
+                <div class="grt-chart-title" id="gt-17d"><span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>物理特征辅图</div>
+                <div class="grt-chart-sub"><span class="leg" id="gleg-17d">辐射角 / 群延迟 / 折射率剖面</span></div>
+              </div>
+              <div class="grt-cv-wrap"><canvas id="gcv-aux"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grt-tip" id="grt-tip">
+            <strong>Si₃N₄ 侧壁机械光栅（布拉格 + 侧向辐射联动）：</strong>同屏展示长波处窄带布拉格反射峰与短波处先升后降、透射恢复的侧向辐射损耗峰。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
+  <div class="ref-section">
+    <div class="ref-title">参考文献</div>
+    <ol class="ref-list">
+      <li><span class="ref-num">[1]</span>Erdogan, T. Fiber grating spectra. <em>J. Lightwave Technol.</em> <strong>15</strong>, 1277–1294 (1997).</li>
+      <li><span class="ref-num">[2]</span>Kogelnik, H. &amp; Shank, C. V. Coupled-wave theory of distributed feedback lasers. <em>J. Appl. Phys.</em> <strong>43</strong>, 2327–2335 (1972).</li>
+      <li><span class="ref-num">[3]</span>Vengsarkar, A. M. et al. Long-period fiber gratings as band-rejection filters. <em>J. Lightwave Technol.</em> <strong>14</strong>, 58–65 (1996).</li>
+      <li><span class="ref-num">[4]</span>Tamir, T. &amp; Peng, S. T. Analysis and design of grating couplers. <em>Appl. Phys.</em> <strong>14</strong>, 235–254 (1977).</li>
+      <li><span class="ref-num">[5]</span>Mizrahi, V. &amp; Sipe, J. E. Optical properties of photosensitive fiber phase gratings. <em>J. Lightwave Technol.</em> <strong>11</strong>, 1513–1517 (1993).</li>
+      <li><span class="ref-num">[6]</span>Yariv, A. &amp; Yeh, P. <em>Photonics: Optical Electronics in Modern Communications</em>, 6th ed., Ch. 12 (Oxford Univ. Press, 2007).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+  'use strict';
+
+  var C_NM_PS = 299792.458;
+  var N_SIO2 = 1.444;
+
+  var S = {
+    platform: 'sin',
+    caseId: 'sin_bragg',
+    useDb: false,
+    zoomBragg: false,
+
+    sinNeff: 1.82,
+    sinApod: 'uniform',
+    sbLam: 0.426,
+    sbDw: 80.0,
+    sbLen: 1.0,
+    sbWeff: 0.68,
+    sbWl: 1375.0,
+
+    slLam: 38.8,
+    slDn: 0.040,
+    slKlPi: 0.50,
+    slLen: 2.0,
+    slDlam: 0.0,
+
+    svNtop: 1.000,
+    svEtch: 0.40,
+    svLam: 0.941,
+    svLen: 80.0,
+    svWl: 1550.0,
+
+    fbgSub: 'uniform',
+    fbDn: 2.5,
+    fbLam: 0.5345,
+    fbLen: 5.0,
+    fbDlam: 0.0,
+
+    flDn: 2.0,
+    flLam: 388.0,
+    flLen: 30.0,
+    flDlam: 0.0,
+
+    dbSub: 'std',         // 'std' | 'pi'
+    dbNh: 2.15,
+    dbNl: 1.45,
+    dbN: 8,
+    dbDuty: 0.50,         // optical thickness duty cycle D in [0.20, 0.80]
+    dbChirp: 0.0,         // % thickness gradient in [-40, +40]
+    dbErr: 0.0,           // % random thickness std in [0, 10]
+    dbSeed: 42,
+    dbL0: 1550.0,
+    dbWl: 1550.0
+  };
+
+  var isTabActive = false;
+  var RES = null;
+
+  function mul2x2(A, B) {
+    var C = new Float64Array(8);
+    for (var r = 0; r < 2; r++) {
+      for (var c = 0; c < 2; c++) {
+        var sr = 0, si = 0;
+        for (var k = 0; k < 2; k++) {
+          var ar = A[(r * 2 + k) * 2], ai = A[(r * 2 + k) * 2 + 1];
+          var br = B[(k * 2 + c) * 2], bi = B[(k * 2 + c) * 2 + 1];
+          sr += ar * br - ai * bi;
+          si += ar * bi + ai * br;
+        }
+        C[(r * 2 + c) * 2] = sr;
+        C[(r * 2 + c) * 2 + 1] = si;
+      }
+    }
+    return C;
+  }
+
+  function cDiv(ar, ai, br, bi) {
+    var d = br * br + bi * bi + 1e-30;
+    return [(ar * br + ai * bi) / d, (ai * br - ar * bi) / d];
+  }
+
+  function evalBraggTMM(lamNm, lamBNm, nEff, kap0Mm, lenMm, subMode, needProfile) {
+    var nSec = 44, dz = lenMm / nSec;
+    var sigma = 2.0 * Math.PI * nEff * (1.0 / (lamNm * 1e-6) - 1.0 / (lamBNm * 1e-6));
+    var M = new Float64Array([1, 0, 0, 0, 0, 0, 1, 0]);
+    var secMats = needProfile ? new Array(nSec) : null;
+
+    for (var s = 0; s < nSec; s++) {
+      var zNorm = (s + 0.5) / nSec - 0.5;
+      var kap = (subMode === 'apodized') ? (kap0Mm * Math.exp(-8.0 * zNorm * zNorm)) : kap0Mm;
+      var g2 = kap * kap - sigma * sigma;
+      var ch, shG;
+      if (g2 >= 0) {
+        var g = Math.sqrt(g2);
+        ch = Math.cosh(g * dz);
+        shG = g > 1e-9 ? (Math.sinh(g * dz) / g) : dz;
+      } else {
+        var gi = Math.sqrt(-g2);
+        ch = Math.cos(gi * dz);
+        shG = gi > 1e-9 ? (Math.sin(gi * dz) / gi) : dz;
+      }
+      var F = new Float64Array([
+        ch, -sigma * shG,  0, -kap * shG,
+        0,  +kap * shG,    ch, +sigma * shG
+      ]);
+      if (subMode === 'dfb' && s === (nSec >> 1)) {
+        var Ppi = new Float64Array([0, -1, 0, 0, 0, 0, 0, 1]);
+        F = mul2x2(F, Ppi);
+      }
+      if (needProfile) secMats[s] = F;
+      M = mul2x2(F, M);
+    }
+
+    var rC = cDiv(M[4], M[5], M[0], M[1]);
+    var tC = cDiv(1, 0, M[0], M[1]);
+    var Rval = Math.min(1.0, rC[0] * rC[0] + rC[1] * rC[1]);
+    var Tval = Math.min(1.0, tC[0] * tC[0] + tC[1] * tC[1]);
+    var rAng = Math.atan2(rC[1], rC[0]);
+
+    var prof = null;
+    if (needProfile) {
+      var zArr = new Float64Array(nSec + 1), pF = new Float64Array(nSec + 1), pB = new Float64Array(nSec + 1);
+      var aR = tC[0], aI = tC[1], bR = 0.0, bI = 0.0;
+      zArr[nSec] = lenMm; pF[nSec] = aR * aR + aI * aI; pB[nSec] = 0.0;
+      for (var k = nSec - 1; k >= 0; k--) {
+        var Fm = secMats[k];
+        var naR = Fm[0] * aR - Fm[1] * aI + Fm[2] * bR - Fm[3] * bI;
+        var naI = Fm[0] * aI + Fm[1] * aR + Fm[2] * bI + Fm[3] * bR;
+        var nbR = Fm[4] * aR - Fm[5] * aI + Fm[6] * bR - Fm[7] * bI;
+        var nbI = Fm[4] * aI + Fm[5] * aR + Fm[6] * bI + Fm[7] * bR;
+        aR = naR; aI = naI; bR = nbR; bI = nbI;
+        zArr[k] = k * dz; pF[k] = aR * aR + aI * aI; pB[k] = bR * bR + bI * bI;
+      }
+      prof = { zArr: zArr, p1: pF, p2: pB };
+    }
+    return { R: Rval, T: Tval, rAng: rAng, prof: prof };
+  }
+
+  function evalLpgTMM(lamNm, lamResNm, dNeff, kap0Mm, lenMm, isApod, needProfile) {
+    var nSec = 48, dz = lenMm / nSec;
+    var delta = Math.PI * dNeff * (1.0 / (lamNm * 1e-6) - 1.0 / (lamResNm * 1e-6));
+    var a1R = 1.0, a1I = 0.0, a2R = 0.0, a2I = 0.0;
+    var zArr = needProfile ? new Float64Array(nSec + 1) : null;
+    var p1 = needProfile ? new Float64Array(nSec + 1) : null;
+    var p2 = needProfile ? new Float64Array(nSec + 1) : null;
+    if (needProfile) { zArr[0] = 0; p1[0] = 1.0; p2[0] = 0.0; }
+    var apodScale = isApod ? 1.62 : 1.0;
+
+    for (var s = 0; s < nSec; s++) {
+      var zNorm = (s + 0.5) / nSec - 0.5;
+      var kap = isApod ? (kap0Mm * apodScale * Math.exp(-8.0 * zNorm * zNorm)) : kap0Mm;
+      var sv = Math.hypot(kap, delta);
+      var cs = Math.cos(sv * dz);
+      var snS = sv > 1e-9 ? (Math.sin(sv * dz) / sv) : dz;
+      var n1R = cs * a1R - (delta * snS) * a1I - (kap * snS) * a2I;
+      var n1I = cs * a1I + (delta * snS) * a1R + (kap * snS) * a2R;
+      var n2R = -(kap * snS) * a1I + cs * a2R + (delta * snS) * a2I;
+      var n2I = +(kap * snS) * a1R + cs * a2I - (delta * snS) * a2R;
+      a1R = n1R; a1I = n1I; a2R = n2R; a2I = n2I;
+      if (needProfile) {
+        zArr[s + 1] = (s + 1) * dz;
+        p1[s + 1] = a1R * a1R + a1I * a1I;
+        p2[s + 1] = a2R * a2R + a2I * a2I;
+      }
+    }
+    var Tco = a1R * a1R + a1I * a1I, Pcl = a2R * a2R + a2I * a2I;
+    return { Tco: Tco, Pcl: Pcl, prof: needProfile ? { zArr: zArr, p1: p1, p2: p2 } : null };
+  }
+
+  function evalDualConeRad(lamNm, nEff, nTop, nSub, lamPerUm, alpha0Mm, wEffUm) {
+    var kzNorm = nEff - (lamNm * 1e-3) / lamPerUm;
+    var sinTop = kzNorm / nTop, sinSub = kzNorm / nSub;
+    var inTop = Math.abs(sinTop) < 0.9999;
+    var inSub = Math.abs(sinSub) < 0.9999;
+    var thTop = inTop ? Math.asin(sinTop) * (180.0 / Math.PI) : NaN;
+    var thSub = inSub ? Math.asin(sinSub) * (180.0 / Math.PI) : NaN;
+
+    var k0Um = (2.0 * Math.PI) / (lamNm * 1e-3);
+    var alphaTop = 0.0, alphaSub = 0.0;
+    if (inTop) {
+      var cosTop = Math.sqrt(Math.max(0.0, 1.0 - sinTop * sinTop));
+      var kpTop = k0Um * nTop * cosTop;
+      alphaTop = 0.5 * alpha0Mm * cosTop * Math.exp(-0.5 * kpTop * kpTop * wEffUm * wEffUm);
+    }
+    if (inSub) {
+      var cosSub = Math.sqrt(Math.max(0.0, 1.0 - sinSub * sinSub));
+      var kpSub = k0Um * nSub * cosSub;
+      alphaSub = 0.5 * alpha0Mm * cosSub * Math.exp(-0.5 * kpSub * kpSub * wEffUm * wEffUm);
+    }
+    var bragg2 = (inTop || inSub) ? (0.42 * Math.exp(-Math.pow(kzNorm / 0.025, 2))) : 0.0;
+    return { kzNorm: kzNorm, inTop: inTop, inSub: inSub, thTop: thTop, thSub: thSub, alphaTop: alphaTop, alphaSub: alphaSub, alphaTot: alphaTop + alphaSub, bragg2: bragg2 };
+  }
+
+  // Deterministic seeded Gaussian PRNG (Mulberry32 + Box-Muller) for DBR random thickness error
+  function makeRandNorm(seed) {
+    var a = seed >>> 0;
+    function nextU() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    return function() {
+      var u1 = Math.max(1e-7, nextU()), u2 = nextU();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    };
+  }
+
+  // Build general inhomogeneous DBR layer stack (duty cycle D, linear chirp g_chirp, random error sigma_d, optional pi-shift)
+  function buildDbrLayers(lam0Nm, nH, nL, nPairs, isPi, duty, chirpFrac, errFrac, seed) {
+    var randN = makeRandNorm(seed);
+    var nHalf = Math.max(1, nPairs >> 1);
+    var totPairs = isPi ? (2 * nHalf) : nPairs;
+    var nLyr = 2 * totPairs;
+    var lyrN = new Float64Array(nLyr), lyrD = new Float64Array(nLyr), lyrHigh = new Uint8Array(nLyr), lyrDef = new Uint8Array(nLyr);
+
+    for (var p = 0; p < totPairs; p++) {
+      var frac = totPairs > 1 ? ((p / (totPairs - 1)) - 0.5) : 0.0;
+      var lamP = lam0Nm * (1.0 + chirpFrac * frac);
+      var dH0 = (duty * lamP) / (2.0 * nH);
+      var dL0 = ((1.0 - duty) * lamP) / (2.0 * nL);
+      var dH = Math.max(8.0, dH0 * (1.0 + errFrac * randN()));
+      var dL = Math.max(8.0, dL0 * (1.0 + errFrac * randN()));
+      if (!isPi || p < nHalf) {
+        lyrN[2 * p] = nH; lyrD[2 * p] = dH; lyrHigh[2 * p] = 1;
+        lyrN[2 * p + 1] = nL; lyrD[2 * p + 1] = dL; lyrHigh[2 * p + 1] = 0;
+        if (isPi && p === nHalf - 1) lyrDef[2 * p + 1] = 1;
+      } else {
+        lyrN[2 * p] = nL; lyrD[2 * p] = dL; lyrHigh[2 * p] = 0;
+        lyrN[2 * p + 1] = nH; lyrD[2 * p + 1] = dH; lyrHigh[2 * p + 1] = 1;
+        if (p === nHalf) lyrDef[2 * p] = 1;
+      }
+    }
+    var zEdgesUm = new Float64Array(nLyr + 1);
+    zEdgesUm[0] = 0.0;
+    for (var k = 0; k < nLyr; k++) zEdgesUm[k + 1] = zEdgesUm[k] + lyrD[k] * 1e-3;
+    return { nLyr: nLyr, lyrN: lyrN, lyrD: lyrD, lyrHigh: lyrHigh, lyrDef: lyrDef, zEdgesUm: zEdgesUm, totalZUm: zEdgesUm[nLyr], zDefectUm: isPi ? zEdgesUm[2 * nHalf] : 0.0 };
+  }
+
+  // Exact Abeles 2x2 thin-film transfer matrix for general inhomogeneous DBR stack
+  function evalAbelesStack(lamNm, stack, needProfile) {
+    var nIn = 1.0, nSub = 1.45;
+    var nLyr = stack.nLyr, lyrN = stack.lyrN, lyrD = stack.lyrD;
+
+    if (!needProfile) {
+      var M = new Float64Array([1, 0, 0, 0, 0, 0, 1, 0]);
+      for (var k = 0; k < nLyr; k++) {
+        var nq = lyrN[k], phi = (2.0 * Math.PI * nq * lyrD[k]) / lamNm;
+        var cs = Math.cos(phi), sn = Math.sin(phi);
+        var Mk = new Float64Array([cs, 0, 0, -sn / nq, 0, -nq * sn, cs, 0]);
+        M = mul2x2(M, Mk);
+      }
+      var aR = M[0] + M[2] * nSub, aI = M[1] + M[3] * nSub;
+      var bR = M[4] + M[6] * nSub, bI = M[5] + M[7] * nSub;
+      var rC = cDiv(nIn * aR - bR, nIn * aI - bI, nIn * aR + bR, nIn * aI + bI);
+      var Rval = Math.min(1.0, rC[0] * rC[0] + rC[1] * rC[1]);
+      return { R: Rval, T: Math.max(0.0, 1.0 - Rval), rAng: Math.atan2(rC[1], rC[0]), prof: null };
+    }
+
+    var subStep = 4, nPts = nLyr * subStep;
+    var zArr = new Float64Array(nPts + 1), eR = new Float64Array(nPts + 1), eI = new Float64Array(nPts + 1);
+    var ER = 1.0, EI = 0.0, HR = nSub, HI = 0.0;
+    zArr[nPts] = stack.totalZUm; eR[nPts] = ER; eI[nPts] = EI;
+    for (var k2 = nLyr - 1; k2 >= 0; k2--) {
+      var nq2 = lyrN[k2], dUm = lyrD[k2] * 1e-3;
+      var dPhi = (2.0 * Math.PI * nq2 * lyrD[k2]) / (lamNm * subStep);
+      var csS = Math.cos(dPhi), snS = Math.sin(dPhi);
+      for (var ss = subStep - 1; ss >= 0; ss--) {
+        var nER = csS * ER + (snS / nq2) * HI;
+        var nEI = csS * EI - (snS / nq2) * HR;
+        var nHR = csS * HR + (nq2 * snS) * EI;
+        var nHI = csS * HI - (nq2 * snS) * ER;
+        ER = nER; EI = nEI; HR = nHR; HI = nHI;
+        var idx = k2 * subStep + ss;
+        zArr[idx] = stack.zEdgesUm[k2] + (ss / subStep) * dUm;
+        eR[idx] = ER; eI[idx] = EI;
+      }
+    }
+    var eInR = 0.5 * (ER + HR / nIn), eInI = 0.5 * (EI + HI / nIn);
+    var eRefR = 0.5 * (ER - HR / nIn), eRefI = 0.5 * (EI - HI / nIn);
+    var eInSq = eInR * eInR + eInI * eInI + 1e-30;
+    var rC2 = cDiv(eRefR, eRefI, eInR, eInI);
+    var Rval2 = Math.min(1.0, rC2[0] * rC2[0] + rC2[1] * rC2[1]);
+    var IArr = new Float64Array(nPts + 1);
+    for (var m = 0; m <= nPts; m++) IArr[m] = (eR[m] * eR[m] + eI[m] * eI[m]) / eInSq;
+    return { R: Rval2, T: Math.max(0.0, 1.0 - Rval2), rAng: Math.atan2(rC2[1], rC2[0]), prof: { zArr: zArr, p1: IArr, p2: null } };
+  }
+
+  function recompute() {
+    var M_SPEC = 360;
+
+    if (S.caseId === 'sin_bragg') {
+      var nEff = S.sinNeff;
+      var lamB = 2.0 * nEff * S.sbLam * 1e3;
+      var lamCut = (nEff + N_SIO2) * S.sbLam * 1e3;
+      var kap0 = 0.032 * S.sbDw;
+      var alpha0 = 0.075 * S.sbDw;
+      var gapNm = (kap0 * (lamB * 1e-6) * lamB) / (Math.PI * nEff);
+      var effLenScale = (S.sinApod === 'apodized') ? 0.56 : 1.0;
+
+      var lamList = [];
+      if (S.zoomBragg) {
+        var spZ = Math.max(4.0, gapNm * 6.0);
+        for (var iz = 0; iz < M_SPEC; iz++) lamList.push(lamB - 0.5 * spZ + (iz / (M_SPEC - 1)) * spZ);
+      } else {
+        var xLo = Math.min(1240, lamCut - 140), xHi = Math.max(1620, lamB + 50);
+        var bLo = lamB - Math.max(4.0, gapNm * 5.0), bHi = lamB + Math.max(4.0, gapNm * 5.0);
+        for (var i1 = 0; i1 < 180; i1++) lamList.push(xLo + (i1 / 179) * (bLo - xLo));
+        for (var i2 = 1; i2 < 140; i2++) lamList.push(bLo + (i2 / 140) * (bHi - bLo));
+        for (var i3 = 0; i3 < 50; i3++) lamList.push(bHi + (i3 / 49) * (xHi - bHi));
+      }
+      var Np = lamList.length;
+      var lamArr = new Float64Array(Np), RArr = new Float64Array(Np), TArr = new Float64Array(Np), RadArr = new Float64Array(Np), ThArr = new Float64Array(Np);
+      var rMax = 0, radMax = 0, radPkLam = lamCut - 15;
+      for (var i = 0; i < Np; i++) {
+        var lm = lamList[i]; lamArr[i] = lm;
+        var br = evalBraggTMM(lm, lamB, nEff, kap0, S.sbLen, S.sinApod, false);
+        var rd = evalDualConeRad(lm, nEff, N_SIO2, N_SIO2, S.sbLam, alpha0, S.sbWeff);
+        var radLoss = Math.exp(-2.0 * rd.alphaTot * S.sbLen * effLenScale);
+        var t0 = (1.0 - br.R) * radLoss;
+        var eta = Math.max(0.0, (1.0 - br.R) - t0);
+        RArr[i] = br.R; TArr[i] = t0; RadArr[i] = eta; ThArr[i] = rd.thSub;
+        if (br.R > rMax) rMax = br.R;
+        if (eta > radMax) { radMax = eta; radPkLam = lm; }
+      }
+
+      var curLam = S.zoomBragg ? Math.max(lamArr[0], Math.min(lamArr[Np - 1], lamB)) : S.sbWl;
+      var curBr = evalBraggTMM(curLam, lamB, nEff, kap0, S.sbLen, S.sinApod, true);
+      var curRd = evalDualConeRad(curLam, nEff, N_SIO2, N_SIO2, S.sbLam, alpha0, S.sbWeff);
+      var zP = curBr.prof.zArr, pF = new Float64Array(zP.length), pB = new Float64Array(zP.length), pRad = new Float64Array(zP.length);
+      for (var izp = 0; izp < zP.length; izp++) {
+        var att = Math.exp(-2.0 * curRd.alphaTot * zP[izp] * effLenScale);
+        pF[izp] = curBr.prof.p1[izp] * att;
+        pB[izp] = curBr.prof.p2[izp];
+        pRad[izp] = Math.max(0.0, (1.0 - curBr.R) * (1.0 - att));
+      }
+      var curT0 = (1.0 - curBr.R) * Math.exp(-2.0 * curRd.alphaTot * S.sbLen * effLenScale);
+      var curEta = Math.max(0.0, (1.0 - curBr.R) - curT0);
+
+      RES = {
+        caseId: 'sin_bragg', lamArr: lamArr, cR: RArr, cT: TArr, cRad: RadArr, auxArr: ThArr,
+        curLam: curLam, curR: curBr.R, curT: curT0, curRad: curEta,
+        lamB: lamB, lamCut: lamCut, gapNm: gapNm, rMax: rMax, radMax: radMax, radPkLam: radPkLam,
+        nEff: nEff, nCl: N_SIO2, lamPer: S.sbLam, inCone: curRd.inSub, thSub: curRd.thSub, kzNorm: curRd.kzNorm,
+        prof: { zArr: zP, p1: pF, p2: pB, p3: pRad }
+      };
+    } else if (S.caseId === 'sin_lpg') {
+      var lamRes = S.slDn * S.slLam * 1e3;
+      var kapL = (S.slKlPi * Math.PI) / S.slLen;
+      var isAp = (S.sinApod === 'apodized');
+      var spanL = 100.0;
+      var lamArrL = new Float64Array(M_SPEC), TcoArr = new Float64Array(M_SPEC), PclArr = new Float64Array(M_SPEC), etaEnv = new Float64Array(M_SPEC);
+      var maxC = 0;
+      for (var il = 0; il < M_SPEC; il++) {
+        var lmL = lamRes - 0.5 * spanL + (il / (M_SPEC - 1)) * spanL;
+        lamArrL[il] = lmL;
+        var evL = evalLpgTMM(lmL, lamRes, S.slDn, kapL, S.slLen, isAp, false);
+        TcoArr[il] = evL.Tco; PclArr[il] = evL.Pcl;
+        if (evL.Pcl > maxC) maxC = evL.Pcl;
+        var del = Math.PI * S.slDn * (1.0 / (lmL * 1e-6) - 1.0 / (lamRes * 1e-6));
+        etaEnv[il] = (kapL * kapL) / (kapL * kapL + del * del + 1e-30);
+      }
+      var curLamL = lamRes + S.slDlam;
+      var curEvL = evalLpgTMM(curLamL, lamRes, S.slDn, kapL, S.slLen, isAp, true);
+      RES = {
+        caseId: 'sin_lpg', lamArr: lamArrL, cT: TcoArr, cR: PclArr, auxArr: etaEnv,
+        curLam: curLamL, curT: curEvL.Tco, curR: curEvL.Pcl, lamRes: lamRes, maxC: maxC,
+        bwNm: 0.8 * (lamRes * 1e-6) * lamRes / (S.slDn * S.slLen),
+        nEff: S.sinNeff, dNeff: S.slDn, prof: curEvL.prof
+      };
+    } else if (S.caseId === 'sin_vert') {
+      var nEffV = S.sinNeff - 0.14 * (S.svEtch - 0.4);
+      var nTop = S.svNtop, nSub = N_SIO2;
+      var alpha0Mm = 8.0 + 48.0 * Math.pow(S.svEtch, 1.8);
+      var wEffV = 0.16;
+      var lenMm = S.svLen * 1e-3;
+      var lamMinV = 1440.0, lamMaxV = 1680.0;
+      var lamArrV = new Float64Array(M_SPEC), TArrV = new Float64Array(M_SPEC), RadArrV = new Float64Array(M_SPEC), R2ArrV = new Float64Array(M_SPEC);
+      var thTopArr = new Float64Array(M_SPEC), thSubArr = new Float64Array(M_SPEC);
+      var lamVert = nEffV * S.svLam * 1e3;
+      for (var iv = 0; iv < M_SPEC; iv++) {
+        var lmV = lamMinV + (iv / (M_SPEC - 1)) * (lamMaxV - lamMinV);
+        lamArrV[iv] = lmV;
+        var evV = evalDualConeRad(lmV, nEffV, nTop, nSub, S.svLam, alpha0Mm, wEffV);
+        thTopArr[iv] = evV.thTop; thSubArr[iv] = evV.thSub;
+        var tV = (1.0 - evV.bragg2) * Math.exp(-2.0 * evV.alphaTot * lenMm);
+        TArrV[iv] = tV; RadArrV[iv] = Math.max(0.0, (1.0 - evV.bragg2) - tV); R2ArrV[iv] = evV.bragg2;
+      }
+      var curV = evalDualConeRad(S.svWl, nEffV, nTop, nSub, S.svLam, alpha0Mm, wEffV);
+      var nZv = 100, zV = new Float64Array(nZv + 1), pWgV = new Float64Array(nZv + 1), pSubV = new Float64Array(nZv + 1), pTopV = new Float64Array(nZv + 1);
+      var fTop = curV.alphaTot > 1e-12 ? (curV.alphaTop / curV.alphaTot) : 0.0;
+      var fSub = curV.alphaTot > 1e-12 ? (curV.alphaSub / curV.alphaTot) : 0.0;
+      for (var izv = 0; izv <= nZv; izv++) {
+        var zvUm = (izv / nZv) * S.svLen;
+        zV[izv] = zvUm;
+        var remV = (1.0 - curV.bragg2) * Math.exp(-2.0 * curV.alphaTot * (zvUm * 1e-3));
+        var rTotV = Math.max(0.0, (1.0 - curV.bragg2) - remV);
+        pWgV[izv] = remV; pSubV[izv] = rTotV * fSub; pTopV[izv] = rTotV * fTop;
+      }
+      RES = {
+        caseId: 'sin_vert', lamArr: lamArrV, cT: TArrV, cRad: RadArrV, cR2: R2ArrV,
+        auxArr: thSubArr, auxTopArr: thTopArr, curLam: S.svWl,
+        curT: pWgV[nZv], curRad: pSubV[nZv] + pTopV[nZv], curR2: curV.bragg2,
+        curTopRad: pTopV[nZv], curSubRad: pSubV[nZv],
+        inTop: curV.inTop, inSub: curV.inSub, thTop: curV.thTop, thSub: curV.thSub, kzNorm: curV.kzNorm,
+        nEff: nEffV, nTop: nTop, nSub: nSub, lamVert: lamVert, alphaTotMm: curV.alphaTot,
+        prof: { zArr: zV, p1: pWgV, p2: pSubV, p3: pTopV }
+      };
+    } else if (S.caseId === 'idx_fbg') {
+      var nEffF = 1.45;
+      var lamBF = 2.0 * nEffF * S.fbLam * 1e3;
+      var kapF = (Math.PI * (S.fbDn * 1e-4) * 0.85) / (lamBF * 1e-6);
+      var spanF = 2.6;
+      var lamArrF = new Float64Array(M_SPEC), RArrF = new Float64Array(M_SPEC), TArrF = new Float64Array(M_SPEC), angArrF = new Float64Array(M_SPEC);
+      var rMaxF = 0;
+      for (var ifb = 0; ifb < M_SPEC; ifb++) {
+        var lmF = lamBF - 0.5 * spanF + (ifb / (M_SPEC - 1)) * spanF;
+        lamArrF[ifb] = lmF;
+        var resF = evalBraggTMM(lmF, lamBF, nEffF, kapF, S.fbLen, S.fbgSub, false);
+        RArrF[ifb] = resF.R; TArrF[ifb] = resF.T; angArrF[ifb] = resF.rAng;
+        if (resF.R > rMaxF) rMaxF = resF.R;
+      }
+      var tauArrF = new Float64Array(M_SPEC), dLamF = spanF / (M_SPEC - 1);
+      for (var jf = 1; jf < M_SPEC - 1; jf++) {
+        var dpF = angArrF[jf + 1] - angArrF[jf - 1];
+        while (dpF > Math.PI) dpF -= 2.0 * Math.PI;
+        while (dpF < -Math.PI) dpF += 2.0 * Math.PI;
+        tauArrF[jf] = Math.max(-40, Math.min(220, -(lamArrF[jf] * lamArrF[jf] / (2.0 * Math.PI * C_NM_PS)) * (dpF / (2.0 * dLamF))));
+      }
+      tauArrF[0] = tauArrF[1]; tauArrF[M_SPEC - 1] = tauArrF[M_SPEC - 2];
+      var curLamF = lamBF + S.fbDlam;
+      var curPtF = evalBraggTMM(curLamF, lamBF, nEffF, kapF, S.fbLen, S.fbgSub, true);
+      RES = {
+        caseId: 'idx_fbg', lamArr: lamArrF, cR: RArrF, cT: TArrF, auxArr: tauArrF,
+        curLam: curLamF, curR: curPtF.R, curT: curPtF.T, lamB: lamBF,
+        kapF: kapF, kL: kapF * S.fbLen, rMax: rMaxF,
+        gapNm: (kapF * (lamBF * 1e-6) * lamBF) / (Math.PI * nEffF),
+        nEff: nEffF, lamPer: S.fbLam, prof: curPtF.prof
+      };
+    } else if (S.caseId === 'idx_lpg') {
+      var dNeffFL = 0.0040;
+      var lamResFL = dNeffFL * S.flLam * 1e3;
+      var kapFL = (Math.PI * (S.flDn * 1e-4) * 0.13) / (lamResFL * 1e-6);
+      var spanFL = 100.0;
+      var lamArrFL = new Float64Array(M_SPEC), TcoFL = new Float64Array(M_SPEC), PclFL = new Float64Array(M_SPEC), envFL = new Float64Array(M_SPEC);
+      var maxCFL = 0;
+      for (var ifl = 0; ifl < M_SPEC; ifl++) {
+        var lmFL = lamResFL - 0.5 * spanFL + (ifl / (M_SPEC - 1)) * spanFL;
+        lamArrFL[ifl] = lmFL;
+        var evFL = evalLpgTMM(lmFL, lamResFL, dNeffFL, kapFL, S.flLen, false, false);
+        TcoFL[ifl] = evFL.Tco; PclFL[ifl] = evFL.Pcl;
+        if (evFL.Pcl > maxCFL) maxCFL = evFL.Pcl;
+        var delFL = Math.PI * dNeffFL * (1.0 / (lmFL * 1e-6) - 1.0 / (lamResFL * 1e-6));
+        envFL[ifl] = (kapFL * kapFL) / (kapFL * kapFL + delFL * delFL + 1e-30);
+      }
+      var curLamFL = lamResFL + S.flDlam;
+      var curEvFL = evalLpgTMM(curLamFL, lamResFL, dNeffFL, kapFL, S.flLen, false, true);
+      RES = {
+        caseId: 'idx_lpg', lamArr: lamArrFL, cT: TcoFL, cR: PclFL, auxArr: envFL,
+        curLam: curLamFL, curT: curEvFL.Tco, curR: curEvFL.Pcl, lamRes: lamResFL,
+        kLpi: (kapFL * S.flLen) / Math.PI, maxC: maxCFL,
+        bwNm: 0.8 * (lamResFL * 1e-6) * lamResFL / (dNeffFL * S.flLen),
+        nEff: 1.45, dNeff: dNeffFL, prof: curEvFL.prof
+      };
+    } else {
+      // General Inhomogeneous Dielectric Thin-Film DBR (Duty Cycle D + Chirp Gradient + Random Error + Pi-Shift)
+      var isPi = (S.dbSub === 'pi');
+      var stack = buildDbrLayers(S.dbL0, S.dbNh, S.dbNl, S.dbN, isPi, S.dbDuty, S.dbChirp * 0.01, S.dbErr * 0.01, S.dbSeed);
+      var stopBandIdeal = (4.0 / Math.PI) * S.dbL0 * Math.asin(Math.min(0.99, Math.abs(S.dbNh - S.dbNl) / (S.dbNh + S.dbNl))) * Math.sin(Math.PI * S.dbDuty);
+      var lamListD = [];
+      if (S.zoomBragg) {
+        var spD = isPi ? Math.max(70.0, stopBandIdeal * 0.35) : Math.max(520.0, stopBandIdeal * 1.85);
+        for (var izD = 0; izD < M_SPEC; izD++) lamListD.push(S.dbL0 - 0.5 * spD + (izD / (M_SPEC - 1)) * spD);
+      } else {
+        var lamMinD = 700.0, lamMaxD = 2150.0;
+        if (!isPi) {
+          for (var idb0 = 0; idb0 < M_SPEC; idb0++) lamListD.push(lamMinD + (idb0 / (M_SPEC - 1)) * (lamMaxD - lamMinD));
+        } else {
+          var cLo = S.dbL0 - 45.0, cHi = S.dbL0 + 45.0;
+          for (var d1 = 0; d1 < 120; d1++) lamListD.push(lamMinD + (d1 / 119) * (cLo - lamMinD));
+          for (var d2 = 1; d2 < 160; d2++) lamListD.push(cLo + (d2 / 160) * (cHi - cLo));
+          for (var d3 = 0; d3 < 100; d3++) lamListD.push(cHi + (d3 / 99) * (lamMaxD - cHi));
+        }
+      }
+      var NpD = lamListD.length;
+      var lamArrD = new Float64Array(NpD), RArrD = new Float64Array(NpD), TArrD = new Float64Array(NpD), angArrD = new Float64Array(NpD);
+      var rMax1 = 0, rMax2 = 0, tCenterPk = 0, lamCenterPk = S.dbL0, bwCnt = 0;
+      for (var idb = 0; idb < NpD; idb++) {
+        var lmD = lamListD[idb]; lamArrD[idb] = lmD;
+        var resD = evalAbelesStack(lmD, stack, false);
+        RArrD[idb] = resD.R; TArrD[idb] = resD.T; angArrD[idb] = resD.rAng;
+        if (Math.abs(lmD - S.dbL0) < 350.0 && resD.R > rMax1) rMax1 = resD.R;
+        if (Math.abs(lmD - 0.5 * S.dbL0) < 120.0 && resD.R > rMax2) rMax2 = resD.R;
+        if (Math.abs(lmD - S.dbL0) < 60.0 && resD.T > tCenterPk) { tCenterPk = resD.T; lamCenterPk = lmD; }
+        if (idb > 0 && Math.abs(lmD - S.dbL0) < 420.0 && resD.R > 0.80) bwCnt += (lmD - lamListD[idb - 1]);
+      }
+      var tauFsArr = new Float64Array(NpD);
+      for (var jt = 1; jt < NpD - 1; jt++) {
+        var dpT = angArrD[jt + 1] - angArrD[jt - 1];
+        while (dpT > Math.PI) dpT -= 2.0 * Math.PI;
+        while (dpT < -Math.PI) dpT += 2.0 * Math.PI;
+        var dLmT = Math.max(1e-4, lamArrD[jt + 1] - lamArrD[jt - 1]);
+        var tgFs = -(lamArrD[jt] * lamArrD[jt] / (2.0 * Math.PI * C_NM_PS)) * (dpT / dLmT) * 1000.0;
+        tauFsArr[jt] = Math.max(-40, Math.min(280, tgFs));
+      }
+      tauFsArr[0] = tauFsArr[1]; tauFsArr[NpD - 1] = tauFsArr[NpD - 2];
+
+      var curD = evalAbelesStack(S.dbWl, stack, true);
+      RES = {
+        caseId: 'idx_dbr', isPi: isPi, stack: stack, lamArr: lamArrD, cR: RArrD, cT: TArrD, auxArr: tauFsArr,
+        curLam: S.dbWl, curR: curD.R, curT: curD.T, rMax: rMax1, rMax2: rMax2, tCenterPk: tCenterPk, lamCenterPk: lamCenterPk,
+        stopBandNm: bwCnt > 10 ? bwCnt : stopBandIdeal,
+        dHnm: (S.dbDuty * S.dbL0) / (2.0 * S.dbNh), dLnm: ((1.0 - S.dbDuty) * S.dbL0) / (2.0 * S.dbNl),
+        prof: curD.prof
+      };
+    }
+  }
+
+  function setupCV(id) {
+    var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+    var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+    var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+    ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+    for (var i = 0; i <= 4; i++) {
+      var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2)), pad.l - 5, py + 3);
+      var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 100 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+    }
+    ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+    return { toX: toX, toY: toY, pw: pw, ph: ph };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, col, lw) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var ang = Math.atan2(y2 - y1, x2 - x1), hl = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+    ctx.closePath(); ctx.fill();
+  }
+
+  function renderAll() {
+    if (!RES || !isTabActive) return;
+    var R = RES, pad = { l: 44, r: 13, t: 10, b: 27 };
+    var pill = document.getElementById('grt-status-pill');
+    pill.classList.remove('purple', 'amber', 'red');
+    var tip = document.getElementById('grt-tip');
+    tip.classList.remove('warn');
+
+    var showZoom = (R.caseId === 'sin_bragg' || R.caseId === 'idx_dbr');
+    document.getElementById('gbtn-wide').style.display = showZoom ? 'inline-block' : 'none';
+    document.getElementById('gbtn-zoom').style.display = showZoom ? 'inline-block' : 'none';
+
+    if (R.caseId === 'sin_bragg') {
+      var apTxt = S.sinApod === 'uniform' ? '均匀' : (S.sinApod === 'apodized' ? '高斯切趾' : 'π相移');
+      pill.textContent = 'Si₃N₄ 侧壁机械光栅 · 布拉格+侧向辐射 (' + apTxt + ')';
+      var sepNm = R.lamB - R.lamCut;
+      document.getElementById('gm-lbl-1').textContent = '布拉格反射峰 λ_B';
+      document.getElementById('gm-val-1').textContent = R.lamB.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-2').textContent = 'SiO₂ 辐射截止 λ_cut';
+      document.getElementById('gm-val-2').textContent = R.lamCut.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-3').textContent = '反射峰-截止边间距';
+      document.getElementById('gm-val-3').textContent = sepNm.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-4').textContent = '布拉格峰值反射 R_max';
+      document.getElementById('gm-val-4').textContent = (R.rMax * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-5').textContent = '侧向辐射峰值位置';
+      document.getElementById('gm-val-5').textContent = R.radPkLam.toFixed(0) + 'nm (' + (R.radMax * 100).toFixed(0) + '%)';
+      document.getElementById('gm-lbl-6').textContent = '当前 λ 基模透射 T₀';
+      document.getElementById('gm-val-6').textContent = (R.curT * 100).toFixed(1) + '%';
+      document.getElementById('grt-eq-bar').textContent =
+        'Si₃N₄ 侧壁机械光栅 (n_eff=' + R.nEff.toFixed(2) + ', Λ=' + R.lamPer.toFixed(3) + ' μm, ΔW=' + S.sbDw.toFixed(0) +
+        ' nm) · λ_B=' + R.lamB.toFixed(1) + ' nm 与短波侧向辐射截止 λ_cut=' + R.lamCut.toFixed(1) + ' nm 相距 ' + sepNm.toFixed(1) + ' nm';
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>' + (S.zoomBragg ? '布拉格峰局部放大（观察切趾抑旁瓣 / π相移）' : '宽带全景：布拉格反射峰与短波侧向辐射峰联动');
+      document.getElementById('gleg-17a').textContent = '青粗：基模透射 T₀ · 紫：布拉格反射 R · 橙：侧向辐射 η_rad';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿光栅纵向场强（前向基模 / 反射 / 侧向辐射）';
+      document.getElementById('gleg-17b').textContent = '青：前向基模 |A|² · 红：后向反射 |B|² · 橙：累积侧向辐射';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间波矢匹配（布拉格反射 vs SiO₂ 包层光锥）';
+      document.getElementById('gleg-17c').textContent = '橙圆：SiO₂ 包层光锥 (1.444) · 紫：+β · 红/橙：平移波矢';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>SiO₂ 包层侧向辐射角 θ(λ) 与截止边';
+      document.getElementById('gleg-17d').textContent = '紫：侧向辐射角 θ(λ) · 红虚：辐射截止边 λ_cut';
+      tip.innerHTML = '<strong>Si₃N₄ 侧壁布拉格 + 侧向辐射联动：</strong>当前 <code>n_eff=' + R.nEff.toFixed(2) + '</code>，窄带布拉格反射峰（<code>' + R.lamB.toFixed(1) + ' nm</code>）与短波侧向辐射截止边（<code>' + R.lamCut.toFixed(1) + ' nm</code>）相距 <code>' + sepNm.toFixed(1) + ' nm</code>；跨过截止边后辐射在 <code>' + R.radPkLam.toFixed(0) + ' nm</code> 达峰，随后因横向重叠相消（<code>w_eff=' + S.sbWeff.toFixed(2) + ' μm</code>）恢复完全透射。点击图 17A 右上角 <code>放大中心</code> 与 <code>dB</code> 可精细对比高斯切趾抑制旁瓣与 π 相移透射峰！';
+    } else if (R.caseId === 'sin_lpg') {
+      pill.textContent = 'Si₃N₄ 侧壁长周期光栅 · TE₀↔TE₁ (' + (S.sinApod === 'apodized' ? '高斯切趾' : '均匀') + ')';
+      pill.classList.add('purple');
+      document.getElementById('gm-lbl-1').textContent = '谐振转换波长 λ_res';
+      document.getElementById('gm-val-1').textContent = R.lamRes.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-2').textContent = '侧壁长周期 Λ';
+      document.getElementById('gm-val-2').textContent = S.slLam.toFixed(1) + ' μm';
+      document.getElementById('gm-lbl-3').textContent = '模间折射率差 Δn_eff';
+      document.getElementById('gm-val-3').textContent = S.slDn.toFixed(3);
+      document.getElementById('gm-lbl-4').textContent = '峰值模式转换率';
+      document.getElementById('gm-val-4').textContent = (R.maxC * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-5').textContent = '近似谐振带宽';
+      document.getElementById('gm-val-5').textContent = R.bwNm.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-6').textContent = '当前 TE₀ 透射';
+      document.getElementById('gm-val-6').textContent = (R.curT * 100).toFixed(1) + '%';
+      document.getElementById('grt-eq-bar').textContent = 'Si₃N₄ 侧壁长周期光栅 (TE₀↔TE₁) · λ_res = Δn_eff Λ = ' + R.lamRes.toFixed(1) + ' nm · Λ = ' + S.slLam.toFixed(1) + ' μm · 切趾：' + (S.sinApod === 'apodized' ? '高斯切趾（抑旁瓣）' : '均匀波纹');
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>片上侧壁 LPG：TE₀ 透射谷与 TE₁ 转换谱';
+      document.getElementById('gleg-17a').textContent = '青：TE₀ 基模透射 · 紫：TE₁ 转换功率 · 橙线：当前 λ';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿波导同向能量交换 P_TE0(z), P_TE1(z)';
+      document.getElementById('gleg-17b').textContent = '青：TE₀ 基模 · 紫：同向 TE₁ 高阶模';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间同向倒格矢匹配（TE₀ → TE₁）';
+      document.getElementById('gleg-17c').textContent = '紫：β_TE0 · 绿：−K_g · 青：β_TE1（无背向反射）';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>最大耦合效率包络 η_max(λ)';
+      document.getElementById('gleg-17d').textContent = '紫：相位匹配包络 · 橙线：当前 λ';
+      tip.innerHTML = '<strong>Si₃N₄ 侧壁长周期光栅（片上模式转换）：</strong>由于集成波导高阶模与基模的有效折射率差（<code>Δn_eff ≈ 0.04</code>）远大于光纤，所需侧壁周期仅数十微米；切换至 <code>高斯切趾</code> 与 <code>dB</code> 视图可直观看到转换谱旁瓣被大幅抑制。';
+    } else if (R.caseId === 'sin_vert') {
+      var isSeg = S.svEtch >= 0.98;
+      var nearB2 = (R.inTop || R.inSub) && Math.abs(R.kzNorm) < 0.04;
+      pill.textContent = nearB2 ? '⚠ 垂直二阶布拉格反射' : ('Si₃N₄ 上表面垂直耦合 · ' + (isSeg ? '全刻穿分段波导' : '浅刻蚀 h_e/H=' + S.svEtch.toFixed(2)));
+      pill.classList.add(nearB2 ? 'red' : 'amber');
+      var thT = R.inTop ? ((R.thTop >= 0 ? '+' : '') + R.thTop.toFixed(1) + '°') : '截止';
+      var thS = R.inSub ? ((R.thSub >= 0 ? '+' : '') + R.thSub.toFixed(1) + '°') : '截止';
+      document.getElementById('gm-lbl-1').textContent = '上/下辐射角 θ_top / θ_sub';
+      document.getElementById('gm-val-1').textContent = thT + ' / ' + thS;
+      document.getElementById('gm-lbl-2').textContent = '刻蚀深度比 h_e / H';
+      document.getElementById('gm-val-2').textContent = S.svEtch.toFixed(2) + (isSeg ? ' (分段)' : '');
+      document.getElementById('gm-lbl-3').textContent = '向上/向下辐射效率';
+      document.getElementById('gm-val-3').textContent = (R.curTopRad * 100).toFixed(0) + '% / ' + (R.curSubRad * 100).toFixed(0) + '%';
+      document.getElementById('gm-lbl-4').textContent = '总上下辐射效率';
+      document.getElementById('gm-val-4').textContent = (R.curRad * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-5').textContent = '波导剩余透射 T₀';
+      document.getElementById('gm-val-5').textContent = (R.curT * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-6').textContent = '二阶寄生反射 R₂';
+      document.getElementById('gm-val-6').textContent = (R.curR2 * 100).toFixed(1) + '%';
+      document.getElementById('grt-eq-bar').textContent = 'Si₃N₄ 上表面刻蚀垂直耦合光栅（无切趾·均匀刻蚀）· h_e/H=' + S.svEtch.toFixed(2) + ' · Λ=' + S.svLam.toFixed(3) + ' μm · L=' + S.svLen.toFixed(0) + ' μm · λ_⊥=' + R.lamVert.toFixed(0) + ' nm';
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>垂直耦合效率 η_rad(λ)、剩余透射与二阶反射';
+      document.getElementById('gleg-17a').textContent = '紫：总上下辐射 · 青：剩余透射 T₀ · 红虚：二阶反射 R₂';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿耦合区漏波衰减与上下双向累积辐射';
+      document.getElementById('gleg-17b').textContent = '青：导模剩余 P₀(z) · 蓝：向上辐射 · 橙：向下衬底辐射';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间上下非对称双光锥辐射图';
+      document.getElementById('gleg-17c').textContent = '蓝圆：上包层光锥 · 橙圆：SiO₂ 衬底光锥 · 双箭头：上下出射';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>上下出射角-波长色散扫描曲线 θ(λ)';
+      document.getElementById('gleg-17d').textContent = '蓝：上包层 θ_top · 橙：下衬底 θ_sub · 红虚：θ=0° 险区';
+      if (nearB2) {
+        tip.classList.add('warn');
+        tip.innerHTML = '<strong>⚠ 触发严格垂直二阶布拉格背向反射（θ ≈ 0°）：</strong>当前波长临近 <code>λ_⊥ = n_eff Λ = ' + R.lamVert.toFixed(0) + ' nm</code>，图 17A 红色寄生背向反射尖峰 <code>R₂</code> 陡增！调节周期 <code>Λ</code> 保持微倾角即可规避。';
+      } else {
+        tip.innerHTML = '<strong>Si₃N₄ 上表面刻蚀垂直耦合（均匀无切趾）：</strong>向右拖动刻蚀深度比 <code>h_e/H → 1.0</code>（将波导完全刻穿为独立小段），漏波散射系数大幅增强，在仅数十微米长度内即可实现高效上下双向辐射（向上 <code>' + (R.curTopRad * 100).toFixed(0) + '%</code>，向下 <code>' + (R.curSubRad * 100).toFixed(0) + '%</code>）。';
+      }
+    } else if (R.caseId === 'idx_fbg') {
+      var fSubN = S.fbgSub === 'uniform' ? '均匀 FBG' : (S.fbgSub === 'apodized' ? '高斯切趾 FBG' : 'π 相移 DFB');
+      pill.textContent = '光纤折射率调制 · ' + fSubN;
+      document.getElementById('gm-lbl-1').textContent = '布拉格波长 λ_B';
+      document.getElementById('gm-val-1').textContent = R.lamB.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-2').textContent = '折射率调制 Δn';
+      document.getElementById('gm-val-2').textContent = S.fbDn.toFixed(1) + ' ×10⁻⁴';
+      document.getElementById('gm-lbl-3').textContent = '耦合强度 κL';
+      document.getElementById('gm-val-3').textContent = R.kL.toFixed(2);
+      document.getElementById('gm-lbl-4').textContent = '峰值反射率 R_max';
+      document.getElementById('gm-val-4').textContent = (R.rMax * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-5').textContent = '光子带隙 Δλ_gap';
+      document.getElementById('gm-val-5').textContent = R.gapNm.toFixed(2) + ' nm';
+      document.getElementById('gm-lbl-6').textContent = '当前波长 R / T';
+      document.getElementById('gm-val-6').textContent = (R.curR * 100).toFixed(1) + '% / ' + (R.curT * 100).toFixed(1) + '%';
+      document.getElementById('grt-eq-bar').textContent = '光纤布拉格光栅（紫外折射率调制 Δn=' + S.fbDn.toFixed(1) + '×10⁻⁴）· Λ=' + S.fbLam.toFixed(4) + ' μm · L=' + S.fbLen.toFixed(1) + ' mm · κL=' + R.kL.toFixed(2);
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>光纤 FBG 光谱：反射谱 R(λ) 与透射谱 T(λ)';
+      document.getElementById('gleg-17a').textContent = '紫：反射谱 R(λ) · 青：透射谱 T(λ) · 橙线：当前 λ';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿光纤纵向场强分布 |A(z)|², |B(z)|²';
+      document.getElementById('gleg-17b').textContent = '紫：前向纤芯模 |A|² · 红：后向反射模 |B|²';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间反向布拉格波矢匹配';
+      document.getElementById('gleg-17c').textContent = '紫：+β · 红：−K_g = −2π/Λ · 后向反射 −β';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>反射群延迟响应 τ_g(λ)';
+      document.getElementById('gleg-17d').textContent = '紫：群延迟 τ_g (ps) · 橙线：当前 λ';
+      tip.innerHTML = '<strong>光纤折射率调制 FBG：</strong>弱折射率调制（<code>Δn ~ 10⁻⁴</code>）带来亚纳米级超窄反射带隙（<code>' + R.gapNm.toFixed(2) + ' nm</code>）；与强折射率差介质镀膜 DBR（数百纳米带隙）形成鲜明对比。';
+    } else if (R.caseId === 'idx_lpg') {
+      pill.textContent = '光纤折射率调制 · 长周期 LPG';
+      pill.classList.add('purple');
+      document.getElementById('gm-lbl-1').textContent = '谐振吸收波长 λ_res';
+      document.getElementById('gm-val-1').textContent = R.lamRes.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-2').textContent = '折射率调制 Δn';
+      document.getElementById('gm-val-2').textContent = S.flDn.toFixed(1) + ' ×10⁻⁴';
+      document.getElementById('gm-lbl-3').textContent = '耦合强度 κL';
+      document.getElementById('gm-val-3').textContent = R.kLpi.toFixed(2) + ' π';
+      document.getElementById('gm-lbl-4').textContent = '谐振转移效率';
+      document.getElementById('gm-val-4').textContent = (R.maxC * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-5').textContent = '近似谐振带宽';
+      document.getElementById('gm-val-5').textContent = R.bwNm.toFixed(1) + ' nm';
+      document.getElementById('gm-lbl-6').textContent = '当前纤芯透射 T_co';
+      document.getElementById('gm-val-6').textContent = (R.curT * 100).toFixed(1) + '%';
+      document.getElementById('grt-eq-bar').textContent = '光纤长周期光栅（LPG）· Δn=' + S.flDn.toFixed(1) + '×10⁻⁴ · Λ=' + S.flLam.toFixed(0) + ' μm · L=' + S.flLen.toFixed(0) + ' mm · κL=' + R.kLpi.toFixed(2) + 'π';
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>光纤 LPG：纤芯透射吸收谷 T_co(λ) 与包层耦合';
+      document.getElementById('gleg-17a').textContent = '青：纤芯透射 T_co · 紫：同向包层模 P_cl · 橙线：当前 λ';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>沿光纤纤芯-包层前向能量交换';
+      document.getElementById('gleg-17b').textContent = '青：纤芯基模 P_co(z) · 紫：同向包层模 P_cl(z)';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>k-空间同向纤芯-包层波矢匹配';
+      document.getElementById('gleg-17c').textContent = '紫：β_co · 绿：−K_g（微小）· 青：同向 β_cl';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>最大耦合包络 η_max(λ)';
+      document.getElementById('gleg-17d').textContent = '紫：洛伦兹包络 · 橙线：当前 λ';
+      tip.innerHTML = '<strong>光纤长周期光栅（LPG）：</strong>因光纤纤芯与包层有效折射率差极小（<code>Δn_eff ≈ 0.004</code>），光栅周期达 <code>200–600 μm</code>；增大折射率调制 <code>Δn</code> 使 <code>κL &gt; 0.5π</code> 即可观察图 17B 中的过耦合能量回摆。';
+    } else {
+      var dN = Math.abs(S.dbNh - S.dbNl);
+      var mHalf = Math.max(1, S.dbN >> 1);
+      var hasAsym = (Math.abs(S.dbDuty - 0.50) > 0.015 || Math.abs(S.dbChirp) > 0.5 || S.dbErr > 0.1);
+      pill.textContent = R.isPi
+        ? ('π 相移镀膜 DBR 腔' + (S.dbErr > 0.1 ? ' · 含随机误差' : ' · (HL)' + mHalf + '(LH)' + mHalf))
+        : (hasAsym ? '非对称镀膜 DBR（占空比/啁啾/误差）' : ('标准对称镀膜 DBR · (HL)' + S.dbN));
+      pill.classList.add(R.isPi ? 'purple' : (hasAsym ? 'red' : 'amber'));
+
+      document.getElementById('gm-lbl-1').textContent = '设计中心 / 总膜厚';
+      document.getElementById('gm-val-1').textContent = S.dbL0.toFixed(0) + 'nm / ' + R.stack.totalZUm.toFixed(2) + 'μm';
+      document.getElementById('gm-lbl-2').textContent = '占空比 D / 梯度 g';
+      document.getElementById('gm-val-2').textContent = S.dbDuty.toFixed(2) + ' / ' + (S.dbChirp > 0 ? '+' : '') + S.dbChirp.toFixed(0) + '%';
+      document.getElementById('gm-lbl-3').textContent = '二阶谐波 R(λ₀/2)';
+      document.getElementById('gm-val-3').textContent = (R.rMax2 * 100).toFixed(1) + '%';
+      document.getElementById('gm-lbl-4').textContent = R.isPi ? '中心透射峰 T(λ_pk)' : '一阶峰值反射 R₁';
+      document.getElementById('gm-val-4').textContent = R.isPi ? ((R.tCenterPk * 100).toFixed(1) + '% @' + R.lamCenterPk.toFixed(0)) : ((R.rMax * 100).toFixed(2) + '%');
+      document.getElementById('gm-lbl-5').textContent = '一阶高反带宽 (>80%)';
+      document.getElementById('gm-val-5').textContent = R.stopBandNm.toFixed(0) + ' nm';
+      document.getElementById('gm-lbl-6').textContent = '当前波长 R / T';
+      document.getElementById('gm-val-6').textContent = (R.curR * 100).toFixed(1) + '% / ' + (R.curT * 100).toFixed(1) + '%';
+
+      document.getElementById('grt-eq-bar').textContent =
+        (R.isPi ? 'π 相移镀膜 DBR (HL)^' + mHalf + '(LH)^' + mHalf : '多层介质镀膜 DBR (HL)^' + S.dbN) +
+        ' · D=' + S.dbDuty.toFixed(2) + ' · 梯度 g=' + (S.dbChirp > 0 ? '+' : '') + S.dbChirp.toFixed(0) +
+        '% · 随机误差 σ_d=' + S.dbErr.toFixed(1) + '% · 二阶谐波 R(λ₀/2)=' + (R.rMax2 * 100).toFixed(1) + '%';
+
+      document.getElementById('gt-17a').innerHTML = '<span class="grt-badge">17A</span>' + (S.zoomBragg ? 'DBR 一阶带隙局部放大（观察不对称纹波 / π相移峰）' : 'DBR 宽带全景：一阶带隙 (λ₀) 与二阶谐波 (λ₀/2)');
+      document.getElementById('gleg-17a').textContent = '紫：DBR 反射谱 R(λ) · 青：透射谱 T(λ) · 橙线：当前 λ';
+      document.getElementById('gt-17b').innerHTML = '<span class="grt-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">17B</span>实际物理深度 z 内的精确驻波场强 |E(z)/E_in|²';
+      document.getElementById('gleg-17b').textContent = R.isPi ? '紫：膜内驻波 |E/E_in|²（中央 2L 缺陷层剧烈局域增强）' : '紫：膜内驻波场强 |E/E_in|²（啁啾下不同波长在不同深度反射）';
+      document.getElementById('gt-17c').innerHTML = '<span class="grt-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">17C</span>多层膜系实际物理厚度折射率剖面 n(z)';
+      document.getElementById('gleg-17c').textContent = '紫：n_H 层 · 青：n_L 层（直观显示占空比、渐变梯度与随机厚度误差）';
+      document.getElementById('gt-17d').innerHTML = '<span class="grt-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">17D</span>DBR 反射群延迟响应 τ_g(λ) (fs)';
+      document.getElementById('gleg-17d').textContent = '紫：反射群延迟 τ_g (fs)（啁啾斜率决定正/负色散不对称性）';
+
+      if (S.dbErr > 0.1) {
+        tip.innerHTML = '<strong>厚度随机误差（σ_d = ' + S.dbErr.toFixed(1) + '%）：</strong>图 17C 可见各层物理膜厚呈现随机起伏，导致图 17A 反射带边非对称退化、旁瓣失去镜像对称性' + (R.isPi ? ('，且中央 π 相移透射峰漂移至 <code>' + R.lamCenterPk.toFixed(1) + ' nm</code>（峰值 <code>' + (R.tCenterPk * 100).toFixed(1) + '%</code>）') : '') + '。点击 <code>🎲 重新抽样随机误差</code> 可观察不同镀膜工艺样本的统计涨落！';
+      } else if (Math.abs(S.dbChirp) > 1.0) {
+        tip.innerHTML = '<strong>厚度渐变梯度（啁啾 g_chirp = ' + (S.dbChirp > 0 ? '+' : '') + S.dbChirp.toFixed(0) + '%）：</strong>图 17C 膜厚沿深度单调渐变，图 17A 带隙展宽且带顶纹波与两侧旁瓣呈现强烈左右不对称；图 17D 群延迟 <code>τ_g(λ)</code> 呈现明显单调色散斜率（反转 <code>g_chirp</code> 正负号可使不对称方向与群延迟斜率同步翻转）。';
+      } else if (Math.abs(S.dbDuty - 0.50) > 0.015) {
+        tip.innerHTML = '<strong>非对称占空比（D = ' + S.dbDuty.toFixed(2) + ' ≠ 0.50）：</strong>半波对称性破缺使图 17A 左侧 <code>λ₀/2 ≈ ' + (0.5 * S.dbL0).toFixed(0) + ' nm</code> 处激发出高达 <code>' + (R.rMax2 * 100).toFixed(1) + '%</code> 的二阶布拉格谐波反射峰，同时一阶带隙按 <code>sin(πD)</code> 收缩且旁瓣出现不对称。';
+      } else if (R.isPi) {
+        tip.innerHTML = '<strong>π 相移多层介质镀膜 DBR（(HL)^' + mHalf + '(LH)^' + mHalf + '）：</strong>中央 <code>2L</code> 半波缺陷层在超宽带隙正中央打开极窄透射峰（点击 <code>放大中心</code> 细看），图 17B 显示缺陷层内剧烈局域驻波增强；向上拖动 <code>σ_d</code> 可测试工艺厚度误差对共振峰漂移的影响。';
+      } else {
+        tip.innerHTML = '<strong>标准对称四分之一波长 DBR（D = 0.50, g = 0, σ_d = 0）：</strong>在 <code>λ₀ = ' + S.dbL0.toFixed(0) + ' nm</code> 处打开 <code>' + R.stopBandNm.toFixed(0) + ' nm</code> 超宽带隙且 <code>λ₀/2</code> 处二阶谐波完全闭合（<code>' + (R.rMax2 * 100).toFixed(1) + '%</code>）。拖动左侧 <code>D</code>、<code>g_chirp</code> 或 <code>σ_d</code> 滑块即可直观观察三类布拉格反射不对称现象！';
+      }
+    }
+
+    // ===== 17A: Spectrum =====
+    var rA = setupCV('gcv-spec'), cA = rA.ctx;
+    var xMinA = R.lamArr[0], xMaxA = R.lamArr[R.lamArr.length - 1];
+    var yMinA = S.useDb ? -35 : 0, yMaxA = S.useDb ? 2 : 1.08;
+    var xDecA = (R.caseId === 'idx_fbg' || (R.caseId === 'sin_bragg' && S.zoomBragg)) ? 1 : 0;
+    var axA = drawGrid(cA, rA.w, rA.h, pad, xMinA, xMaxA, yMinA, yMaxA, '波长 λ (nm)', S.useDb ? '响应 (dB)' : '归一化功率', xDecA, S.useDb ? 0 : 2);
+    cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+
+    if (R.caseId === 'sin_bragg' && !S.zoomBragg && R.lamCut >= xMinA && R.lamCut <= xMaxA) {
+      var xCut = axA.toX(R.lamCut);
+      cA.fillStyle = 'rgba(239,159,39,0.11)';
+      cA.fillRect(pad.l, pad.t, Math.max(0, xCut - pad.l), axA.ph);
+      cA.strokeStyle = '#dc2626'; cA.lineWidth = 1.3; cA.setLineDash([4, 3]);
+      cA.beginPath(); cA.moveTo(xCut, pad.t); cA.lineTo(xCut, pad.t + axA.ph); cA.stroke(); cA.setLineDash([]);
+      cA.fillStyle = '#dc2626'; cA.font = 'bold 8.2px monospace'; cA.textAlign = 'right';
+      cA.fillText('←辐射带 λ_cut=' + R.lamCut.toFixed(0), Math.max(pad.l + 88, xCut - 3), pad.t + 12);
+    }
+
+    var strokeSpec = function(arr, col, lw, dash) {
+      if (!arr) return;
+      cA.strokeStyle = col; cA.lineWidth = lw; cA.setLineDash(dash || []); cA.beginPath();
+      for (var i = 0; i < R.lamArr.length; i++) {
+        var v = S.useDb ? Math.max(-38, 10 * Math.log10(arr[i] + 1e-6)) : arr[i];
+        var px = axA.toX(R.lamArr[i]), py = axA.toY(v);
+        if (i === 0) cA.moveTo(px, py); else cA.lineTo(px, py);
+      }
+      cA.stroke(); cA.setLineDash([]);
+    };
+
+    if (R.caseId === 'sin_bragg') {
+      strokeSpec(R.cRad, '#d97706', 1.6, []);
+      strokeSpec(R.cR, '#534AB7', 1.9, []);
+      strokeSpec(R.cT, '#0F6E56', 2.2, []);
+    } else if (R.caseId === 'sin_vert') {
+      strokeSpec(R.cRad, '#534AB7', 2.0, []);
+      strokeSpec(R.cR2, '#dc2626', 1.4, [3, 2]);
+      strokeSpec(R.cT, '#0F6E56', 1.9, []);
+    } else {
+      strokeSpec(R.cT, '#1D9E75', 1.9, []);
+      strokeSpec(R.cR, '#534AB7', 2.0, []);
+    }
+    var xCurA = axA.toX(R.curLam);
+    cA.strokeStyle = '#EF9F27'; cA.lineWidth = 1.4; cA.setLineDash([4, 2]);
+    cA.beginPath(); cA.moveTo(xCurA, pad.t); cA.lineTo(xCurA, pad.t + axA.ph); cA.stroke(); cA.setLineDash([]);
+    cA.restore();
+
+    // ===== 17B: Longitudinal Field Profile =====
+    var rB = setupCV('gcv-field'), cB = rB.ctx;
+    var zArr = R.prof.zArr, p1 = R.prof.p1, p2 = R.prof.p2;
+    var yMaxB = 1.12;
+    for (var ib = 0; ib < p1.length; ib++) {
+      if (p1[ib] > yMaxB) yMaxB = p1[ib] * 1.12;
+      if (p2 && p2[ib] > yMaxB) yMaxB = p2[ib] * 1.12;
+    }
+    var xLblB = R.caseId === 'sin_vert' ? '耦合位置 z (μm)' : (R.caseId === 'idx_dbr' ? '实际物理深度 z (μm)' : '光栅位置 z (mm)');
+    var xDecB = R.caseId === 'sin_vert' ? 0 : 1;
+    var yDecB = yMaxB >= 10 ? 0 : 2;
+    var axB = drawGrid(cB, rB.w, rB.h, pad, 0, zArr[zArr.length - 1], 0, yMaxB, xLblB, R.caseId === 'idx_dbr' ? '|E/E_in|²' : '归一化场强', xDecB, yDecB);
+    cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+    var strokeProf = function(arr, col, lw) {
+      if (!arr) return;
+      cB.strokeStyle = col; cB.lineWidth = lw || 2.0; cB.beginPath();
+      for (var i = 0; i < zArr.length; i++) {
+        var px = axB.toX(zArr[i]), py = axB.toY(arr[i]);
+        if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+      }
+      cB.stroke();
+    };
+    if (R.caseId === 'sin_bragg') {
+      strokeProf(p1, '#0F6E56', 2.0);
+      strokeProf(p2, '#dc2626', 1.9);
+      strokeProf(R.prof.p3, '#d97706', 1.8);
+    } else if (R.caseId === 'sin_vert') {
+      strokeProf(p1, '#0F6E56', 2.1);
+      strokeProf(p2, '#d97706', 1.8);
+      strokeProf(R.prof.p3, '#185FA5', 1.8);
+    } else if (R.caseId === 'sin_lpg' || R.caseId === 'idx_lpg') {
+      strokeProf(p1, '#0F6E56', 2.0);
+      strokeProf(p2, '#534AB7', 2.0);
+    } else {
+      strokeProf(p1, '#534AB7', 2.0);
+      strokeProf(p2, '#dc2626', 2.0);
+    }
+    if ((R.caseId === 'sin_bragg' && S.sinApod === 'dfb') || (R.caseId === 'idx_fbg' && S.fbgSub === 'dfb') || (R.caseId === 'idx_dbr' && R.isPi)) {
+      var xMid = axB.toX((R.caseId === 'idx_dbr' && R.isPi) ? R.stack.zDefectUm : (0.5 * zArr[zArr.length - 1]));
+      cB.strokeStyle = '#EF9F27'; cB.lineWidth = 1.3; cB.setLineDash([4, 2]);
+      cB.beginPath(); cB.moveTo(xMid, pad.t); cB.lineTo(xMid, pad.t + axB.ph); cB.stroke(); cB.setLineDash([]);
+      cB.fillStyle = '#d97706'; cB.font = 'bold 8.6px monospace'; cB.textAlign = 'left';
+      cB.fillText(R.caseId === 'idx_dbr' ? '2L (π相移)' : 'π 相移', xMid + 4, pad.t + 12);
+    }
+    cB.restore();
+
+    // ===== 17C: k-Space Diagram OR DBR Physical Refractive Index Profile n(z) =====
+    var rC = setupCV('gcv-kspace'), cC = rC.ctx;
+    if (R.caseId === 'idx_dbr') {
+      var st = R.stack;
+      var axC = drawGrid(cC, rC.w, rC.h, pad, 0, st.totalZUm, 1.0, 2.7, '实际物理厚度 z (μm)', '折射率 n(z)', 1, 1);
+      cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+      var yBase = axC.toY(1.0);
+      cC.strokeStyle = '#534AB7'; cC.lineWidth = 1.6; cC.beginPath();
+      for (var ilc = 0; ilc < st.nLyr; ilc++) {
+        var isHigh = st.lyrHigh[ilc] === 1;
+        var isDef = st.lyrDef[ilc] === 1;
+        var xa = axC.toX(st.zEdgesUm[ilc]), xb = axC.toX(st.zEdgesUm[ilc + 1]), yv = axC.toY(st.lyrN[ilc]);
+        cC.fillStyle = isDef ? 'rgba(239,159,39,0.44)' : (isHigh ? 'rgba(83,74,183,0.32)' : 'rgba(29,158,117,0.20)');
+        cC.fillRect(xa, yv, Math.max(0.5, xb - xa), yBase - yv);
+        if (ilc === 0) cC.moveTo(xa, yv); else cC.lineTo(xa, yv);
+        cC.lineTo(xb, yv);
+      }
+      cC.stroke();
+      if (R.isPi) {
+        var xDef = axC.toX(st.zDefectUm);
+        cC.strokeStyle = '#d97706'; cC.lineWidth = 1.3; cC.setLineDash([3, 2]);
+        cC.beginPath(); cC.moveTo(xDef, pad.t); cC.lineTo(xDef, pad.t + axC.ph); cC.stroke(); cC.setLineDash([]);
+        cC.fillStyle = '#b45309'; cC.font = 'bold 8.4px monospace'; cC.textAlign = 'center';
+        cC.fillText('2L (π相移)', xDef, pad.t + 12);
+      }
+      cC.restore();
+    } else {
+      var isDual = (R.caseId === 'sin_vert');
+      var cx = rC.w * 0.5, cy = isDual ? (rC.h * 0.50) : (rC.h * 0.72);
+      var nTopC = isDual ? R.nTop : N_SIO2;
+      var nSubC = isDual ? R.nSub : N_SIO2;
+      var kMaxVal = Math.max(2.15, (R.nEff || 1.5) * 1.25);
+      var scaleK = Math.min(rC.w * 0.43, (isDual ? rC.h * 0.42 : rC.h * 0.58)) / kMaxVal;
+      var toXK = function(kz) { return cx + kz * scaleK; };
+      var toYK = function(kx) { return cy - kx * scaleK; };
+
+      cC.fillStyle = isDual ? 'rgba(55,138,221,0.13)' : 'rgba(239,159,39,0.13)';
+      cC.beginPath(); cC.arc(cx, cy, nTopC * scaleK, Math.PI, 0, false); cC.closePath(); cC.fill();
+      cC.strokeStyle = isDual ? '#378ADD' : '#EF9F27'; cC.lineWidth = 1.25; cC.setLineDash([4, 3]);
+      cC.beginPath(); cC.arc(cx, cy, nTopC * scaleK, Math.PI, 0, false); cC.stroke(); cC.setLineDash([]);
+
+      if (isDual) {
+        cC.fillStyle = 'rgba(239,159,39,0.13)';
+        cC.beginPath(); cC.arc(cx, cy, nSubC * scaleK, 0, Math.PI, false); cC.closePath(); cC.fill();
+        cC.strokeStyle = '#d97706'; cC.lineWidth = 1.25; cC.setLineDash([4, 3]);
+        cC.beginPath(); cC.arc(cx, cy, nSubC * scaleK, 0, Math.PI, false); cC.stroke(); cC.setLineDash([]);
+      }
+
+      cC.strokeStyle = '#94a3b8'; cC.lineWidth = 1.0;
+      cC.beginPath(); cC.moveTo(14, cy); cC.lineTo(rC.w - 14, cy); cC.moveTo(cx, 12); cC.lineTo(cx, rC.h - 12); cC.stroke();
+      cC.fillStyle = '#5f5e5a'; cC.font = '8.8px monospace'; cC.textAlign = 'right';
+      cC.fillText('k_z/k₀', rC.w - 10, cy - 4);
+
+      if (R.caseId === 'sin_bragg') {
+        cC.fillStyle = '#854F0B'; cC.textAlign = 'left'; cC.fillText('SiO₂ 光锥 (1.444)', 14, 18);
+        var kzS = R.kzNorm, kzCl = Math.max(-kMaxVal * 0.94, Math.min(kMaxVal * 0.94, kzS));
+        drawArrow(cC, cx, cy, toXK(R.nEff), cy, '#534AB7', 2.3);
+        drawArrow(cC, toXK(R.nEff), cy - 12, toXK(kzCl), cy - 12, '#dc2626', 1.9);
+        if (R.inCone) {
+          var kxS = Math.sqrt(Math.max(0, N_SIO2 * N_SIO2 - kzS * kzS));
+          cC.strokeStyle = 'rgba(217,119,6,0.5)'; cC.lineWidth = 1.1; cC.setLineDash([3, 2]);
+          cC.beginPath(); cC.moveTo(toXK(kzS), cy); cC.lineTo(toXK(kzS), toYK(kxS)); cC.stroke(); cC.setLineDash([]);
+          drawArrow(cC, cx, cy, toXK(kzS), toYK(kxS), '#d97706', 2.2);
+          cC.fillStyle = '#b45309'; cC.font = 'bold 8.8px monospace'; cC.textAlign = 'right';
+          cC.fillText('侧向辐射 θ=' + R.thSub.toFixed(1) + '°', toXK(kzS) - 4, toYK(kxS) - 4);
+        } else {
+          drawArrow(cC, cx, cy + 12, toXK(kzCl), cy + 12, '#dc2626', 2.1);
+          cC.fillStyle = '#dc2626'; cC.font = 'bold 8.8px monospace'; cC.textAlign = 'center';
+          cC.fillText(Math.abs(R.curLam - R.lamB) < 8 ? '布拉格反射 (−β)' : '光锥外（无侧向辐射）', cx, 34);
+        }
+      } else if (R.caseId === 'sin_vert') {
+        cC.fillStyle = '#185FA5'; cC.textAlign = 'left'; cC.fillText('上光锥 n_top=' + nTopC.toFixed(2), 14, 18);
+        cC.fillStyle = '#92400e'; cC.fillText('下衬底 n_sub=' + nSubC.toFixed(2), 14, rC.h - 8);
+        var kzV = R.kzNorm, kzVCl = Math.max(-kMaxVal * 0.94, Math.min(kMaxVal * 0.94, kzV));
+        drawArrow(cC, cx, cy, toXK(R.nEff), cy, '#534AB7', 2.2);
+        drawArrow(cC, toXK(R.nEff), cy - 8, toXK(kzVCl), cy - 8, '#64748b', 1.6);
+        if (R.inTop) {
+          var kxT = Math.sqrt(Math.max(0, nTopC * nTopC - kzV * kzV));
+          drawArrow(cC, cx, cy, toXK(kzV), toYK(kxT), '#185FA5', 2.1);
+          cC.fillStyle = '#185FA5'; cC.font = 'bold 8.6px monospace'; cC.textAlign = kzV < 0 ? 'right' : 'left';
+          cC.fillText('θ_top=' + (R.thTop >= 0 ? '+' : '') + R.thTop.toFixed(1) + '°', toXK(kzV) + (kzV < 0 ? -4 : 4), toYK(kxT) - 4);
+        }
+        if (R.inSub) {
+          var kxB = Math.sqrt(Math.max(0, nSubC * nSubC - kzV * kzV));
+          drawArrow(cC, cx, cy, toXK(kzV), toYK(-kxB), '#d97706', 2.1);
+          cC.fillStyle = '#b45309'; cC.font = 'bold 8.6px monospace'; cC.textAlign = kzV < 0 ? 'right' : 'left';
+          cC.fillText('θ_sub=' + (R.thSub >= 0 ? '+' : '') + R.thSub.toFixed(1) + '°', toXK(kzV) + (kzV < 0 ? -4 : 4), toYK(-kxB) + 11);
+        }
+      } else if (R.caseId === 'idx_fbg') {
+        var kgF = (R.curLam * 1e-3) / R.lamPer, kOutF = R.nEff - kgF;
+        drawArrow(cC, cx, cy, toXK(R.nEff), cy, '#534AB7', 2.3);
+        drawArrow(cC, toXK(R.nEff), cy - 15, toXK(kOutF), cy - 15, '#dc2626', 1.9);
+        drawArrow(cC, cx, cy + 12, toXK(kOutF), cy + 12, '#dc2626', 2.1);
+        cC.fillStyle = '#534AB7'; cC.font = 'bold 8.8px monospace'; cC.textAlign = 'center';
+        cC.fillText('+β/k₀', (cx + toXK(R.nEff)) * 0.5, cy + 25);
+        cC.fillStyle = '#dc2626'; cC.fillText('−K_g', (toXK(R.nEff) + toXK(kOutF)) * 0.5, cy - 21);
+      } else {
+        var n1 = R.nEff, n2 = R.nEff - Math.max(0.22, R.dNeff * 8.0);
+        drawArrow(cC, cx, cy, toXK(n1), cy, '#534AB7', 2.3);
+        drawArrow(cC, toXK(n1), cy - 15, toXK(n2), cy - 15, '#0F6E56', 1.9);
+        drawArrow(cC, cx, cy + 12, toXK(n2), cy + 12, '#1D9E75', 2.1);
+        cC.fillStyle = '#0F6E56'; cC.font = 'bold 8.8px monospace'; cC.textAlign = 'center';
+        cC.fillText('−K_g (同向匹配)', (toXK(n1) + toXK(n2)) * 0.5, cy - 21);
+      }
+    }
+
+    // ===== 17D: Auxiliary Plot =====
+    var rD = setupCV('gcv-aux'), cD = rD.ctx;
+    var yMinD = 0, yMaxD = 1, yLblD = '', yDecD = 1;
+    if (R.caseId === 'sin_bragg' || R.caseId === 'sin_vert') {
+      yMinD = -90; yMaxD = 90; yLblD = '辐射角 θ (°)'; yDecD = 0;
+    } else if (R.caseId === 'idx_fbg') {
+      yMinD = -10; yMaxD = 60;
+      for (var idf = 0; idf < R.auxArr.length; idf++) if (R.auxArr[idf] > yMaxD) yMaxD = Math.min(200, Math.ceil(R.auxArr[idf] * 1.15 / 10) * 10);
+      yLblD = '群延迟 τ_g (ps)'; yDecD = 0;
+    } else if (R.caseId === 'idx_dbr') {
+      yMinD = -10; yMaxD = 80;
+      for (var idd = 0; idd < R.auxArr.length; idd++) if (R.auxArr[idd] > yMaxD) yMaxD = Math.min(280, Math.ceil(R.auxArr[idd] * 1.15 / 20) * 20);
+      yLblD = '群延迟 τ_g (fs)'; yDecD = 0;
+    } else {
+      yMinD = 0; yMaxD = 1.08; yLblD = '最大效率 η_max'; yDecD = 2;
+    }
+    var axD = drawGrid(cD, rD.w, rD.h, pad, xMinA, xMaxA, yMinD, yMaxD, '波长 λ (nm)', yLblD, xDecA, yDecD);
+    cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+    if (R.caseId === 'sin_vert' || R.caseId === 'sin_bragg') {
+      cD.strokeStyle = '#dc2626'; cD.lineWidth = 1.0; cD.setLineDash([4, 3]);
+      cD.beginPath(); cD.moveTo(pad.l, axD.toY(0)); cD.lineTo(rD.w - pad.r, axD.toY(0)); cD.stroke(); cD.setLineDash([]);
+    }
+    var strokeAux = function(arr, col, lw) {
+      if (!arr) return;
+      cD.strokeStyle = col; cD.lineWidth = lw; cD.beginPath();
+      var st = false;
+      for (var i = 0; i < R.lamArr.length; i++) {
+        var v = arr[i];
+        if (!isFinite(v)) { st = false; continue; }
+        var px = axD.toX(R.lamArr[i]), py = axD.toY(v);
+        if (!st) { cD.moveTo(px, py); st = true; } else cD.lineTo(px, py);
+      }
+      cD.stroke();
+    };
+    if (R.caseId === 'sin_vert') {
+      strokeAux(R.auxArr, '#d97706', 2.0);
+      strokeAux(R.auxTopArr, '#185FA5', 1.8);
+    } else {
+      strokeAux(R.auxArr, '#534AB7', 2.0);
+    }
+    var xCurD = axD.toX(R.curLam);
+    cD.strokeStyle = '#EF9F27'; cD.lineWidth = 1.4; cD.setLineDash([4, 2]);
+    cD.beginPath(); cD.moveTo(xCurD, pad.t); cD.lineTo(xCurD, pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+    cD.restore();
+  }
+
+  function syncUI() {
+    document.getElementById('gplat-sin').classList.toggle('active', S.platform === 'sin');
+    document.getElementById('gplat-index').classList.toggle('active', S.platform === 'index');
+    document.getElementById('gside-sin').style.display = (S.platform === 'sin') ? 'block' : 'none';
+    document.getElementById('gside-index').style.display = (S.platform === 'index') ? 'block' : 'none';
+
+    ['sin_bragg', 'sin_lpg', 'sin_vert', 'idx_fbg', 'idx_lpg', 'idx_dbr'].forEach(function(id) {
+      document.getElementById('gcase-' + id).classList.toggle('active', S.caseId === id);
+    });
+    document.getElementById('gctrl-sin-bragg').style.display = (S.caseId === 'sin_bragg') ? 'block' : 'none';
+    document.getElementById('gctrl-sin-lpg').style.display = (S.caseId === 'sin_lpg') ? 'block' : 'none';
+    document.getElementById('gctrl-sin-vert').style.display = (S.caseId === 'sin_vert') ? 'block' : 'none';
+    document.getElementById('gctrl-sin-apod').style.display = (S.caseId === 'sin_bragg' || S.caseId === 'sin_lpg') ? 'block' : 'none';
+    document.getElementById('gapod-dfb').style.display = (S.caseId === 'sin_bragg') ? 'block' : 'none';
+
+    document.getElementById('gctrl-idx-fbg').style.display = (S.caseId === 'idx_fbg') ? 'block' : 'none';
+    document.getElementById('gctrl-idx-lpg').style.display = (S.caseId === 'idx_lpg') ? 'block' : 'none';
+    document.getElementById('gctrl-idx-dbr').style.display = (S.caseId === 'idx_dbr') ? 'block' : 'none';
+
+    document.getElementById('gsin-thick').classList.toggle('active', Math.abs(S.sinNeff - 1.82) < 0.02);
+    document.getElementById('gsin-mid').classList.toggle('active', Math.abs(S.sinNeff - 1.65) < 0.02);
+    document.getElementById('gsin-thin').classList.toggle('active', Math.abs(S.sinNeff - 1.49) < 0.02);
+    ['uniform', 'apodized', 'dfb'].forEach(function(id) {
+      document.getElementById('gapod-' + id).classList.toggle('active', S.sinApod === id);
+      document.getElementById('gfbg-' + id).classList.toggle('active', S.fbgSub === id);
+    });
+    document.getElementById('gvclad-air').classList.toggle('active', S.svNtop < 1.2);
+    document.getElementById('gvclad-sio2').classList.toggle('active', S.svNtop >= 1.2);
+    document.getElementById('gdbr-std').classList.toggle('active', S.dbSub === 'std');
+    document.getElementById('gdbr-pi').classList.toggle('active', S.dbSub === 'pi');
+
+    document.getElementById('gs-sb-lam').value = S.sbLam; document.getElementById('gv-sb-lam').textContent = S.sbLam.toFixed(3) + ' μm';
+    document.getElementById('gs-sb-dw').value = S.sbDw; document.getElementById('gv-sb-dw').textContent = S.sbDw.toFixed(0) + ' nm';
+    document.getElementById('gs-sb-len').value = S.sbLen; document.getElementById('gv-sb-len').textContent = S.sbLen.toFixed(1) + ' mm';
+    document.getElementById('gs-sb-weff').value = S.sbWeff; document.getElementById('gv-sb-weff').textContent = S.sbWeff.toFixed(2) + ' μm';
+    document.getElementById('gs-sb-wl').value = S.sbWl; document.getElementById('gv-sb-wl').textContent = S.sbWl.toFixed(0) + ' nm';
+
+    document.getElementById('gs-sl-lam').value = S.slLam; document.getElementById('gv-sl-lam').textContent = S.slLam.toFixed(1) + ' μm';
+    document.getElementById('gs-sl-dn').value = S.slDn; document.getElementById('gv-sl-dn').textContent = S.slDn.toFixed(3);
+    document.getElementById('gs-sl-kl').value = S.slKlPi; document.getElementById('gv-sl-kl').textContent = S.slKlPi.toFixed(2) + ' π';
+    document.getElementById('gs-sl-len').value = S.slLen; document.getElementById('gv-sl-len').textContent = S.slLen.toFixed(1) + ' mm';
+    document.getElementById('gs-sl-dlam').value = S.slDlam; document.getElementById('gv-sl-dlam').textContent = (S.slDlam > 0 ? '+' : '') + S.slDlam.toFixed(0) + ' nm';
+
+    document.getElementById('gs-sv-etch').value = S.svEtch;
+    document.getElementById('gv-sv-etch').textContent = S.svEtch.toFixed(2) + (S.svEtch >= 0.98 ? ' (全刻穿分段)' : (S.svEtch >= 0.65 ? ' (深刻蚀)' : ' (浅刻蚀)'));
+    document.getElementById('gs-sv-lam').value = S.svLam; document.getElementById('gv-sv-lam').textContent = S.svLam.toFixed(3) + ' μm';
+    document.getElementById('gs-sv-len').value = S.svLen; document.getElementById('gv-sv-len').textContent = S.svLen.toFixed(0) + ' μm';
+    document.getElementById('gs-sv-wl').value = S.svWl; document.getElementById('gv-sv-wl').textContent = S.svWl.toFixed(0) + ' nm';
+
+    document.getElementById('gs-fb-dn').value = S.fbDn; document.getElementById('gv-fb-dn').textContent = S.fbDn.toFixed(1) + ' ×10⁻⁴';
+    document.getElementById('gs-fb-lam').value = S.fbLam; document.getElementById('gv-fb-lam').textContent = S.fbLam.toFixed(4) + ' μm';
+    document.getElementById('gs-fb-len').value = S.fbLen; document.getElementById('gv-fb-len').textContent = S.fbLen.toFixed(1) + ' mm';
+    document.getElementById('gs-fb-dlam').value = S.fbDlam; document.getElementById('gv-fb-dlam').textContent = (S.fbDlam > 0 ? '+' : '') + S.fbDlam.toFixed(2) + ' nm';
+
+    document.getElementById('gs-fl-dn').value = S.flDn; document.getElementById('gv-fl-dn').textContent = S.flDn.toFixed(1) + ' ×10⁻⁴';
+    document.getElementById('gs-fl-lam').value = S.flLam; document.getElementById('gv-fl-lam').textContent = S.flLam.toFixed(0) + ' μm';
+    document.getElementById('gs-fl-len').value = S.flLen; document.getElementById('gv-fl-len').textContent = S.flLen.toFixed(0) + ' mm';
+    document.getElementById('gs-fl-dlam').value = S.flDlam; document.getElementById('gv-fl-dlam').textContent = (S.flDlam > 0 ? '+' : '') + S.flDlam.toFixed(0) + ' nm';
+
+    document.getElementById('gs-db-nh').value = S.dbNh; document.getElementById('gv-db-nh').textContent = S.dbNh.toFixed(2);
+    document.getElementById('gs-db-nl').value = S.dbNl; document.getElementById('gv-db-nl').textContent = S.dbNl.toFixed(2);
+    document.getElementById('gs-db-n').value = S.dbN; document.getElementById('gv-db-n').textContent = S.dbN + ' 对';
+    document.getElementById('gs-db-duty').value = S.dbDuty; document.getElementById('gv-db-duty').textContent = S.dbDuty.toFixed(2) + (Math.abs(S.dbDuty - 0.50) < 0.01 ? ' (λ/4)' : '');
+    document.getElementById('gs-db-chirp').value = S.dbChirp; document.getElementById('gv-db-chirp').textContent = (S.dbChirp > 0 ? '+' : '') + S.dbChirp.toFixed(0) + '%';
+    document.getElementById('gs-db-err').value = S.dbErr; document.getElementById('gv-db-err').textContent = S.dbErr.toFixed(1) + '%';
+    document.getElementById('gs-db-l0').value = S.dbL0; document.getElementById('gv-db-l0').textContent = S.dbL0.toFixed(0) + ' nm';
+    document.getElementById('gs-db-wl').value = S.dbWl; document.getElementById('gv-db-wl').textContent = S.dbWl.toFixed(0) + ' nm';
+
+    document.getElementById('gbtn-lin').classList.toggle('active', !S.useDb);
+    document.getElementById('gbtn-db').classList.toggle('active', S.useDb);
+    document.getElementById('gbtn-wide').classList.toggle('active', !S.zoomBragg);
+    document.getElementById('gbtn-zoom').classList.toggle('active', S.zoomBragg);
+  }
+
+  function refresh() { recompute(); renderAll(); }
+
+  window.grtSetPlatform = function(p) {
+    S.platform = p;
+    S.caseId = (p === 'sin') ? 'sin_bragg' : 'idx_fbg';
+    S.zoomBragg = false;
+    syncUI(); refresh();
+  };
+  window.grtSetCase = function(cid) {
+    S.caseId = cid;
+    S.platform = cid.indexOf('sin_') === 0 ? 'sin' : 'index';
+    if (cid === 'sin_lpg' && S.sinApod === 'dfb') S.sinApod = 'uniform';
+    if (cid !== 'sin_bragg' && cid !== 'idx_dbr') S.zoomBragg = false;
+    syncUI(); refresh();
+  };
+  window.grtSetSiNThickness = function(k) {
+    if (k === 'thick') { S.sinNeff = 1.82; S.sbLam = 0.426; S.sbWl = 1375; S.svLam = 0.941; }
+    else if (k === 'mid') { S.sinNeff = 1.65; S.sbLam = 0.470; S.sbWl = 1434; S.svLam = 1.050; }
+    else { S.sinNeff = 1.49; S.sbLam = 0.520; S.sbWl = 1506; S.svLam = 1.178; }
+    syncUI(); refresh();
+  };
+  window.grtSetSinApod = function(a) { S.sinApod = a; syncUI(); refresh(); };
+  window.grtSetVertClad = function(c) { S.svNtop = (c === 'air') ? 1.000 : 1.444; syncUI(); refresh(); };
+  window.grtSetFbgSub = function(s) { S.fbgSub = s; syncUI(); refresh(); };
+  window.grtSetDbrSub = function(s) { S.dbSub = s; syncUI(); refresh(); };
+  window.grtResampleDbrNoise = function() {
+    S.dbSeed = (S.dbSeed * 1664525 + 1013904223) >>> 0;
+    if (S.dbErr < 0.5) S.dbErr = 5.0;
+    syncUI(); refresh();
+  };
+  window.grtResetDbrIdeal = function() {
+    S.dbDuty = 0.50; S.dbChirp = 0.0; S.dbErr = 0.0;
+    syncUI(); refresh();
+  };
+  window.grtSetDb = function(db) { S.useDb = db; syncUI(); renderAll(); };
+  window.grtSetZoom = function(z) { S.zoomBragg = z; syncUI(); refresh(); };
+
+  window.grtPreset = function(name) {
+    var cfgs = {
+      sin_thick:    { platform: 'sin', caseId: 'sin_bragg', sinNeff: 1.82, sinApod: 'uniform',  sbLam: 0.426, sbDw: 80, sbLen: 1.0, sbWeff: 0.68, sbWl: 1375, zoomBragg: false, useDb: false },
+      sin_thin:     { platform: 'sin', caseId: 'sin_bragg', sinNeff: 1.49, sinApod: 'uniform',  sbLam: 0.520, sbDw: 80, sbLen: 1.0, sbWeff: 0.72, sbWl: 1506, zoomBragg: false, useDb: false },
+      sin_apod:     { platform: 'sin', caseId: 'sin_bragg', sinNeff: 1.82, sinApod: 'apodized', sbLam: 0.426, sbDw: 110, sbLen: 1.5, sbWeff: 0.68, sbWl: 1551, zoomBragg: true, useDb: true },
+      sin_lpg_ap:   { platform: 'sin', caseId: 'sin_lpg',   sinNeff: 1.82, sinApod: 'apodized', slLam: 38.8, slDn: 0.040, slKlPi: 0.50, slLen: 2.0, slDlam: 0, useDb: false },
+      sin_vert_sh:  { platform: 'sin', caseId: 'sin_vert',  sinNeff: 1.82, svNtop: 1.000, svEtch: 0.40, svLam: 0.941, svLen: 80, svWl: 1550, useDb: false },
+      sin_vert_seg: { platform: 'sin', caseId: 'sin_vert',  sinNeff: 1.82, svNtop: 1.000, svEtch: 1.00, svLam: 0.990, svLen: 45, svWl: 1550, useDb: false },
+      idx_fbg_u:    { platform: 'index', caseId: 'idx_fbg', fbgSub: 'uniform', fbDn: 2.5, fbLam: 0.5345, fbLen: 5.0, fbDlam: 0.0, useDb: false },
+      idx_fbg_dfb:  { platform: 'index', caseId: 'idx_fbg', fbgSub: 'dfb',     fbDn: 3.0, fbLam: 0.5345, fbLen: 5.0, fbDlam: 0.0, useDb: false },
+      idx_lpg_c:    { platform: 'index', caseId: 'idx_lpg', flDn: 2.0, flLam: 388, flLen: 30, flDlam: 0, useDb: false },
+      idx_dbr_ta:   { platform: 'index', caseId: 'idx_dbr', dbSub: 'std', dbNh: 2.15, dbNl: 1.45, dbN: 8,  dbDuty: 0.50, dbChirp: 0,  dbErr: 0.0, dbL0: 1550, dbWl: 1550, zoomBragg: false, useDb: false },
+      idx_dbr_asym: { platform: 'index', caseId: 'idx_dbr', dbSub: 'std', dbNh: 2.15, dbNl: 1.45, dbN: 10, dbDuty: 0.32, dbChirp: 24, dbErr: 0.0, dbL0: 1550, dbWl: 1550, zoomBragg: false, useDb: false },
+      idx_dbr_pi:   { platform: 'index', caseId: 'idx_dbr', dbSub: 'pi',  dbNh: 2.15, dbNl: 1.45, dbN: 10, dbDuty: 0.50, dbChirp: 0,  dbErr: 0.0, dbL0: 1550, dbWl: 1550, zoomBragg: false, useDb: false }
+    };
+    Object.assign(S, cfgs[name]);
+    Object.keys(cfgs).forEach(function(id) {
+      var el = document.getElementById('gpre-' + id);
+      if (el) el.classList.toggle('active', id === name);
+    });
+    syncUI(); refresh();
+  };
+
+  function bind(id, key, isInt) {
+    document.getElementById('gs-' + id).addEventListener('input', function(e) {
+      S[key] = isInt ? parseInt(e.target.value, 10) : parseFloat(e.target.value);
+      syncUI(); refresh();
+    });
+  }
+  bind('sb-lam', 'sbLam'); bind('sb-dw', 'sbDw'); bind('sb-len', 'sbLen'); bind('sb-weff', 'sbWeff'); bind('sb-wl', 'sbWl');
+  bind('sl-lam', 'slLam'); bind('sl-dn', 'slDn'); bind('sl-kl', 'slKlPi'); bind('sl-len', 'slLen'); bind('sl-dlam', 'slDlam');
+  bind('sv-etch', 'svEtch'); bind('sv-lam', 'svLam'); bind('sv-len', 'svLen'); bind('sv-wl', 'svWl');
+  bind('fb-dn', 'fbDn'); bind('fb-lam', 'fbLam'); bind('fb-len', 'fbLen'); bind('fb-dlam', 'fbDlam');
+  bind('fl-dn', 'flDn'); bind('fl-lam', 'flLam'); bind('fl-len', 'flLen'); bind('fl-dlam', 'flDlam');
+  bind('db-nh', 'dbNh'); bind('db-nl', 'dbNl'); bind('db-n', 'dbN', true); bind('db-duty', 'dbDuty'); bind('db-chirp', 'dbChirp'); bind('db-err', 'dbErr'); bind('db-l0', 'dbL0'); bind('db-wl', 'dbWl');
+
+  function activateTab(targetName) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + targetName);
+    });
+    isTabActive = (targetName === 'simulation');
+    if (isTabActive) {
+      syncUI();
+      if (!RES) recompute();
+      renderAll();
+      setTimeout(renderAll, 35);
+      setTimeout(renderAll, 140);
+    }
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch(function() {});
+    }
+  }
+
+  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = this.getAttribute('data-panel');
+      if (target) activateTab(target);
+    });
+  });
+
+  function initGrating() {
+    syncUI();
+    recompute();
+    if (isTabActive) renderAll();
+  }
+  initGrating();
+  window.addEventListener('DOMContentLoaded', initGrating);
+  window.addEventListener('load', initGrating);
+  window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>

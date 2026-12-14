@@ -8,138 +8,42 @@
 </head>
 <body>
 <div class="main">
-
   <div class="section">
     <div class="section-title"><span class="section-icon">i</span>内容概述</div>
     <div class="book-abstract">
-      <p>本页面以“在线书本”的形式组织光子学学习内容。每个主题对应一个章节，统一包含<strong>原理阐述</strong>、<strong>理论推导</strong>（含物理模型与仿真算法）和<strong>交互仿真</strong>三个模块，从基本概念到数学推导再到可视化仿真，形成完整的学习闭环。</p>
-      <p>当前已收录十四个章节：F-P 光学腔 → F-P 腔动力学方程 → F-P 腔激光器 → 激光注入锁定 → 激光-微腔自注入锁定 → Kerr 耗散孤子 → 广义耗散孤子 → 光场自干涉与傅里叶变换光谱仪 → 脉冲自相关与频率分辨时域门测量（FROG）→ 脉冲式激光的时频域关系 → 非线性时域脉冲传输（GNLSE）→ 双光梳光谱技术与多外差探测（DCS）→ 色散傅里叶光谱测量（DFT）→ 受激拉曼散射与受激布里渊散射（SRS / SBS）。其中新增第 14 章系统阐述了行波光纤中的光学声子（SRS）与声学声子（SBS）非弹性散射及泵浦线宽竞争机制，并进一步建立了高 Q 谐振腔内前向光模、后向斯托克斯光模与局域声学模的三模耦合方程（Triply-Resonant Coupled LLEs），完整推导了布里渊耦合对前向与反向光模的等效衰减因子与等效失谐修正，结合 420 点高分辨 RK4 扫频仿真揭示了 Kerr 非线性倾斜与 SBS 削平/频移叠加的谐振峰畸变过程。</p>
+      <p>本页面以“在线书本”的形式组织光子学学习内容。每个主题对应一个章节，统一包含<strong>原理阐述</strong>（含技术发展脉络与应用综述）、<strong>理论推导</strong>（含物理模型与仿真算法）和<strong>交互仿真</strong>三个模块，从物理演进与基本概念到数学推导再到可视化仿真，形成完整的学习闭环。</p>
+      <p>当前已收录二十个章节，按“谐振腔与激光器 → 行波非线性脉冲传输（三阶与二阶）→ 广义耗散孤子与微腔亮/暗耗散孤子 → 光学频率梳与超快测量光谱 → 波导、光栅、微腔模式耦合与光声/电光调制”的逻辑主线编排：F-P 光学腔 → F-P 腔动力学方程 → F-P 腔激光器 → 激光注入锁定 → 激光-微腔自注入锁定 → 非线性时域脉冲传输（三阶非线性作用）→ 非线性时域脉冲传输（二阶非线性作用）→ 广义耗散孤子 → 耗散 Kerr 孤子 → 正常色散暗脉冲与平顶孤子 → 脉冲式激光与光学频率梳 → 光场自干涉与傅里叶变换光谱仪 → 脉冲激光自相关与频率分辨光学开关测量 → 双光频梳多外差探测技术 → 色散傅里叶光谱测量 → 倏逝波模式耦合与非线性波导耦合 → 光栅模式耦合 → 微腔模式耦合 → 受激布里渊散射 → 电光调制效应与电光频梳。</p>
     </div>
   </div>
-
   <div class="section">
     <div class="section-title"><span class="section-icon">≡</span>目录</div>
     <div class="toc-list">
-      <a class="toc-item" href="fp-cavity.html" data-tab="fp-cavity.html">
-        <span class="toc-num">1</span>
-        <div class="toc-info">
-          <div class="toc-chapter">F-P 光学腔</div>
-          <div class="toc-desc">法布里-珀罗腔基本原理、多光束干涉推导、Airy 函数、FSR / Finesse / FWHM / Q 因子公式，以及含折射率与峰值自适应采样的反射/透射/损耗谱仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="fp-dynamics.html" data-tab="fp-dynamics.html">
-        <span class="toc-num">2</span>
-        <div class="toc-info">
-          <div class="toc-chapter">F-P 腔动力学方程</div>
-          <div class="toc-desc">从离散往返到连续微分：LLE 与 GLE 的两条推导路径、归一化方程、Cardano 立方求根算法，以及稳态 Kerr 双稳态与 Airy 函数对比仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="fp-laser.html" data-tab="fp-laser.html">
-        <span class="toc-num">3</span>
-        <div class="toc-info">
-          <div class="toc-chapter">F-P 腔激光器</div>
-          <div class="toc-desc">半导体增益模型、载流子-光子速率方程、阈值条件、Schawlow-Townes-Henry 线宽、自适应步长 RK4 算法，以及稳态多纵模光谱与弛豫振荡时域仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="injection-locking.html" data-tab="injection-locking.html">
-        <span class="toc-num">4</span>
-        <div class="toc-info">
-          <div class="toc-chapter">激光注入锁定</div>
-          <div class="toc-desc">单谐振峰激光模型（含 Henry 因子 α_H）、外部连续光注入锁定、Adler 方程与非对称锁定边界，以及频谱/调谐/Adler 区域/实时相位演化四视图仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="self-injection-locking.html" data-tab="self-injection-locking.html">
-        <span class="toc-num">5</span>
-        <div class="toc-info">
-          <div class="toc-chapter">激光-微腔自注入锁定</div>
-          <div class="toc-desc">Lang-Kobayashi 与耦合 LLE 方程、S 曲线解析推导、锁定带宽与线宽窄化、单调分支追踪算法，以及 S 曲线与微腔总线传输谱交互仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="kerr-dissipative-soliton.html" data-tab="kerr-dissipative-soliton.html">
-        <span class="toc-num">6</span>
-        <div class="toc-info">
-          <div class="toc-chapter">无源 Kerr 谐振腔中的时域耗散孤子</div>
-          <div class="toc-desc">归一化 LLE（含色散 d₂/d₃、失谐 δ₀、泵浦 S）、拉格朗日变分法 sech 解析解、分叉与呼吸子稳定性、Strang 分裂 SSFM 求解器，以及时域/频梳/收敛曲线三面板仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="general-dissipative-soliton.html" data-tab="general-dissipative-soliton.html">
-        <span class="toc-num">7</span>
-        <div class="toc-info">
-          <div class="toc-chapter">广义耗散孤子（CGLE / Kelly 边带 / 纯四次孤子）</div>
-          <div class="toc-desc">三次-五次 CGLE 主方程、高阶色散与纯四次孤子（PQS）、分立腔 Round-Trip 映射与 Kelly 边带、自适应步长 SSFM-RK4 千圈长程演化与 DW/Kelly 双共振仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="ftir-spectroscopy.html" data-tab="ftir-spectroscopy.html">
-        <span class="toc-num">8</span>
-        <div class="toc-info">
-          <div class="toc-chapter">光场自干涉与傅里叶变换光谱仪</div>
-          <div class="toc-desc">迈克尔逊干涉仪延时叠加与平方律探测、维纳-辛钦定理光谱反演、相干脉冲与非相干热光源统一框架、切趾窗与分辨率极限，以及四区联动交互仿真器</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="frog-measurement.html" data-tab="frog-measurement.html">
-        <span class="toc-num">9</span>
-        <div class="toc-info">
-          <div class="toc-chapter">脉冲自相关与频率分辨时域门测量（FROG）</div>
-          <div class="toc-desc">基于和频（SFG/SHG）的非线性强度自相关/互相关、2D FROG 时谱图与边缘分布定理、PCGPA 广义投影反演算法，以及耗散孤子/平顶啁啾/孤子+色散波/TOD 脉冲可调门宽交互仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="pulsed-laser-comb.html" data-tab="pulsed-laser-comb.html">
-        <span class="toc-num">10</span>
-        <div class="toc-info">
-          <div class="toc-chapter">脉冲式激光的时频域关系</div>
-          <div class="toc-desc">周期脉冲激光与光学频率梳的等价性、β-ω 空间中的群速度/相速度/f_ceo 几何起源、啁啾脉冲序列的频率梳不变性、冷腔反函数纵模色散统一理解，以及 f_ceo 四视图交互仿真</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="nonlinear-pulse-propagation.html" data-tab="nonlinear-pulse-propagation.html">
-        <span class="toc-num">11</span>
-        <div class="toc-info">
-          <div class="toc-chapter">非线性时域脉冲传输（GNLSE 与 RK4IP 自适应求解）</div>
-          <div class="toc-desc">麦克斯韦方程组与特征尺度体系、单偏振 d₃₃ 二阶统一公式（倍频 / 级联二阶 / 自差频红外辐射）、各向同性三阶非线性（SPM 高达四阶色散双边色散波 / 拉曼自频移 / 同步三倍频 THG）、Manley-Rowe 光子守恒与类 K-K 损耗，以及分为二阶与三阶独立验证双板块的 RK4IP 交互模拟器</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="dual-comb-spectroscopy.html" data-tab="dual-comb-spectroscopy.html">
-        <span class="toc-num">12</span>
-        <div class="toc-info">
-          <div class="toc-chapter">双光梳光谱技术（DCS）与多外差探测</div>
-          <div class="toc-desc">异步光学采样（ASOPS）、射频-光频映射图（0~f_r 与 f_r/2 中分界无重叠判据）、HITRAN 标准格式气体分子（¹²C₂H₂ / ¹²CO₂ / ¹²CH₄）复 Voigt 吸收-色散建模、色散式探测 vs 强度式探测对比，以及含相干平均与探测器噪声的实时交互仿真器</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="dispersive-fourier-transform.html" data-tab="dispersive-fourier-transform.html">
-        <span class="toc-num">13</span>
-        <div class="toc-info">
-          <div class="toc-chapter">色散傅里叶光谱测量（DFT）与鞍点近似</div>
-          <div class="toc-desc">空时对偶与时域夫琅禾费衍射、二阶/三阶色散鞍点（稳相）近似与 (D,S)↔(β₂,β₃) 精确换算、商用色散光纤（SMF-28 / DCF38 / C-DCF / NZ-DSF，0.05–30 km）工程选型、五维有效性判定信号，以及两阶段混合 GNLSE-Fresnel 交叉校验与可点击 2D 相图仿真器</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
-      <a class="toc-item" href="srs-sbs-dynamics.html" data-tab="srs-sbs-dynamics.html">
-        <span class="toc-num">14</span>
-        <div class="toc-info">
-          <div class="toc-chapter">受激拉曼散射与受激布里渊散射（SRS / SBS）动力学</div>
-          <div class="toc-desc">行波光纤光学声子（SRS）与声学声子（SBS）非弹性散射及泵浦线宽竞争（Logit 打靶 + 自适应 RK4 BVP 与商用光纤选型）；谐振腔前向光模、反向斯托克斯光模与局域声学模三模耦合 LLEs 方程组、稳态消去声场导出的前后向波等效衰减因子与等效失谐量，以及 420 点高分辨 RK4 扫频仿真（支持前后向波 Kerr 非线性倾斜叠加 SBS 削平/频移畸变）</div>
-        </div>
-        <span class="toc-arrow">›</span>
-      </a>
+      <a class="toc-item" href="fp-cavity.html" data-tab="fp-cavity.html"><span class="toc-num">1</span><div class="toc-info"><div class="toc-chapter">F-P 光学腔</div><div class="toc-desc">法布里-珀罗腔演进与应用、多光束干涉推导、Airy 函数、FSR / Finesse / FWHM / Q 因子公式，以及含折射率与峰值自适应采样的反射/透射/损耗谱仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="fp-dynamics.html" data-tab="fp-dynamics.html"><span class="toc-num">2</span><div class="toc-info"><div class="toc-chapter">F-P 腔动力学方程</div><div class="toc-desc">从离散往返到连续微分：LLE 与 GLE 的两条推导路径、归一化方程、Cardano 立方求根算法，以及稳态 Kerr 双稳态与 Airy 函数对比仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="fp-laser.html" data-tab="fp-laser.html"><span class="toc-num">3</span><div class="toc-info"><div class="toc-chapter">F-P 腔激光器</div><div class="toc-desc">半导体增益模型、载流子-光子速率方程、绝热近似合并方程与 P_out(I) 特性曲线、Schawlow-Townes-Henry 线宽、自适应步长 RK4 算法，以及多纵模光谱与弛豫振荡时域仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="injection-locking.html" data-tab="injection-locking.html"><span class="toc-num">4</span><div class="toc-info"><div class="toc-chapter">激光注入锁定</div><div class="toc-desc">单谐振峰激光模型（含 Henry 因子 α_H）、外部连续光注入锁定、广义 Adler 方程与非对称锁定边界，以及频谱/调谐/Adler 区域/实时相位演化四视图仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="self-injection-locking.html" data-tab="self-injection-locking.html"><span class="toc-num">5</span><div class="toc-info"><div class="toc-chapter">激光-微腔自注入锁定</div><div class="toc-desc">Lang-Kobayashi 与耦合 LLE 方程、S 曲线解析推导、锁定带宽与线宽窄化、单调分支追踪算法，以及 S 曲线与微腔总线传输谱交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="nonlinear-pulse-propagation-chi3.html" data-tab="nonlinear-pulse-propagation-chi3.html"><span class="toc-num">6</span><div class="toc-info"><div class="toc-chapter">非线性时域脉冲传输——三阶非线性作用（1D GNLSE）</div><div class="toc-desc">面向非线性光纤与硅光/氮化硅波导的超快动力学：3D 矢量 Maxwell 方程到 1D GNLSE 四阶段图解推导，以及反常色散孤子压缩、高阶色散 SCG+色散波、正常色散平顶脉冲、同步三倍频、自陡峭与拉曼自频移 RK4IP 仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="nonlinear-pulse-propagation-chi2.html" data-tab="nonlinear-pulse-propagation-chi2.html"><span class="toc-num">7</span><div class="toc-info"><div class="toc-chapter">非线性时域脉冲传输——二阶非线性作用（χ⁽²⁾ 与级联 Kerr）</div><div class="toc-desc">面向周期极化铌酸锂（PPLN / TFLN）非寻常光（e-mode, d₃₃）波导：Maxwell 方程到 1D 二阶非线性传输方程、准相位匹配（QPM）与级联二阶等效 Kerr 系数 γ_eff 推导，以及统一正频域轴下的二次谐波（SHG）、级联二阶孤子/平顶脉冲与脉冲自差频（IDFG）仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="general-dissipative-soliton.html" data-tab="general-dissipative-soliton.html"><span class="toc-num">8</span><div class="toc-info"><div class="toc-chapter">广义耗散孤子（CGLE / Kelly 边带 / 纯四次孤子）</div><div class="toc-desc">三次-五次 CGLE 主方程、高阶色散与纯四次孤子（PQS）、分立腔 Round-Trip 映射与 Kelly 边带、自适应步长 SSFM-RK4 千圈长程演化与 DW/Kelly 双共振仿真（高阶色散/PQS 工况自适应升采样 N=2048 高分辨解析 Kelly 边带）</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="kerr-dissipative-soliton.html" data-tab="kerr-dissipative-soliton.html"><span class="toc-num">9</span><div class="toc-info"><div class="toc-chapter">耗散 Kerr 孤子（DKS）</div><div class="toc-desc">无源高 Q 微腔广义归一化 LLE（含高阶色散 d₂/d₃/d₄ 与自陡峭 s）、调制不稳定性（MI）增益谱与边带分析、拉格朗日变分法与全失谐泵浦-失谐相图、预处理牛顿-拉弗森（Newton-Raphson）行波定态求解与自适应变步长 RK4IP 稳定性验证仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="dark-dissipative-soliton.html" data-tab="dark-dissipative-soliton.html"><span class="toc-num">10</span><div class="toc-info"><div class="toc-chapter">正常色散暗脉冲与平顶孤子（Dark Soliton / Platicon）</div><div class="toc-desc">正常色散微腔广义 LLE（d₂ &lt; 0）、CW 双稳态与上支调制稳定性严格证明、开关波（Switching Waves）与 Maxwell 平衡点锁定、量子化坍缩蛇形（Collapsed Snaking）与局部模式交叉（AMX）自启动起梳，以及开关波门函数 NR 定态求解与自适应 RK4IP 仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="pulsed-laser-comb.html" data-tab="pulsed-laser-comb.html"><span class="toc-num">11</span><div class="toc-info"><div class="toc-chapter">脉冲式激光与光学频率梳</div><div class="toc-desc">周期脉冲激光与光学频率梳的等价性、β-ω 空间中的群速度/相速度/f_ceo 几何起源、啁啾脉冲序列的频率梳不变性、冷腔反函数纵模色散统一理解，以及 f_ceo 四视图交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="ftir-spectroscopy.html" data-tab="ftir-spectroscopy.html"><span class="toc-num">12</span><div class="toc-info"><div class="toc-chapter">光场自干涉与傅里叶变换光谱仪</div><div class="toc-desc">迈克尔逊干涉仪延时叠加与平方律探测、维纳-辛钦定理光谱反演、相干脉冲与非相干热光源统一框架、切趾窗与分辨率极限，以及四区联动交互仿真器</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="pulse-autocorrelation.html" data-tab="pulse-autocorrelation.html"><span class="toc-num">13</span><div class="toc-info"><div class="toc-chapter">脉冲激光自相关与频率分辨光学开关测量</div><div class="toc-desc">基于和频（SFG/SHG）的非线性强度自相关/互相关、2D FROG 时谱图与边缘分布定理、PCGPA 广义投影反演算法，以及耗散孤子/平顶啁啾/孤子+色散波/TOD 脉冲可调门宽交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="dual-comb-spectroscopy.html" data-tab="dual-comb-spectroscopy.html"><span class="toc-num">14</span><div class="toc-info"><div class="toc-chapter">双光频梳多外差探测技术</div><div class="toc-desc">异步光学采样（ASOPS）、射频-光频映射图（0~f_r 与 f_r/2 中分界无重叠判据）、HITRAN 标准格式气体分子（¹²C₂H₂ / ¹²CO₂ / ¹²CH₄）复 Voigt 吸收-色散建模、色散式探测 vs 强度式探测对比，以及实际采样点数估算与逆向精确重采样交互仿真器</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="dispersive-fourier-transform.html" data-tab="dispersive-fourier-transform.html"><span class="toc-num">15</span><div class="toc-info"><div class="toc-chapter">色散傅里叶光谱测量</div><div class="toc-desc">空时对偶与时域夫琅禾费衍射、二阶/三阶色散鞍点（稳相）近似与 (D,S)↔(β₂,β₃) 精确换算、商用色散光纤（SMF-28 / DCF38 / C-DCF / NZ-DSF，0.05–30 km）工程选型、五维有效性判定信号，以及两阶段混合 GNLSE-Fresnel 交叉校验与可拖拽 2D 相图仿真器</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="evanescent-mode-coupling.html" data-tab="evanescent-mode-coupling.html"><span class="toc-num">16</span><div class="toc-info"><div class="toc-chapter">倏逝波模式耦合与非线性波导耦合</div><div class="toc-desc">由波动方程推导双波导模式耦合方程与自/互耦合系数、对称/非对称/色散局部对称（反交叉）相对有效折射率频谱、一维波导阵列离散衍射，以及对称双波导 Kerr 非线性耦合、3D Bloch 球与 (q, p) 哈密顿量等势图交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="grating-mode-coupling.html" data-tab="grating-mode-coupling.html"><span class="toc-num">17</span><div class="toc-info"><div class="toc-chapter">光栅模式耦合（布拉格反射 / 长周期 / 侧向辐射）</div><div class="toc-desc">倒格矢相位匹配统一框架：氮化硅波导左右侧壁机械光栅（布拉格+侧向辐射联动、横向重叠滚降透射恢复、LPG 切趾）与上表面深刻蚀垂直耦合，以及光纤 FBG/LPG 与多层介质镀膜 DBR（含占空比、渐变梯度、随机误差与 π 相移微腔）双平台交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="microcavity-mode-coupling.html" data-tab="microcavity-mode-coupling.html"><span class="toc-num">18</span><div class="toc-info"><div class="toc-chapter">微腔模式耦合（避免模式交叉 / 耦合 LLE / Kerr 倾斜）</div><div class="toc-desc">同腔双模族与双耦合微腔的四大耦合/泵浦情景（单泵浦、Add-Drop、共享总线 Fano 与双总线独立双泵浦）、含色散与 Kerr 非线性的模式耦合 Lugiato–Lefever 方程推导及集成色散频谱，以及失谐量–冷腔频率偏差参考图、自适应正值透射谱与 Kerr 峰倾斜双稳迟滞交互仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="stimulated-brillouin-scattering.html" data-tab="stimulated-brillouin-scattering.html"><span class="toc-num">19</span><div class="toc-info"><div class="toc-chapter">受激布里渊散射（开放光纤/波导与微腔三波光-声耦合）</div><div class="toc-desc">电致伸缩–光弹三波相干正反馈与洛伦兹增益谱推导：开放光纤/集成波导后向 SBS 泵浦耗尽与 Smith 阈值，以及高 Q 微腔前向泵浦–反向激发–声模三波耦合、光-声等效非线性相移（布里渊失谐量）、Kerr 非线性倾斜与自适应步长 Cash–Karp RK4(5) 动态扫频稳定性校验双平台仿真</div></div><span class="toc-arrow">›</span></a>
+      <a class="toc-item" href="electro-optic-comb.html" data-tab="electro-optic-comb.html"><span class="toc-num">20</span><div class="toc-info"><div class="toc-chapter">电光调制效应与电光频梳（无谐振腔行波级联与有谐振腔共振增强）</div><div class="toc-desc">Pockels 线性电光效应、半波电压 V_π、相位调制（PM）Jacobi–Anger 展开与马赫-曾德尔强度调制（MZM）：无谐振腔行波级联平顶 EO 频梳与时间透镜色散脉冲压缩，以及有谐振腔共振增强（TFLN/F-P）复数三对角精确求解、指数三角包络与色散截止/失谐补偿展宽双平台交互仿真</div></div><span class="toc-arrow">›</span></a>
     </div>
   </div>
-
   <div class="footer">
     <p>Photonics Learning WebBook | 光子学在线学习平台</p>
   </div>
 </div>
-
 <script>
 (function() {
   var links = document.querySelectorAll('.toc-item[data-tab]');

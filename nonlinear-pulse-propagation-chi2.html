@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>非线性时域脉冲传输——二阶非线性作用 - 光子学学习</title>
+<style>
+.chi2-sim { display: flex; flex-direction: column; gap: 0.72rem; margin-bottom: 1.2rem; overflow: hidden; }
+.chi2-verdict {
+display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+padding: 0.6rem 0.82rem; border-radius: var(--radius);
+background: var(--c-teal-50); border: 1px solid var(--c-teal-100); border-left: 4px solid var(--c-teal-600);
+}
+.chi2-verdict.casc { background: var(--c-purple-50); border-color: var(--c-purple-100); border-left-color: var(--c-purple-600); }
+.chi2-verdict.idfg { background: var(--c-amber-50); border-color: var(--c-amber-100); border-left-color: var(--c-amber-400); }
+.chi2-verdict-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.chi2-lamp {
+width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+background: var(--c-teal-600); box-shadow: 0 0 0 4px rgba(15, 110, 86, 0.22);
+}
+.chi2-verdict.casc .chi2-lamp { background: var(--c-purple-600); box-shadow: 0 0 0 4px rgba(83, 74, 183, 0.22); }
+.chi2-verdict.idfg .chi2-lamp { background: var(--c-amber-400); box-shadow: 0 0 0 4px rgba(239, 159, 39, 0.25); }
+.chi2-vtitle { font-size: 13.2px; font-weight: 700; color: var(--c-teal-600); line-height: 1.35; }
+.chi2-verdict.casc .chi2-vtitle { color: var(--c-purple-800); }
+.chi2-verdict.idfg .chi2-vtitle { color: var(--c-amber-600); }
+.chi2-vsub { font-size: 11.2px; color: var(--c-text-sec); margin-top: 2px; line-height: 1.45; }
+.chi2-scores { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+.chi2-chip {
+font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; font-weight: 600;
+padding: 2.5px 7px; border-radius: 6px; background: rgba(255,255,255,0.88);
+border: 0.5px solid var(--c-border-2); color: var(--c-text);
+}
+.chi2-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 0.48rem; }
+.chi2-metric { min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.45rem 0.58rem; }
+.chi2-metric-lbl { font-size: 10.5px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chi2-metric-val { font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.6px; font-weight: 600; color: var(--c-teal-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chi2-layout { display: grid; grid-template-columns: 282px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .chi2-layout { grid-template-columns: minmax(0, 1fr); } }
+.chi2-sidebar { min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.7rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.chi2-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.chi2-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; }
+.chi2-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.46rem; min-width: 0; }
+.chi2-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.chi2-ctrl-head { font-size: 11.2px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.34rem; display: flex; justify-content: space-between; align-items: center; }
+.chi2-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.chi2-preset-btn { min-width: 0; padding: 5px 6px; font-size: 10.2px; border: 0.5px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; transition: all 0.15s; font-family: inherit; text-align: left; line-height: 1.32; }
+.chi2-preset-btn:hover { background: var(--c-teal-50); border-color: var(--c-teal-400); color: var(--c-teal-600); }
+.chi2-preset-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.chi2-sw-box { background: var(--c-bg); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.45rem 0.52rem; display: flex; flex-direction: column; gap: 5px; }
+.chi2-sw-sub { display: flex; align-items: center; gap: 6px; font-size: 10.8px; color: var(--c-text-sec); cursor: pointer; line-height: 1.35; }
+.chi2-sw-sub input { accent-color: var(--c-teal-600); width: 13px; height: 13px; flex-shrink: 0; }
+.chi2-grid-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 3px; }
+.chi2-n-btn { padding: 4px 2px; font-size: 10.5px; font-family: "SF Mono", monospace; border: 0.5px solid var(--c-border-2); border-radius: 5px; background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; text-align: center; }
+.chi2-n-btn.active { background: var(--c-teal-600); color: #fff; border-color: var(--c-teal-600); font-weight: 600; }
+.chi2-z-row { display: flex; align-items: center; gap: 6px; }
+.chi2-z-num { width: 56px; padding: 2px 5px; font-size: 11px; font-family: "SF Mono", monospace; border: 0.5px solid var(--c-border-2); border-radius: 4px; background: var(--c-bg); color: var(--c-teal-600); font-weight: 600; text-align: right; }
+.chi2-slider-grp { display: flex; flex-direction: column; gap: 3px; margin-bottom: 5px; min-width: 0; }
+.chi2-slider-grp:last-child { margin-bottom: 0; }
+.chi2-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.8px; color: var(--c-text-sec); }
+.chi2-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-teal-600); flex-shrink: 0; }
+.chi2-btn-row { display: flex; gap: 5px; }
+.chi2-action-btn { flex: 1; padding: 6px 8px; font-size: 11.5px; font-weight: 500; border: 0.5px solid var(--c-border-2); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.chi2-action-btn.primary { background: var(--c-teal-600); color: #fff; border-color: var(--c-teal-600); }
+.chi2-action-btn.running { background: #e11d48 !important; border-color: #e11d48 !important; color: #fff; }
+.chi2-eq-bar { width: 100%; max-width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-teal-400); border-radius: var(--radius); padding: 0.42rem 0.68rem; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 10.6px; color: var(--c-teal-600); margin-bottom: 0.55rem; white-space: normal; word-break: break-word; line-height: 1.5; }
+.chi2-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.62rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .chi2-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.chi2-chart-card { min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.56rem; display: flex; flex-direction: column; gap: 0.32rem; }
+.chi2-chart-head { display: flex; flex-direction: column; gap: 3px; min-height: 39px; justify-content: space-between; }
+.chi2-chart-title { font-size: 11.4px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chi2-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 19px; font-size: 10px; color: var(--c-text-hint); }
+.chi2-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chi2-chart-sub .btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.chi2-badge { font-size: 10px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-teal-50); color: var(--c-teal-600); flex-shrink: 0; }
+.chi2-mini-btn { font-size: 9.8px; padding: 1.5px 6px; border-radius: 4px; border: 0.5px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; line-height: 1.35; }
+.chi2-mini-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-400); color: var(--c-teal-600); font-weight: 600; }
+.chi2-cv-wrap { width: 100%; height: 210px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.chi2-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.chi2-tip { margin-top: 0.58rem; padding: 0.55rem 0.8rem; border-radius: var(--radius); background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100); color: var(--c-blue-600); font-size: 11.8px; line-height: 1.6; }
+.qpm-demo-card {
+background: var(--c-bg); border: 0.8px solid var(--c-border-2); border-radius: var(--radius);
+box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.06); padding: 0.78rem 0.9rem; margin: 0.72rem 0;
+display: flex; flex-direction: column; gap: 0.55rem;
+}
+.qpm-demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.qpm-demo-title { display: flex; align-items: center; gap: 0.45rem; font-size: 12.4px; font-weight: 700; color: var(--c-text); }
+.qpm-demo-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.qpm-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.qpm-ctrl-btn {
+font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+border: 0.6px solid var(--c-border-2); background: var(--c-bg); color: var(--c-text-sec);
+cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+}
+.qpm-ctrl-btn:hover { background: var(--c-bg-sec); border-color: var(--c-teal-400); color: var(--c-teal-600); }
+.qpm-ctrl-btn.act-teal { background: var(--c-teal-600); color: #ffffff; border-color: var(--c-teal-600); }
+.qpm-ctrl-btn.act-violet { background: var(--c-purple-600); color: #ffffff; border-color: var(--c-purple-600); }
+.qpm-cv-box {
+position: relative; width: 100%; border-radius: var(--radius); overflow: hidden;
+border: 0.6px solid var(--c-border); background: #faf9f7;
+}
+.qpm-cv-box canvas { display: block; width: 100%; }
+.qpm-sliders {
+display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+gap: 0.6rem; padding-top: 0.5rem; border-top: 0.5px solid var(--c-border);
+}
+.qpm-sl-item { display: flex; flex-direction: column; gap: 3px; }
+.qpm-sl-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--c-text-sec); }
+.qpm-sl-lbl span:last-child { font-family: "SF Mono", monospace; color: var(--c-teal-600); }
+.qpm-sl-item input[type="range"] { width: 100%; accent-color: #0F6E56; cursor: pointer; display: block; }
+.qpm-cap {
+font-size: 11.4px; color: var(--c-text-sec); background: var(--c-bg-sec);
+border: 0.5px solid var(--c-border); border-radius: var(--radius); padding: 0.5rem 0.7rem; line-height: 1.52;
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="section">
+<div class="section-title"><span class="section-icon">7</span>非线性时域脉冲传输——二阶非线性作用（$\chi^{(2)}$ 与级联 Kerr）</div>
+<p class="section-desc">面向周期极化铌酸锂（PPLN / TFLN）非寻常光（e-mode, $d_{33}$）波导的超快动力学：3D 矢量麦克斯韦方程 → 准相位匹配（QPM）与走离/色散耦合方程 → 级联二阶等效 Kerr 系数 $\gamma_{\text{eff}}$ 推导 → 二次谐波（SHG）、级联二阶孤子/平顶脉冲与脉冲自差频（IDFG）统一正频域 RK4IP 仿真</p>
+</div>
+
+<div class="tab-switch">
+<button class="active" data-panel="principle">原理阐述</button>
+<button data-panel="derivation">理论推导</button>
+<button data-panel="simulation">交互仿真</button>
+</div>
+
+<div class="tab-panel active" id="panel-principle">
+<div class="section">
+<div class="section-title"><span class="section-icon">1</span>非中心对称晶体与薄膜铌酸锂波导中的二阶非线性物理</div>
+
+<div class="topic-card" style="background:#f0fdf9;border-color:#99f6e4;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">二阶非线性脉冲传输与级联效应的技术演进与应用综述</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>1961 年 Franken 等演示光学二次谐波产生（SHG）后，准相位匹配（QPM）与周期极化铌酸锂（PPLN）解决了自然色散失配难题；1990 年代 De Salvo 等阐明了失配二阶非线性对基频引入的级联等效 Kerr 效应。近年来，绝缘体上薄膜铌酸锂（TFLN / LNOI）亚微米波导大幅提升了非线性转换效率与集成度。</p>
+ <p><strong>应用领域：</strong>广泛应用于可见光与近/中红外激光倍频与差频光源、片上高效频率转换器、级联非线性脉冲整形与孤子动力学研究，以及量子纠缠光子对产生。</p>
+ </div>
+</div>
+
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">$d_{33}$ 准相位匹配、群速度走离与级联二阶非线性效应</div><span class="topic-badge badge-theory">物理图像</span></div>
+ <div class="topic-body">
+ <p>在缺乏空间反演对称性的非中心对称晶体（如周期极化铌酸锂 PPLN 及绝缘体上薄膜铌酸锂 TFLN / LNOI）中，二阶非线性极化张量 $\boldsymbol{\chi}^{(2)}$ 占主导地位。对于 $x$-切或 $z$-切铌酸锂（LN）波导中传播的非寻常偏振光（e-mode），利用最大的非线性系数 $d_{33} \approx 25\text{–}27,\text{pm/V}$ 与亚微米波导高光场限制，可在毫米量级波导内实现高达数千 $%/(\text{W}\cdot\text{cm}^2)$ 的归一化非线性转换效率。超快脉冲在 $\chi^{(2)}$ 波导中的传输具有以下核心特征：</p>
+ <ul>
+ <li><strong>准相位匹配（Quasi-Phase Matching, QPM）与残余相位失配 $\Delta\beta_{\text{eff}}$</strong>：由于基频（FW, $\omega_1$）与二次谐波（SH, $2\omega_1$）存在自然色散波矢失配 $\Delta\beta_0 = \beta(2\omega_1) - 2\beta(\omega_1)$，通过周期性反转极化畴（极化周期 $\Lambda_{\text{QPM}}$ 对应光栅波矢 $G_m = \frac{2\pi m}{\Lambda_{\text{QPM}}}$），使有效失配 $\Delta\beta_{\text{eff}} = \Delta\beta_0 - G_m$ 趋近于零，保障相干能量累积。</li>
+ <li><strong>群速度走离（Group-Velocity Walk-Off, $\delta_{21}$）与群速度色散（$\beta_{2,1}, \beta_{2,2}$）</strong>：基频与二次谐波通常具有不同的群速度（$v_{g1} \neq v_{g2}$），在随动基频时间坐标 $T = t - \beta_{1,1}z$ 下，二次谐波包络相对移动速率为 $\delta_{21} = \beta_{1,2} - \beta_{1,1} = \frac{1}{v_{g2}} - \frac{1}{v_{g1}}$。当脉冲足够短或波导足够长时，走离长度 $L_{\text{walk}} = T_0/|\delta_{21}|$ 决定时域脉冲重叠与脉冲展宽/分离行为。</li>
+ <li><strong>二次谐波产生（SHG, $\omega_1 \to 2\omega_1$）</strong>：在准相位匹配（$\Delta\beta_{\text{eff}} \approx 0$）条件下，基频脉冲能量相干转移至倍频波包 $A_2(z, T)$；当计入走离与色散时，可观察到倍频脉冲的走离拖尾、啁啾转移以及强泵浦下的往复能量交换。</li>
+ <li><strong>级联二阶非线性与等效 Kerr 效应（Cascaded $\chi^{(2)}$ Kerr Effect）</strong>：当存在非零相位失配（$\Delta\beta_{\text{eff}} \neq 0$）时，基频先上转换为二次谐波，再下转换回基频并积累附加非线性相移。在大失配（$|\Delta\beta_{\text{eff}}| L_{\text{NL}}^{(2)} \gg 1$）渐近极限下，该级联过程等效于基频上的<strong>三阶 Kerr 自相位调制（SPM）</strong>，其等效非线性系数 $\gamma_{\text{casc}} \propto -\frac{\kappa^2}{\Delta\beta_{\text{eff}}}$ 的<strong>符号与大小均可由失配 $\Delta\beta_{\text{eff}}$ 人工调控</strong>，从而在正常色散波导中合成出等效反常色散孤子或平顶脉冲。</li>
+ <li><strong>脉冲内差频产生（Intra-Pulse Difference-Frequency Generation, IDFG）</strong>：宽带超短脉冲自身不同频率成分之间通过二阶差频混合（$\omega_{\text{diff}} = \omega_a - \omega_b$），可直接产生中红外/长波波段相干辐射，并在双共振或宽带相位匹配下拓宽输出光谱。</li>
+ </ul>
+ <table class="data-table">
+ <thead><tr><th>特征物理量 / 效应</th><th>定义表达式</th><th>物理意义与调控机制</th></tr></thead>
+ <tbody>
+ <tr><td><strong>准相位匹配有效失配 $\Delta\beta_{\text{eff}}$</strong></td><td>$\Delta\beta_{\text{eff}} = \beta(2\omega_1) - 2\beta(\omega_1) - \dfrac{2\pi m}{\Lambda_{\text{QPM}}}$</td><td>决定 SHG 转换效率、级联相移符号与大小，可通过周期 $\Lambda_{\text{QPM}}$ 或温度调谐</td></tr>
+ <tr><td><strong>群速度走离长度 $L_{\text{walk}}$</strong></td><td>$L_{\text{walk}} = \dfrac{T_0}{|\beta_{1,2} - \beta_{1,1}|}$</td><td>衡量基频与倍频脉冲因群速度差而分离的特征距离；$L_{\text{walk}} \ll L_{\text{SHG}}$ 时呈现显著走离效应</td></tr>
+ <tr><td><strong>级联二阶等效 Kerr 系数</strong></td><td>$\gamma_{\text{casc}}(\Delta\beta_{\text{eff}}) \approx -\dfrac{\kappa^2}{\Delta\beta_{\text{eff}}}$</td><td>大失配下将 $\chi^{(2)}!:!\chi^{(2)}$ 级联映射为等效 SPM，正负号随 $\Delta\beta_{\text{eff}}$ 符号翻转</td></tr>
+ <tr><td><strong>脉冲内差频产生（IDFG）</strong></td><td>$\tilde{P}_{\text{IDFG}}(\Omega_{\text{ir}}) \propto \int \tilde{A}(\Omega + \Omega_{\text{ir}})\tilde{A}^*(\Omega),\mathrm{d}\Omega$</td><td>同一宽带脉冲高低频成分差频混合产生新频谱分量，扩展长波输出带宽</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>PPLN / TFLN 二阶非线性传输与级联效应图解</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">极化反转光栅、基频-倍频走离耦合与统一正频域建模</div><span class="topic-badge badge-theory">可视化图解</span></div>
+ <div class="topic-body">
+ <p>下图展示了周期极化波导中二阶非线性作用（SHG / 级联 Kerr / IDFG）的物理结构与正频域频谱映射关系：</p>
+ <div class="diagram-box">
+ <svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" style="max-width:860px;">
+ <defs>
+ <marker id="arr7P" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+ <marker id="arr7T" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+ <marker id="arr7A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#854F0B"/></marker>
+ </defs>
+ <text x="430" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F6E56">PPLN / TFLN 周期极化波导二阶非线性动力学（SHG · 级联 Kerr · IDFG）</text>
+ <rect x="14" y="34" width="406" height="150" rx="8" fill="#ffffff" stroke="#1D9E75" stroke-width="1.4"/>
+ <rect x="14" y="34" width="406" height="24" rx="8" fill="#E1F5EE"/>
+ <text x="24" y="50" font-size="11" font-weight="700" fill="#0F6E56">① 周期极化 QPM 波导（Λ_QPM, d₃₃）与基频-倍频耦合</text>
+ <rect x="28" y="76" width="46" height="28" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+ <rect x="74" y="76" width="46" height="28" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+ <rect x="120" y="76" width="46" height="28" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+ <rect x="166" y="76" width="46" height="28" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+ <text x="51" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#0F6E56">+d₃₃</text>
+ <text x="97" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#534AB7">−d₃₃</text>
+ <text x="143" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#0F6E56">+d₃₃</text>
+ <text x="189" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#534AB7">−d₃₃</text>
+ <line x1="28" y1="114" x2="120" y2="114" stroke="#0F6E56" stroke-width="1.2"/>
+ <text x="74" y="126" text-anchor="middle" font-size="8.8" fill="#5f5e5a">周期 Λ_QPM</text>
+ <text x="224" y="80" font-size="9.3" font-weight="600" fill="#0F6E56">准相位匹配条件:</text>
+ <text x="228" y="96" font-size="8.8" font-family="monospace" fill="#2c2c2a">Δβ_eff = β(2ω₁)−2β(ω₁)−2π/Λ</text>
+ <text x="224" y="116" font-size="9.3" font-weight="600" fill="#534AB7">走离与色散算子:</text>
+ <text x="228" y="132" font-size="8.8" font-family="monospace" fill="#5f5e5a">δ₂₁ = β₁(2ω₁) − β₁(ω₁)</text>
+ <text x="228" y="148" font-size="8.8" font-family="monospace" fill="#5f5e5a">D̂ⱼ = −iβ₂,ⱼ/2·∂_T² + β₃,ⱼ/6·∂_T³</text>
+ <text x="120" y="164" text-anchor="middle" font-size="8.8" fill="#0F6E56" font-weight="600">TFLN 高约束增强模场重叠与转换效率</text>
+ <rect x="440" y="34" width="406" height="150" rx="8" fill="#ffffff" stroke="#7F77DD" stroke-width="1.4"/>
+ <rect x="440" y="34" width="406" height="24" rx="8" fill="#EEEDFE"/>
+ <text x="450" y="50" font-size="11" font-weight="700" fill="#3C3489">② 级联二阶非线性（Cascaded χ⁽²⁾）与等效 Kerr 效应</text>
+ <text x="454" y="76" font-size="9.5" font-weight="600" fill="#3C3489">上转换 + 失配下转换闭环：</text>
+ <text x="458" y="94" font-size="9" font-family="monospace" fill="#0F6E56">A₁(ω₁) + A₁(ω₁) → A₂(2ω₁) [Δβ_eff ≠ 0]</text>
+ <text x="458" y="110" font-size="9" font-family="monospace" fill="#534AB7">A₂(2ω₁) − A₁*(ω₁) → A₁(ω₁) [附加相移]</text>
+ <text x="454" y="132" font-size="9.5" font-weight="600" fill="#854F0B">大失配渐近等效非线性系数：</text>
+ <text x="458" y="150" font-size="9.2" font-family="monospace" fill="#854F0B">γ_eff ≈ −κ² / Δβ_eff (符号由 Δβ_eff 调控)</text>
+ <text x="454" y="170" font-size="8.8" fill="#5f5e5a">可生成级联二阶孤子、呼吸子与平顶波包</text>
+ <rect x="14" y="198" width="832" height="146" rx="8" fill="#ffffff" stroke="#378ADD" stroke-width="1.4"/>
+ <rect x="14" y="198" width="832" height="24" rx="8" fill="#E6F1FB"/>
+ <text x="24" y="214" font-size="11" font-weight="700" fill="#185FA5">③ 统一正频域轴下的多通道动力学：基频 (ω₁)、二次谐波 (2ω₁) 与脉冲内差频 (IDFG)</text>
+ <line x1="60" y1="306" x2="800" y2="306" stroke="#888780" stroke-width="1.2" marker-end="url(#arr7T)"/>
+ <text x="806" y="310" font-size="9.5" font-weight="700" fill="#2c2c2a">正频 ω</text>
+ <path d="M 150 306 Q 185 306 205 272 Q 225 306 260 306" fill="rgba(15,110,86,0.22)" stroke="#0F6E56" stroke-width="1.8"/>
+ <text x="205" y="264" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F6E56">IDFG (差频带)</text>
+ <path d="M 350 306 Q 405 306 435 244 Q 465 306 520 306" fill="rgba(83,74,183,0.22)" stroke="#534AB7" stroke-width="2"/>
+ <text x="435" y="236" text-anchor="middle" font-size="9.5" font-weight="700" fill="#534AB7">基频脉冲 ω₁</text>
+ <path d="M 590 306 Q 635 306 660 256 Q 685 306 730 306" fill="rgba(225,29,72,0.20)" stroke="#e11d48" stroke-width="1.9"/>
+ <text x="660" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e11d48">二次谐波 2ω₁ (SHG)</text>
+ <path d="M 435 232 Q 547 216 660 234" fill="none" stroke="#854F0B" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arr7A)"/>
+ <text x="547" y="224" text-anchor="middle" font-size="8.8" font-weight="600" fill="#854F0B">2ω₁ = ω₁ + ω₁ (SHG / 级联)</text>
+ <path d="M 435 246 Q 320 232 205 256" fill="none" stroke="#0F6E56" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arr7T)"/>
+ <text x="320" y="236" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0F6E56">差频混合 (IDFG)</text>
+ </svg>
+ <div class="diagram-caption">图 1. 周期极化铌酸锂（PPLN / TFLN）波导中 QPM 光栅耦合、级联二阶 Kerr 效应与统一正频域 SHG / IDFG 机制</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="tab-panel" id="panel-derivation">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>从 3D 麦克斯韦方程到 1D 二阶非线性耦合传输方程</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">二阶极化源项 $\mathbf{P}^{(2)}$、准相位匹配（QPM）与基频-倍频耦合方程</div><span class="topic-badge badge-formula">严格推导</span></div>
+ <div class="topic-body">
+ <p><strong>1. 含二阶极化项的波动方程与模态投影</strong> — 在非中心对称晶体中，总极化包含线性部分与二阶非线性极化 $\mathbf{P}^{(2)}$。在 $x$-切或 $z$-切 PPLN / TFLN 波导中，对于非寻常光（e-mode，$d_{33}$）主导模，经横截面本征模 $F_j(x,y)$ 投影与前向单边带化后，在随动时间坐标 $T = t - \beta_{1,1}z$ 下，基频包络 $A_1(z, T)$ 与二次谐波包络 $A_2(z, T)$ 满足耦合方程组：</p>
+ <div class="formula-box">
+ $$\frac{\partial A_1}{\partial z} = \hat{D}_1 A_1 + i,\kappa_1, A_2 A_1^* e^{-i\Delta\beta_{\text{eff}} z}$$
+ $$\frac{\partial A_2}{\partial z} = -\delta_{21}\frac{\partial A_2}{\partial T} + \hat{D}_2 A_2 + i,\kappa_2, A_1^2 e^{+i\Delta\beta_{\text{eff}} z}$$
+ <div class="formula-label">其中 $\hat{D}_j = -i\frac{\beta_{2,j}}{2}\frac{\partial^2}{\partial T^2} + \frac{\beta_{3,j}}{6}\frac{\partial^3}{\partial T^3} - \frac{\alpha_j}{2}$ 为高阶色散与损耗算子，$\delta_{21} = \beta_{1,2} - \beta_{1,1}$ 为群速度走离参数</div>
+ </div>
+ <p><strong>2. 准相位匹配（QPM）与有效失配 $\Delta\beta_{\text{eff}}$</strong> — 周期极化反转使 $d(z) = d_{33},\operatorname{sgn}[\cos(2\pi z/\Lambda_{\text{QPM}})]$。展开为一阶傅里叶分量（占空比 $50%$ 时一阶傅里叶系数为 $2/\pi$）后，光栅波矢 $G_{\text{QPM}} = \frac{2\pi}{\Lambda_{\text{QPM}}}$ 补偿自然波矢失配 $\Delta\beta_0 = \beta(2\omega_1) - 2\beta(\omega_1)$：</p>
+ <div class="formula-box">
+ $$\Delta\beta_{\text{eff}} = \beta(2\omega_1) - 2\beta(\omega_1) - \frac{2\pi}{\Lambda_{\text{QPM}}}, \qquad \kappa \propto \frac{2}{\pi},d_{33},\omega_1 \sqrt{\frac{2\mu_0}{c,n_1^2 n_2,A_{\text{eff}}}}$$
+ <div class="formula-label">当 $\Delta\beta_{\text{eff}} = 0$ 时实现理想准相位匹配，二次谐波随传输距离相干增长</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>级联二阶等效 Kerr 效应（$\gamma_{\text{casc}}$）、IDFG 与 RK4IP 求解</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">大失配渐近展开、脉冲内差频（IDFG）与相互作用绘景 RK4IP 算法</div><span class="topic-badge badge-formula">级联与算法</span></div>
+ <div class="topic-body">
+ <p><strong>1. 级联二阶非线性等效 Kerr 系数推导</strong> — 当存在相位失配（$\Delta\beta_{\text{eff}} \neq 0$）且走离/色散在短尺度上可近似时，对二次谐波方程做准稳态/大失配渐近展开 $\frac{\partial A_2}{\partial z} \approx i\kappa A_1^2 e^{i\Delta\beta_{\text{eff}}z} \Rightarrow A_2(z, T) \approx \frac{\kappa}{\Delta\beta_{\text{eff}}}A_1^2 e^{i\Delta\beta_{\text{eff}}z}$（计入边界条件与失配相位），代入基频方程得到：</p>
+ <div class="formula-box">
+ $$\frac{\partial A_1}{\partial z} = \hat{D}_1 A_1 + i,\gamma_{\text{casc}},|A_1|^2 A_1, \qquad \gamma_{\text{casc}} = -\frac{\kappa^2}{\Delta\beta_{\text{eff}}}$$
+ <div class="formula-label">级联二阶效应在基频端等效为三阶 Kerr 系数 $\gamma_{\text{casc}}$：当 $\Delta\beta_{\text{eff}} > 0$ 时 $\gamma_{\text{casc}} < 0$（等效自聚焦/孤子压缩），当 $\Delta\beta_{\text{eff}} < 0$ 时 $\gamma_{\text{casc}} > 0$（等效散焦/平顶脉冲）</div>
+ </div>
+ <p><strong>2. 脉冲内差频产生（IDFG）与统一正频域 RK4IP 离散</strong> — 宽带超短脉冲的自身频率分量通过二阶差频产生长波/中红外分量 $A_{\text{ir}}(z, T)$，并与基频/倍频在频域线性色散算子 $e^{\hat{D}_j h/2}$ 驱动下采用 <strong>RK4IP</strong> 推进四阶精度：</p>
+ <div class="formula-box">
+ $$\frac{\partial A_{\text{ir}}}{\partial z} = -\delta_{\text{ir},1}\frac{\partial A_{\text{ir}}}{\partial T} + \hat{D}_{\text{ir}} A_{\text{ir}} + i,\kappa_{\text{dfg}}!\left[A_1(z, T),A_1^*(z, T - \Delta T_{\text{dfg}})\right]e^{-i\Delta\beta_{\text{dfg}} z}$$
+ <div class="formula-label">在统一正频域网格上并行执行线性半步频域相位旋转与非线性四阶 RK 步进，兼顾 SHG、级联孤子与 IDFG 演化</div>
+ </div>
+
+ <div class="qpm-demo-card">
+ <div class="qpm-demo-bar">
+ <div class="qpm-demo-title"><span class="qpm-demo-dot" style="background:#0F6E56;"></span>7.1 准相位匹配（QPM）失配曲线与级联二阶等效 Kerr 系数 $\gamma_{\text{casc}}$ 交互演示</div>
+ <div class="qpm-btn-row">
+ <button class="qpm-ctrl-btn act-teal" id="q7-mode-shg" onclick="q7SetMode('shg')">QPM 调谐曲线 (SHG)</button>
+ <button class="qpm-ctrl-btn" id="q7-mode-casc" onclick="q7SetMode('casc')">级联等效 Kerr $\gamma_{\text{casc}}(\Delta\beta_{\text{eff}})$</button>
+ </div>
+ </div>
+ <div class="qpm-cv-box"><canvas id="q7-cv" height="240"></canvas></div>
+ <div class="qpm-sliders">
+ <div class="qpm-sl-item"><div class="qpm-sl-lbl"><span>波导长度 $L$ (mm)</span><span id="q7-v-L">4.00</span></div><input type="range" id="q7-L" min="1.0" max="10.0" step="0.2" value="4.00" oninput="q7Draw()"></div>
+ <div class="qpm-sl-item"><div class="qpm-sl-lbl"><span>有效失配 $\Delta\beta_{\text{eff}}$ (rad/mm)</span><span id="q7-v-dk">0.00</span></div><input type="range" id="q7-dk" min="-4.0" max="4.0" step="0.1" value="0.00" oninput="q7Draw()"></div>
+ <div class="qpm-sl-item"><div class="qpm-sl-lbl"><span>二阶耦合强度 $\kappa$</span><span id="q7-v-k">1.40</span></div><input type="range" id="q7-k" min="0.4" max="2.5" step="0.1" value="1.40" oninput="q7Draw()"></div>
+ </div>
+ <p class="qpm-cap" id="q7-cap"><strong>物理判据：</strong>在 SHG 调谐曲线中，主瓣峰值位于 $\Delta\beta_{\text{eff}} = 0$，半高全宽约为 $0.886 \times 2\pi / L$；在级联模式下，$\gamma_{\text{casc}} = -\kappa^2/\Delta\beta_{\text{eff}}$ 随失配符号反转而切换等效自聚焦/散焦极性。</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="tab-panel" id="panel-simulation">
+ <div class="chi2-verdict" id="c7-verdict">
+ <div class="chi2-verdict-left">
+ <div class="chi2-lamp"></div>
+ <div>
+ <div class="chi2-vtitle" id="c7-vtitle">场景 ①：准相位匹配二次谐波产生（SHG, Δβ_eff = 0）</div>
+ <div class="chi2-vsub" id="c7-vsub">基频脉冲（ω₁）与倍频脉冲（2ω₁）在走离与色散算子下耦合演化，能量相干转移至二次谐波波段</div>
+ </div>
+ </div>
+ <div class="chi2-scores">
+ <span class="chi2-chip" id="c7chip-shg">SHG 效率 = —</span>
+ <span class="chi2-chip" id="c7chip-gcasc">γ_casc = —</span>
+ </div>
+ </div>
+
+ <div class="sim-container chi2-sim" id="sec-chi2" style="margin-bottom:0;">
+ <div class="chi2-metrics">
+ <div class="chi2-metric"><div class="chi2-metric-lbl">传输距离 z / Z_max</div><div class="chi2-metric-val" id="c7m-z">0.00 / 1.20</div></div>
+ <div class="chi2-metric"><div class="chi2-metric-lbl">有效失配 Δβ_eff</div><div class="chi2-metric-val" id="c7m-dk" style="color:#185FA5;">0.00</div></div>
+ <div class="chi2-metric"><div class="chi2-metric-lbl">SHG 转换效率 η_SH</div><div class="chi2-metric-val" id="c7m-shg" style="color:#e11d48;">0.0%</div></div>
+ <div class="chi2-metric"><div class="chi2-metric-lbl">级联 Kerr γ_casc</div><div class="chi2-metric-val" id="c7m-gcasc" style="color:var(--c-purple-600);">—</div></div>
+ <div class="chi2-metric"><div class="chi2-metric-lbl">IDFG 差频占比</div><div class="chi2-metric-val" id="c7m-idfg" style="color:var(--c-amber-600);">0.0%</div></div>
+ <div class="chi2-metric"><div class="chi2-metric-lbl">总能量守恒 E/E₀</div><div class="chi2-metric-val" id="c7m-en" style="color:var(--c-teal-600);">1.000</div></div>
+ </div>
+
+ <div class="chi2-layout">
+ <aside class="chi2-sidebar">
+ <div class="chi2-ctrl-sec">
+ <div class="chi2-ctrl-head">二阶非线性（χ⁽²⁾）典型场景预设</div>
+ <div class="chi2-preset-grid">
+ <button class="chi2-preset-btn active" id="c7pre-shg" onclick="c7Preset('shg')">① 二次谐波 SHG<br><span style="font-size:9px;opacity:0.75;">Δβ_eff=0 能量转换</span></button>
+ <button class="chi2-preset-btn" id="c7pre-walk" onclick="c7Preset('walk')">② 群速度走离 SHG<br><span style="font-size:9px;opacity:0.75;">δ₂₁≠0 时域走离分离</span></button>
+ <button class="chi2-preset-btn" id="c7pre-sol" onclick="c7Preset('sol')">③ 级联二阶孤子<br><span style="font-size:9px;opacity:0.75;">Δβ_eff&gt;0 等效自聚焦</span></button>
+ <button class="chi2-preset-btn" id="c7pre-flat" onclick="c7Preset('flat')">④ 级联平顶脉冲<br><span style="font-size:9px;opacity:0.75;">Δβ_eff&lt;0 等效散焦矩形</span></button>
+ <button class="chi2-preset-btn" id="c7pre-idfg" onclick="c7Preset('idfg')">⑤ 脉冲自差频 IDFG<br><span style="font-size:9px;opacity:0.75;">宽带差频产生长波</span></button>
+ <button class="chi2-preset-btn" id="c7pre-breathe" onclick="c7Preset('breathe')">⑥ 强泵浦呼吸振荡<br><span style="font-size:9px;opacity:0.75;">高 κ 往复交换演化</span></button>
+ </div>
+ </div>
+
+ <div class="chi2-ctrl-sec">
+ <div class="chi2-ctrl-head">二阶非线性物理项开关</div>
+ <div class="chi2-sw-box">
+ <label class="chi2-sw-sub"><input type="checkbox" id="c7sw-shg" checked>基频-倍频耦合 (SHG / 级联)</label>
+ <label class="chi2-sw-sub"><input type="checkbox" id="c7sw-walk" checked>群速度走离 δ₂₁ 与色散 β₂</label>
+ <label class="chi2-sw-sub"><input type="checkbox" id="c7sw-idfg">脉冲自差频 IDFG 通道</label>
+ </div>
+ </div>
+
+ <div class="chi2-ctrl-sec">
+ <div class="chi2-ctrl-head">传播长度 Z_max 与 FFT 网格 N</div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>归一化传输长度 Z_max</span><div class="chi2-z-row"><input type="number" id="c7n-zmax" class="chi2-z-num" min="0.2" max="6.0" step="0.05" value="1.20"></div></div>
+ <input type="range" id="c7s-zmax" min="0.2" max="4.0" step="0.05" value="1.20">
+ </div>
+ <div class="chi2-slider-row" style="margin-top:3px;"><span>采样点数 N (FFT 网格)</span><span class="val" id="c7v-Ngrid">512</span></div>
+ <div class="chi2-grid-opts" id="c7-nopts">
+ <button class="chi2-n-btn" data-n="256" onclick="c7SetGridN(256)">256</button>
+ <button class="chi2-n-btn active" data-n="512" onclick="c7SetGridN(512)">512</button>
+ <button class="chi2-n-btn" data-n="1024" onclick="c7SetGridN(1024)">1024</button>
+ <button class="chi2-n-btn" data-n="2048" onclick="c7SetGridN(2048)">2048</button>
+ </div>
+ </div>
+
+ <div class="chi2-ctrl-sec">
+ <div class="chi2-btn-row">
+ <button class="chi2-action-btn primary" id="c7btn-run" onclick="c7ToggleRun()">▶ 运行 / 暂停</button>
+ <button class="chi2-action-btn" onclick="c7Reset(true)">重置</button>
+ </div>
+ </div>
+
+ <div class="chi2-ctrl-sec">
+ <div class="chi2-ctrl-head">PPLN / TFLN 二阶参数调节</div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>二阶耦合系数 κ (d₃₃/A_eff)</span><span class="val" id="c7v-kap">1.20</span></div>
+ <input type="range" id="c7s-kap" min="0.2" max="2.5" step="0.05" value="1.20">
+ </div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>有效失配 Δβ_eff (QPM 调谐)</span><span class="val" id="c7v-dk">0.00</span></div>
+ <input type="range" id="c7s-dk" min="-3.0" max="3.0" step="0.05" value="0.00">
+ </div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>群速度走离 δ₂₁</span><span class="val" id="c7v-wlk">0.20</span></div>
+ <input type="range" id="c7s-wlk" min="-1.5" max="1.5" step="0.05" value="0.20">
+ </div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>基频二阶色散 β₂,₁</span><span class="val" id="c7v-b21">-0.50</span></div>
+ <input type="range" id="c7s-b21" min="-1.5" max="1.5" step="0.05" value="-0.50">
+ </div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>倍频二阶色散 β₂,₂</span><span class="val" id="c7v-b22">0.30</span></div>
+ <input type="range" id="c7s-b22" min="-1.5" max="1.5" step="0.05" value="0.30">
+ </div>
+ <div class="chi2-slider-grp">
+ <div class="chi2-slider-row"><span>IDFG 差频强度 κ_dfg</span><span class="val" id="c7v-dfg" style="color:var(--c-amber-600);">0.00</span></div>
+ <input type="range" id="c7s-dfg" min="0.0" max="0.8" step="0.02" value="0.00">
+ </div>
+ </div>
+ </aside>
+
+ <div class="chi2-main-col">
+ <div class="chi2-eq-bar" id="c7-eq-bar">活跃耦合组：∂A₁/∂z = D̂₁A₁ + iκA₂A₁*e^{−iΔβ_eff z} · ∂A₂/∂z = −δ₂₁∂_TA₂ + D̂₂A₂ + iκA₁²e^{+iΔβ_eff z}</div>
+ <div class="chi2-charts-grid">
+ <div class="chi2-chart-card">
+ <div class="chi2-chart-head">
+ <div class="chi2-chart-title"><span class="chi2-badge">1</span>时域脉冲演化 |A₁|² 与 |A₂|²</div>
+ <div class="chi2-chart-sub">
+ <span class="leg">虚线：输入 · 蓝：基频 A₁ · 红：倍频 A₂</span>
+ <span class="btns"><button class="chi2-mini-btn active" id="c7btn-lin" onclick="c7SetLog(false)">线性</button><button class="chi2-mini-btn" id="c7btn-log" onclick="c7SetLog(true)">dB</button></span>
+ </div>
+ </div>
+ <div class="chi2-cv-wrap"><canvas id="c7cv-time"></canvas></div>
+ </div>
+
+ <div class="chi2-chart-card">
+ <div class="chi2-chart-head">
+ <div class="chi2-chart-title"><span class="chi2-badge" style="background:#fef2f2;color:#e11d48;">2</span>统一正频域多通道光谱 (dB)</div>
+ <div class="chi2-chart-sub"><span class="leg">青：IDFG 差频 · 蓝：基频 ω₁ · 红：倍频 2ω₁</span></div>
+ </div>
+ <div class="chi2-cv-wrap"><canvas id="c7cv-spec"></canvas></div>
+ </div>
+
+ <div class="chi2-chart-card">
+ <div class="chi2-chart-head">
+ <div class="chi2-chart-title"><span class="chi2-badge" style="background:var(--c-purple-50);color:var(--c-purple-800);">3</span>基频时域演化 2D 瀑布图</div>
+ <div class="chi2-chart-sub">
+ <span class="leg">沿距离 z 演化轨迹</span>
+ <span class="btns"><button class="chi2-mini-btn active" id="c7btn-wt" onclick="c7SetMapMode('time')">时域 T</button><button class="chi2-mini-btn" id="c7btn-wf" onclick="c7SetMapMode('freq')">频域 Ω</button></span>
+ </div>
+ </div>
+ <div class="chi2-cv-wrap"><canvas id="c7cv-map"></canvas></div>
+ </div>
+
+ <div class="chi2-chart-card">
+ <div class="chi2-chart-head">
+ <div class="chi2-chart-title"><span class="chi2-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">4</span>SHG 转换效率与能量分配</div>
+ <div class="chi2-chart-sub"><span class="leg">紫：总能量 E/E₀ · 红：η_SH · 橙：IDFG</span></div>
+ </div>
+ <div class="chi2-cv-wrap"><canvas id="c7cv-eng"></canvas></div>
+ </div>
+ </div>
+
+ <div class="chi2-tip" id="c7-tip">
+ <strong>实验指南：</strong>切换左侧 6 个预设可观察二阶非线性动力学——① <strong>二次谐波 SHG</strong>（$\Delta\beta_{\text{eff}}=0$ 相干倍频）；② <strong>群速度走离 SHG</strong>（$\delta_{21}\neq 0$ 倍频脉冲相对基频走离）；③ <strong>级联二阶孤子</strong>（$\Delta\beta_{\text{eff}}>0$ 产生等效自聚焦 $\gamma_{\text{casc}}<0$）；④ <strong>级联平顶脉冲</strong>（$\Delta\beta_{\text{eff}}<0$ 产生等效散焦 $\gamma_{\text{casc}}>0$）；⑤ <strong>脉冲自差频 IDFG</strong>；⑥ <strong>强泵浦呼吸振荡</strong>。
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Boyd, R. W. <em>Nonlinear Optics</em>, 4th ed., Ch. 2 &amp; 13 (Academic Press, 2020).</li>
+ <li><span class="ref-num">[2]</span>Wang, C. et al. Ultrahigh-efficiency second-harmonic generation in nanophotonic PPLN waveguides. <em>Optica</em> <strong>5</strong>, 1438–1441 (2018).</li>
+ <li><span class="ref-num">[3]</span>De Salvo, R., Hagan, D. J., Sheik-Bahae, M., Stegeman, G. &amp; Van Stryland, E. W. Self-focusing and self-defocusing by cascaded second-order effects in KTP. <em>Opt. Lett.</em> <strong>17</strong>, 28–30 (1992).</li>
+ <li><span class="ref-num">[4]</span>Hult, J. A fourth-order Runge-Kutta in the interaction picture method for simulating supercontinuum generation in optical fibers. <em>J. Lightwave Technol.</em> <strong>25</strong>, 3770–3775 (2007).</li>
+ </ol>
+ </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ var activeTab = 'principle';
+ var onTabEnter = null;
+ var onTabLeave = null;
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ var target = btn.getAttribute('data-panel');
+ activeTab = target;
+ document.querySelectorAll('.tab-switch button').forEach(function(b) { b.classList.remove('active'); });
+ btn.classList.add('active');
+ document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+ var el = document.getElementById('panel-' + target);
+ if (el) el.classList.add('active');
+ if (target === 'simulation' && typeof onTabEnter === 'function') {
+ setTimeout(onTabEnter, 35);
+ } else if (typeof onTabLeave === 'function') {
+ onTabLeave(target);
+ }
+ if (window.MathJax && MathJax.typesetPromise) {
+ MathJax.typesetPromise().catch(function() {});
+ }
+ });
+ });
+
+ var q7Mode = 'shg';
+ window.q7SetMode = function(m) {
+ q7Mode = m;
+ document.getElementById('q7-mode-shg').classList.toggle('act-teal', m === 'shg');
+ document.getElementById('q7-mode-casc').classList.toggle('act-violet', m === 'casc');
+ window.q7Draw();
+ };
+
+ window.q7Draw = function() {
+ var cv = document.getElementById('q7-cv'); if (!cv) return;
+ var rect = cv.getBoundingClientRect(), pw = cv.parentElement ? cv.parentElement.clientWidth : 0;
+ var w = Math.max(240, Math.floor(rect.width || pw || 680)), h = 240, dpr = Math.min(window.devicePixelRatio || 1, 2);
+ if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+ var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+
+ var L = parseFloat(document.getElementById('q7-L').value);
+ var dkCur = parseFloat(document.getElementById('q7-dk').value);
+ var kap = parseFloat(document.getElementById('q7-k').value);
+ document.getElementById('q7-v-L').textContent = L.toFixed(2);
+ document.getElementById('q7-v-dk').textContent = (dkCur > 0 ? '+' : '') + dkCur.toFixed(2);
+ document.getElementById('q7-v-k').textContent = kap.toFixed(2);
+
+ var padL = 52, padR = 18, padT = 22, padB = 30, plotW = w - padL - padR, plotH = h - padT - padB;
+ var xMin = -4.0, xMax = 4.0;
+ function toX(x) { return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+
+ ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.8;
+ ctx.beginPath(); ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + plotH); ctx.stroke();
+
+ if (q7Mode === 'shg') {
+ var midY = padT + plotH * 0.9;
+ ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY); ctx.stroke();
+ ctx.strokeStyle = '#0F6E56'; ctx.lineWidth = 2.2; ctx.beginPath();
+ for (var i = 0; i <= 300; i++) {
+ var dk = xMin + (i / 300) * (xMax - xMin);
+ var u = 0.5 * dk * L * 0.25;
+ var sinc = Math.abs(u) < 1e-6 ? 1.0 : Math.sin(u) / u;
+ var eff = Math.min(1.0, 0.22 * kap * kap * L * L * sinc * sinc);
+ var py = midY - eff * (plotH - 18);
+ i === 0 ? ctx.moveTo(toX(dk), py) : ctx.lineTo(toX(dk), py);
+ }
+ ctx.stroke();
+ var u0 = 0.5 * dkCur * L * 0.25, s0 = Math.abs(u0) < 1e-6 ? 1.0 : Math.sin(u0) / u0;
+ var eff0 = Math.min(1.0, 0.22 * kap * kap * L * L * s0 * s0);
+ ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(toX(dkCur), midY - eff0 * (plotH - 18), 4.5, 0, Math.PI * 2); ctx.fill();
+ document.getElementById('q7-cap').innerHTML = '<strong>SHG 失配调谐：</strong>当前 $\Delta\beta_{\text{eff}} = ' + dkCur.toFixed(2) + '\,\text{rad/mm}$，$L = ' + L.toFixed(2) + '\,\text{mm}$；调零 $\Delta\beta_{\text{eff}}$ 可使转换效率达到主瓣峰值。';
+ } else {
+ var midY2 = padT + plotH * 0.5;
+ ctx.beginPath(); ctx.moveTo(padL, midY2); ctx.lineTo(w - padR, midY2); ctx.stroke();
+ var maxG = 4.0;
+ ctx.strokeStyle = '#534AB7'; ctx.lineWidth = 2.2; ctx.beginPath(); var st = false;
+ for (var j = 0; j <= 300; j++) {
+ var dk2 = xMin + (j / 300) * (xMax - xMin);
+ if (Math.abs(dk2) < 0.18) { st = false; continue; }
+ var gc = -(kap * kap) / dk2;
+ var py2 = Math.max(padT + 6, Math.min(padT + plotH - 6, midY2 - (gc / maxG) * (plotH * 0.42)));
+ if (!st) { ctx.moveTo(toX(dk2), py2); st = true; } else ctx.lineTo(toX(dk2), py2);
+ }
+ ctx.stroke();
+ var gcCur = Math.abs(dkCur) < 0.18 ? 0 : -(kap * kap) / dkCur;
+ var pyCur = Math.max(padT + 6, Math.min(padT + plotH - 6, midY2 - (gcCur / maxG) * (plotH * 0.42)));
+ ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(toX(dkCur), pyCur, 4.5, 0, Math.PI * 2); ctx.fill();
+ document.getElementById('q7-cap').innerHTML = '<strong>级联等效 Kerr 系数：</strong>当前 $\gamma_{\text{casc}} \approx ' + gcCur.toFixed(2) + '$（$\Delta\beta_{\text{eff}} > 0$ 时 $\gamma_{\text{casc}} < 0$，等效反常色散孤子自压缩；$\Delta\beta_{\text{eff}} < 0$ 时 $\gamma_{\text{casc}} > 0$，等效正常色散平顶演化）。';
+ }
+ if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('q7-cap')]).catch(function() {});
+
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+ ctx.fillText('有效相位失配 Δβ_eff (rad/mm)', padL + plotW * 0.5, h - 8);
+ };
+
+ function fft(re, im, inv) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) {
+ var bit = n >> 1;
+ for (; j & bit; bit >>= 1) j ^= bit;
+ j ^= bit;
+ if (i < j) { var tr = re[i]; re[i] = re[j]; re[j] = tr; var ti = im[i]; im[i] = im[j]; im[j] = ti; }
+ }
+ var sign = inv ? 1 : -1;
+ for (var len = 2; len <= n; len <<= 1) {
+ var half = len >> 1, ang = sign * 2 * Math.PI / len, wR = Math.cos(ang), wI = Math.sin(ang);
+ for (var i0 = 0; i0 < n; i0 += len) {
+ var cR = 1, cI = 0;
+ for (var k = 0; k < half; k++) {
+ var u = i0 + k, v = u + half;
+ var tR = cR * re[v] - cI * im[v], tI = cR * im[v] + cI * re[v];
+ re[v] = re[u] - tR; im[v] = im[u] - tI; re[u] += tR; im[u] += tI;
+ var nR = cR * wR - cI * wI; cI = cR * wI + cI * wR; cR = nR;
+ }
+ }
+ }
+ if (inv) { for (var m = 0; m < n; m++) { re[m] /= n; im[m] /= n; } }
+ }
+
+ function setupCV(id) {
+ var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ var parentW = c.parentElement ? c.parentElement.clientWidth : 0;
+ var w = Math.max(10, Math.round(rect.width || parentW || 420));
+ var h = Math.max(10, Math.round(rect.height || 210));
+ if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ return { ctx: ctx, w: w, h: h };
+ }
+
+ function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl) {
+ var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+ var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+ var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+ ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.5px monospace'; ctx.fillStyle = '#888780';
+ for (var i = 0; i <= 4; i++) {
+ var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+ ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+ ctx.textAlign = 'right'; ctx.fillText(Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2), pad.l - 5, py + 3);
+ var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+ ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+ ctx.textAlign = 'center'; ctx.fillText(Math.abs(xv) >= 10 ? xv.toFixed(0) : xv.toFixed(1), px, h - pad.b + 12);
+ }
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+ ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+ return { toX: toX, toY: toY, pw: pw, ph: ph };
+ }
+
+ function colormap(v) {
+ v = Math.max(0, Math.min(1, v));
+ var s = [[0, 15, 12, 41], [0.25, 65, 25, 128], [0.55, 180, 48, 125], [0.8, 240, 130, 50], [1, 254, 248, 195]];
+ for (var i = 0; i < s.length - 1; i++) {
+ if (v <= s[i + 1][0]) {
+ var f = (v - s[i][0]) / (s[i + 1][0] - s[i][0]);
+ return [Math.round(s[i][1] + f * (s[i + 1][1] - s[i][1])), Math.round(s[i][2] + f * (s[i + 1][2] - s[i][2])), Math.round(s[i][3] + f * (s[i + 1][3] - s[i][3]))];
+ }
+ }
+ return [254, 248, 195];
+ }
+
+ var N = 512, Tmax = 20.0, dt = (2 * Tmax) / N, ZMAX = 1.20;
+ var tAxis, wAxis, wShift, initEnv;
+ var Scur, Sc, Sm, Sf, SI, SK1, SK2, SK3, SK4, ST, tmpR, tmpI;
+ function makeSt(n) { return { r1: new Float64Array(n), i1: new Float64Array(n), r2: new Float64Array(n), i2: new Float64Array(n), rD: new Float64Array(n), iD: new Float64Array(n) }; }
+ function copySt(s, d) { d.r1.set(s.r1); d.i1.set(s.i1); d.r2.set(s.r2); d.i2.set(s.i2); d.rD.set(s.rD); d.iD.set(s.iD); }
+ function alloc(newN) {
+ N = newN; dt = (2 * Tmax) / N;
+ tAxis = new Float64Array(N); wAxis = new Float64Array(N); wShift = new Float64Array(N); initEnv = new Float64Array(N);
+ for (var i = 0; i < N; i++) {
+ tAxis[i] = -Tmax + i * dt;
+ var k = i < N / 2 ? i : i - N;
+ wAxis[i] = (2 * Math.PI * k) / (2 * Tmax);
+ wShift[i] = (2 * Math.PI * (i - N / 2)) / (2 * Tmax);
+ }
+ Scur = makeSt(N); Sc = makeSt(N); Sm = makeSt(N); Sf = makeSt(N);
+ SI = makeSt(N); SK1 = makeSt(N); SK2 = makeSt(N); SK3 = makeSt(N); SK4 = makeSt(N); ST = makeSt(N);
+ tmpR = new Float64Array(N); tmpI = new Float64Array(N);
+ }
+ alloc(512);
+
+ var SW = { shg: true, walk: true, idfg: false };
+ var P = { kap: 1.20, dk: 0.00, walk: 0.20, b21: -0.50, b22: 0.30, dfg: 0.00 };
+ var activePreset = 'shg';
+ var PRESETS = {
+ shg: { cls: '', title: '场景 ①：准相位匹配二次谐波产生（SHG, Δβ_eff = 0）', sub: '基频脉冲（ω₁）与倍频脉冲（2ω₁）在走离与色散算子下耦合演化，能量相干转移至二次谐波波段', sw: { shg: true, walk: true, idfg: false }, p: { kap: 1.20, dk: 0.00, walk: 0.20, b21: -0.50, b22: 0.30, dfg: 0.00 }, zmax: 1.20, mapMode: 'time' },
+ walk: { cls: '', title: '场景 ②：显著群速度走离下的时域脉冲分离（δ₂₁ = 0.95）', sub: '倍频波包相对基频快速走离，时域上形成拖尾/双峰结构并限制有效相互作用长度', sw: { shg: true, walk: true, idfg: false }, p: { kap: 1.15, dk: 0.00, walk: 0.95, b21: -0.40, b22: 0.25, dfg: 0.00 }, zmax: 1.50, mapMode: 'time' },
+ sol: { cls: 'casc', title: '场景 ③：级联二阶孤子自聚焦（Δβ_eff = +1.80 → γ_casc < 0）', sub: '正失配级联二阶效应提供等效负非线性相移，与基频色散协同形成类孤子压缩态', sw: { shg: true, walk: true, idfg: false }, p: { kap: 1.85, dk: +1.80, walk: 0.15, b21: -0.60, b22: 0.20, dfg: 0.00 }, zmax: 1.60, mapMode: 'time' },
+ flat: { cls: 'casc', title: '场景 ④：级联二阶平顶波包演化（Δβ_eff = −1.80 → γ_casc > 0）', sub: '负失配级联二阶效应提供等效正非线性相移，推动脉冲向矩形平顶波包演化', sw: { shg: true, walk: true, idfg: false }, p: { kap: 1.85, dk: -1.80, walk: 0.15, b21: +0.70, b22: 0.20, dfg: 0.00 }, zmax: 1.60, mapMode: 'time' },
+ idfg: { cls: 'idfg', title: '场景 ⑤：脉冲自差频产生（IDFG, κ_dfg = 0.45）', sub: '基频脉冲自身频率成分差频混合，在统一正频域差频带生成新的长波光谱成分', sw: { shg: true, walk: true, idfg: true }, p: { kap: 1.10, dk: 0.20, walk: 0.25, b21: -0.50, b22: 0.30, dfg: 0.45 }, zmax: 1.40, mapMode: 'freq' },
+ breathe: { cls: 'casc', title: '场景 ⑥：强泵浦呼吸振荡（κ = 2.25）', sub: '高耦合强度下基频与二次谐波发生周期性能量往复转移与呼吸振荡', sw: { shg: true, walk: true, idfg: false }, p: { kap: 2.25, dk: 0.10, walk: 0.10, b21: -0.45, b22: 0.20, dfg: 0.00 }, zmax: 1.50, mapMode: 'time' }
+ };
+
+ var zCurr = 0, dzCurr = 0.012, E0 = 1.0, isRun = false, hasInit = false, animId = null, isLog = false, mapMode = 'time';
+ var zHist = [], enHist = [], shgHist = [], dfgHist = [], tSlices = [], fSlices = [];
+
+ function syncUI7() {
+ document.getElementById('c7sw-shg').checked = SW.shg;
+ document.getElementById('c7sw-walk').checked = SW.walk;
+ document.getElementById('c7sw-idfg').checked = SW.idfg;
+ document.getElementById('c7btn-wt').classList.toggle('active', mapMode === 'time');
+ document.getElementById('c7btn-wf').classList.toggle('active', mapMode === 'freq');
+ document.getElementById('c7-eq-bar').textContent = '活跃耦合组：∂A₁/∂z = D̂₁A₁ + iκA₂A₁*e^{−iΔβ_eff z}' + (SW.idfg ? ' + iκ_dfg|A₁|²' : '') + ' · ∂A₂/∂z = −δ₂₁∂_TA₂ + D̂₂A₂ + iκA₁²e^{+iΔβ_eff z}';
+ var vEl = document.getElementById('c7-verdict');
+ vEl.classList.remove('casc', 'idfg');
+ var pr = PRESETS[activePreset];
+ if (pr) {
+ if (pr.cls) vEl.classList.add(pr.cls);
+ document.getElementById('c7-vtitle').textContent = pr.title;
+ document.getElementById('c7-vsub').textContent = pr.sub;
+ } else {
+ if (SW.idfg && P.dfg > 0.02) vEl.classList.add('idfg');
+ else if (Math.abs(P.dk) > 0.35) vEl.classList.add('casc');
+ document.getElementById('c7-vtitle').textContent = '自定义 χ⁽²⁾ 传输（κ = ' + P.kap.toFixed(2) + ', Δβ_eff = ' + P.dk.toFixed(2) + '）';
+ document.getElementById('c7-vsub').textContent = '实时求解基频 A₁、倍频 A₂ 与差频 A_ir 耦合方程组';
+ }
+ }
+
+ function linHalf7(src, dst, h2) {
+ copySt(src, dst);
+ var b21 = SW.walk ? P.b21 : 0.0, b22 = SW.walk ? P.b22 : 0.0, wlk = SW.walk ? P.walk : 0.0;
+ fft(dst.r1, dst.i1, false); fft(dst.r2, dst.i2, false); fft(dst.rD, dst.iD, false);
+ for (var i = 0; i < N; i++) {
+ var w = wAxis[i], w2 = w * w;
+ var ph1 = h2 * (0.5 * b21 * w2), c1 = Math.cos(ph1), s1 = Math.sin(ph1);
+ var r1 = dst.r1[i] * c1 - dst.i1[i] * s1, m1 = dst.r1[i] * s1 + dst.i1[i] * c1;
+ dst.r1[i] = r1; dst.i1[i] = m1;
+
+ var ph2 = h2 * (-wlk * w + 0.5 * b22 * w2), c2 = Math.cos(ph2), s2 = Math.sin(ph2);
+ var r2 = dst.r2[i] * c2 - dst.i2[i] * s2, m2 = dst.r2[i] * s2 + dst.i2[i] * c2;
+ dst.r2[i] = r2; dst.i2[i] = m2;
+
+ var phD = h2 * (0.4 * wlk * w + 0.35 * b21 * w2), cD = Math.cos(phD), sD = Math.sin(phD);
+ var rD = dst.rD[i] * cD - dst.iD[i] * sD, mD = dst.rD[i] * sD + dst.iD[i] * cD;
+ dst.rD[i] = rD; dst.iD[i] = mD;
+ }
+ fft(dst.r1, dst.i1, true); fft(dst.r2, dst.i2, true); fft(dst.rD, dst.iD, true);
+ }
+
+ function nlEval7(src, dst, zVal) {
+ dst.r1.fill(0); dst.i1.fill(0); dst.r2.fill(0); dst.i2.fill(0); dst.rD.fill(0); dst.iD.fill(0);
+ if (SW.shg && Math.abs(P.kap) > 1e-4) {
+ var cm = Math.cos(P.dk * zVal), sm = Math.sin(P.dk * zVal);
+ var cp = cm, sp = -sm;
+ for (var i = 0; i < N; i++) {
+ var x1 = src.r1[i], y1 = src.i1[i], x2 = src.r2[i], y2 = src.i2[i];
+ var pR = x2 * x1 + y2 * y1, pI = y2 * x1 - x2 * y1;
+ var qR = pR * cp - pI * sp, qI = pR * sp + pI * cp;
+ dst.r1[i] = -P.kap * qI; dst.i1[i] = P.kap * qR;
+
+ var sR = x1 * x1 - y1 * y1, sI = 2 * x1 * y1;
+ var tR = sR * cm - sI * sm, tI = sR * sm + sI * cm;
+ dst.r2[i] = -P.kap * tI; dst.i2[i] = P.kap * tR;
+ }
+ }
+ if (SW.idfg && Math.abs(P.dfg) > 1e-4) {
+ for (var j = 0; j < N; j++) {
+ var pwr = src.r1[j] * src.r1[j] + src.i1[j] * src.i1[j];
+ var dR = src.rD[j], dI = src.iD[j];
+ dst.rD[j] += -P.dfg * pwr * dI;
+ dst.iD[j] += P.dfg * pwr * dR;
+ dst.r1[j] += 0.25 * P.dfg * pwr * dI;
+ dst.i1[j] += -0.25 * P.dfg * pwr * dR;
+ }
+ }
+ }
+
+ function addSc7(b, k, sc, o) {
+ for (var i = 0; i < N; i++) {
+ o.r1[i] = b.r1[i] + sc * k.r1[i]; o.i1[i] = b.i1[i] + sc * k.i1[i];
+ o.r2[i] = b.r2[i] + sc * k.r2[i]; o.i2[i] = b.i2[i] + sc * k.i2[i];
+ o.rD[i] = b.rD[i] + sc * k.rD[i]; o.iD[i] = b.iD[i] + sc * k.iD[i];
+ }
+ }
+
+ function rk4ip7(src, dst, z0, h) {
+ var h2 = 0.5 * h;
+ linHalf7(src, SI, h2); nlEval7(src, ST, z0); linHalf7(ST, SK1, h2);
+ addSc7(SI, SK1, h2, ST); nlEval7(ST, SK2, z0 + h2);
+ addSc7(SI, SK2, h2, ST); nlEval7(ST, SK3, z0 + h2);
+ addSc7(SI, SK3, h, ST); linHalf7(ST, dst, h2); nlEval7(dst, SK4, z0 + h);
+ var h6 = h / 6;
+ for (var i = 0; i < N; i++) {
+ ST.r1[i] = SI.r1[i] + h6 * (SK1.r1[i] + 2 * SK2.r1[i] + 2 * SK3.r1[i]);
+ ST.i1[i] = SI.i1[i] + h6 * (SK1.i1[i] + 2 * SK2.i1[i] + 2 * SK3.i1[i]);
+ ST.r2[i] = SI.r2[i] + h6 * (SK1.r2[i] + 2 * SK2.r2[i] + 2 * SK3.r2[i]);
+ ST.i2[i] = SI.i2[i] + h6 * (SK1.i2[i] + 2 * SK2.i2[i] + 2 * SK3.i2[i]);
+ ST.rD[i] = SI.rD[i] + h6 * (SK1.rD[i] + 2 * SK2.rD[i] + 2 * SK3.rD[i]);
+ ST.iD[i] = SI.iD[i] + h6 * (SK1.iD[i] + 2 * SK2.iD[i] + 2 * SK3.iD[i]);
+ }
+ linHalf7(ST, dst, h2);
+ for (var j = 0; j < N; j++) {
+ dst.r1[j] += h6 * SK4.r1[j]; dst.i1[j] += h6 * SK4.i1[j];
+ dst.r2[j] += h6 * SK4.r2[j]; dst.i2[j] += h6 * SK4.i2[j];
+ dst.rD[j] += h6 * SK4.rD[j]; dst.iD[j] += h6 * SK4.iD[j];
+ }
+ }
+
+ function recSlice7() {
+ var tSl = new Float32Array(N), fSl = new Float32Array(N), pk = 1e-12;
+ for (var i = 0; i < N; i++) { var p = Scur.r1[i] * Scur.r1[i] + Scur.i1[i] * Scur.i1[i]; tSl[i] = p; if (p > pk) pk = p; }
+ for (var i2 = 0; i2 < N; i2++) tSl[i2] /= pk;
+ tmpR.set(Scur.r1); tmpI.set(Scur.i1); fft(tmpR, tmpI, false);
+ var half = N >> 1, maxS = 1e-12;
+ for (var k = 0; k < N; k++) { var si = (k + half) & (N - 1), sp = tmpR[si] * tmpR[si] + tmpI[si] * tmpI[si]; fSl[k] = sp; if (sp > maxS) maxS = sp; }
+ for (var k2 = 0; k2 < N; k2++) fSl[k2] = Math.max(0, (10 * Math.log10(fSl[k2] / maxS + 1e-8) + 45) / 45);
+ tSlices.push(tSl); fSlices.push(fSl);
+ }
+
+ function step7() {
+ var h = Math.min(dzCurr, ZMAX - zCurr);
+ if (h <= 1e-6) { zCurr = ZMAX; return; }
+ rk4ip7(Scur, Sc, zCurr, h);
+ copySt(Sc, Scur);
+ zCurr += h;
+ var e1 = 0, e2 = 0, eD = 0;
+ for (var i = 0; i < N; i++) {
+ e1 += (Scur.r1[i] * Scur.r1[i] + Scur.i1[i] * Scur.i1[i]) * dt;
+ e2 += (Scur.r2[i] * Scur.r2[i] + Scur.i2[i] * Scur.i2[i]) * dt;
+ eD += (Scur.rD[i] * Scur.rD[i] + Scur.iD[i] * Scur.iD[i]) * dt;
+ }
+ zHist.push(zCurr); enHist.push((e1 + e2 + eD) / E0); shgHist.push(e2 / E0); dfgHist.push(eD / E0);
+ recSlice7();
+ }
+
+ function render7() {
+ var pad = { l: 44, r: 12, t: 10, b: 28 };
+ var r1 = setupCV('c7cv-time'), c1 = r1.ctx;
+ var p1 = new Float64Array(N), p2 = new Float64Array(N), maxP = 1e-9;
+ for (var i = 0; i < N; i++) {
+ p1[i] = Scur.r1[i] * Scur.r1[i] + Scur.i1[i] * Scur.i1[i];
+ p2[i] = Scur.r2[i] * Scur.r2[i] + Scur.i2[i] * Scur.i2[i];
+ if (p1[i] > maxP) maxP = p1[i]; if (p2[i] > maxP) maxP = p2[i]; if (initEnv[i] > maxP) maxP = initEnv[i];
+ }
+ var ax1 = drawGrid(c1, r1.w, r1.h, pad, -10, 10, isLog ? -45 : 0, isLog ? 3 : Math.max(1.1, maxP * 1.12), '随动时间 T / T₀', isLog ? '强度 (dB)' : '强度 |A_j|²');
+ c1.save(); c1.beginPath(); c1.rect(pad.l, pad.t, ax1.pw, ax1.ph); c1.clip();
+ function plT(arr, col, lw, dash) {
+ c1.strokeStyle = col; c1.lineWidth = lw; c1.setLineDash(dash || []); c1.beginPath(); var st = false;
+ for (var ii = 0; ii < N; ii++) {
+ if (tAxis[ii] < -10 || tAxis[ii] > 10) continue;
+ var v = isLog ? Math.max(-50, 10 * Math.log10(arr[ii] / maxP + 1e-10)) : arr[ii];
+ if (!st) { c1.moveTo(ax1.toX(tAxis[ii]), ax1.toY(v)); st = true; } else c1.lineTo(ax1.toX(tAxis[ii]), ax1.toY(v));
+ }
+ c1.stroke(); c1.setLineDash([]);
+ }
+ plT(initEnv, '#94a3b8', 1.3, [4, 3]); plT(p1, '#2563eb', 2.0, []); plT(p2, '#e11d48', 1.8, []);
+ c1.restore();
+
+ var r2 = setupCV('c7cv-spec'), c2 = r2.ctx, half = N >> 1;
+ function spArr(re, im) { tmpR.set(re); tmpI.set(im); fft(tmpR, tmpI, false); var o = new Float64Array(N), mx = 1e-14; for (var k = 0; k < N; k++) { var si = (k + half) & (N - 1); o[k] = tmpR[si] * tmpR[si] + tmpI[si] * tmpI[si]; if (o[k] > mx) mx = o[k]; } return { arr: o, max: mx }; }
+ var spFW = spArr(Scur.r1, Scur.i1), spSH = spArr(Scur.r2, Scur.i2), spDF = spArr(Scur.rD, Scur.iD), refSp = Math.max(spFW.max, 1e-12);
+ var ax2 = drawGrid(c2, r2.w, r2.h, pad, -12, 12, -55, 5, '统一正频域偏移（左: IDFG · 中: ω₁ · 右: 2ω₁）', '频谱 (dB)');
+ c2.save(); c2.beginPath(); c2.rect(pad.l, pad.t, ax2.pw, ax2.ph); c2.clip();
+ function plBand(arr, col, shiftOffset) {
+ c2.strokeStyle = col; c2.lineWidth = 1.8; c2.beginPath(); var st = false;
+ for (var k = 0; k < N; k++) {
+ var xPos = wShift[k] * 0.5 + shiftOffset;
+ if (xPos < -12 || xPos > 12) continue;
+ var db = Math.max(-60, 10 * Math.log10(arr[k] / refSp + 1e-10));
+ if (!st) { c2.moveTo(ax2.toX(xPos), ax2.toY(db)); st = true; } else c2.lineTo(ax2.toX(xPos), ax2.toY(db));
+ }
+ c2.stroke();
+ }
+ plBand(spFW.arr, '#534AB7', 0.0);
+ if (SW.shg) plBand(spSH.arr, '#e11d48', 7.5);
+ if (SW.idfg && P.dfg > 0.01) plBand(spDF.arr, '#0F6E56', -7.5);
+ c2.restore();
+
+ var r3 = setupCV('c7cv-map'), c3 = r3.ctx, pw3 = r3.w - pad.l - pad.r, ph3 = r3.h - pad.t - pad.b;
+ var slices = mapMode === 'time' ? tSlices : fSlices, xSpan = mapMode === 'time' ? 10.0 : 12.0;
+ if (slices.length >= 2) {
+ var Wimg = 128, Himg = Math.min(128, slices.length), off = document.createElement('canvas'); off.width = Wimg; off.height = Himg;
+ var octx = off.getContext('2d'), img = octx.createImageData(Wimg, Himg), d = img.data;
+ for (var py = 0; py < Himg; py++) {
+ var sIdx = Math.min(slices.length - 1, Math.floor(((Himg - 1 - py) / Math.max(1, Himg - 1)) * (slices.length - 1))), row = slices[sIdx];
+ for (var px = 0; px < Wimg; px++) {
+ var xv = -xSpan + (px / (Wimg - 1)) * (2 * xSpan);
+ var idxG = mapMode === 'time' ? Math.round((xv + Tmax) / dt) : Math.round(xv / (wShift[1] - wShift[0]) + N / 2);
+ var val = (idxG >= 0 && idxG < N) ? row[idxG] : 0, rgb = colormap(mapMode === 'time' ? Math.pow(val, 0.5) : val), pIdx = (py * Wimg + px) * 4;
+ d[pIdx] = rgb[0]; d[pIdx + 1] = rgb[1]; d[pIdx + 2] = rgb[2]; d[pIdx + 3] = 255;
+ }
+ }
+ octx.putImageData(img, 0, 0); c3.drawImage(off, pad.l, pad.t, pw3, ph3);
+ }
+ drawGrid(c3, r3.w, r3.h, pad, -xSpan, xSpan, 0, Math.max(0.2, zCurr), mapMode === 'time' ? '随动时间 T / T₀' : '频域偏移 Ω·T₀', '距离 z');
+
+ var r4 = setupCV('c7cv-eng'), c4 = r4.ctx, ax4 = drawGrid(c4, r4.w, r4.h, pad, 0, ZMAX, 0, 1.12, '传输距离 z', '能量占比');
+ c4.save(); c4.beginPath(); c4.rect(pad.l, pad.t, ax4.pw, ax4.ph); c4.clip();
+ if (zHist.length > 1) {
+ function plE(arr, col, lw, dash) { c4.strokeStyle = col; c4.lineWidth = lw; c4.setLineDash(dash || []); c4.beginPath(); for (var f1 = 0; f1 < zHist.length; f1++) { var px = ax4.toX(zHist[f1]), py = ax4.toY(Math.min(1.12, arr[f1])); f1 === 0 ? c4.moveTo(px, py) : c4.lineTo(px, py); } c4.stroke(); c4.setLineDash([]); }
+ plE(enHist, '#534AB7', 2.0, []); plE(shgHist, '#e11d48', 1.8, []); if (SW.idfg) plE(dfgHist, '#d97706', 1.6, [4, 2]);
+ }
+ c4.restore();
+
+ var curSHG = shgHist.length ? shgHist[shgHist.length - 1] * 100 : 0, curDFG = dfgHist.length ? dfgHist[dfgHist.length - 1] * 100 : 0, curEn = enHist.length ? enHist[enHist.length - 1] : 1.0;
+ var gCascStr = Math.abs(P.dk) > 0.08 ? (-(P.kap * P.kap) / P.dk).toFixed(2) : 'QPM 谐振';
+ document.getElementById('c7m-z').textContent = zCurr.toFixed(2) + ' / ' + ZMAX.toFixed(2); document.getElementById('c7m-dk').textContent = (P.dk > 0 ? '+' : '') + P.dk.toFixed(2);
+ document.getElementById('c7m-shg').textContent = curSHG.toFixed(1) + '%'; document.getElementById('c7m-gcasc').textContent = gCascStr;
+ document.getElementById('c7m-idfg').textContent = SW.idfg ? (curDFG.toFixed(1) + '%') : 'OFF'; document.getElementById('c7m-en').textContent = curEn.toFixed(3);
+ document.getElementById('c7chip-shg').textContent = 'η_SH = ' + curSHG.toFixed(1) + '%'; document.getElementById('c7chip-gcasc').textContent = 'γ_casc = ' + gCascStr;
+ }
+
+ function loop7() {
+ if (!isRun) return;
+ var spf = N >= 1024 ? 1 : 2;
+ for (var s = 0; s < spf && zCurr < ZMAX - 1e-5; s++) step7();
+ render7();
+ if (zCurr >= ZMAX - 1e-5) { isRun = false; var b = document.getElementById('c7btn-run'); b.classList.remove('running'); b.textContent = '▶ 运行 / 暂停'; render7(); return; }
+ animId = requestAnimationFrame(loop7);
+ }
+
+ window.c7ToggleRun = function() {
+ if (zCurr >= ZMAX - 1e-5) { window.c7Reset(true); return; }
+ isRun = !isRun; var b = document.getElementById('c7btn-run'); b.classList.toggle('running', isRun); b.textContent = isRun ? '⏸ 暂停传输' : '▶ 运行 / 暂停';
+ if (isRun) animId = requestAnimationFrame(loop7);
+ };
+
+ window.c7Reset = function(auto) {
+ if (animId) cancelAnimationFrame(animId);
+ isRun = false; zCurr = 0; dzCurr = 0.012;
+ zHist = [0]; enHist = [1.0]; shgHist = [0]; dfgHist = [0]; tSlices = []; fSlices = []; E0 = 0;
+ for (var i = 0; i < N; i++) {
+ var v = Math.abs(tAxis[i]) > 22 ? 0 : 1.0 / Math.cosh(tAxis[i]);
+ Scur.r1[i] = v; Scur.i1[i] = 0; Scur.r2[i] = 0; Scur.i2[i] = 0;
+ Scur.rD[i] = (SW.idfg && P.dfg > 0.01) ? (0.04 * v) : 0.0; Scur.iD[i] = 0;
+ initEnv[i] = v * v; E0 += (v * v + Scur.rD[i] * Scur.rD[i]) * dt;
+ }
+ recSlice7(); syncUI7(); var b = document.getElementById('c7btn-run'); b.classList.remove('running'); b.textContent = '▶ 运行 / 暂停'; render7();
+ if (auto) window.c7ToggleRun();
+ };
+
+ window.c7SetGridN = function(newN) { alloc(newN); document.getElementById('c7v-Ngrid').textContent = String(newN); document.querySelectorAll('#c7-nopts .chi2-n-btn').forEach(function(b) { b.classList.toggle('active', Number(b.dataset.n) === newN); }); window.c7Reset(true); };
+ window.c7SetLog = function(lg) { isLog = lg; document.getElementById('c7btn-lin').classList.toggle('active', !lg); document.getElementById('c7btn-log').classList.toggle('active', lg); render7(); };
+ window.c7SetMapMode = function(m) { mapMode = m; document.getElementById('c7btn-wt').classList.toggle('active', m === 'time'); document.getElementById('c7btn-wf').classList.toggle('active', m === 'freq'); render7(); };
+
+ window.c7Preset = function(name) {
+ var c = PRESETS[name]; if (!c) return;
+ activePreset = name; Object.assign(SW, c.sw); Object.assign(P, c.p); ZMAX = c.zmax; mapMode = c.mapMode || 'time';
+ document.getElementById('c7s-zmax').value = ZMAX; document.getElementById('c7n-zmax').value = ZMAX.toFixed(2);
+ document.getElementById('c7s-kap').value = P.kap; document.getElementById('c7v-kap').textContent = P.kap.toFixed(2);
+ document.getElementById('c7s-dk').value = P.dk; document.getElementById('c7v-dk').textContent = (P.dk > 0 ? '+' : '') + P.dk.toFixed(2);
+ document.getElementById('c7s-wlk').value = P.walk; document.getElementById('c7v-wlk').textContent = P.walk.toFixed(2);
+ document.getElementById('c7s-b21').value = P.b21; document.getElementById('c7v-b21').textContent = P.b21.toFixed(2);
+ document.getElementById('c7s-b22').value = P.b22; document.getElementById('c7v-b22').textContent = P.b22.toFixed(2);
+ document.getElementById('c7s-dfg').value = P.dfg; document.getElementById('c7v-dfg').textContent = P.dfg.toFixed(2);
+ ['shg', 'walk', 'sol', 'flat', 'idfg', 'breathe'].forEach(function(id) { document.getElementById('c7pre-' + id).classList.toggle('active', id === name); });
+ window.c7Reset(true);
+ };
+
+ function clearPreset7() { activePreset = null; ['shg', 'walk', 'sol', 'flat', 'idfg', 'breathe'].forEach(function(id) { document.getElementById('c7pre-' + id).classList.remove('active'); }); }
+
+ ['shg', 'walk', 'idfg'].forEach(function(k) {
+ document.getElementById('c7sw-' + k).addEventListener('change', function(e) {
+ SW[k] = e.target.checked;
+ if (k === 'idfg' && SW.idfg && P.dfg < 0.05) { P.dfg = 0.35; document.getElementById('c7s-dfg').value = 0.35; document.getElementById('c7v-dfg').textContent = '0.35'; }
+ clearPreset7(); window.c7Reset(true);
+ });
+ });
+
+ var zs7 = document.getElementById('c7s-zmax'), zn7 = document.getElementById('c7n-zmax');
+ zs7.addEventListener('input', function() { ZMAX = Math.max(0.2, parseFloat(zs7.value)); zn7.value = ZMAX.toFixed(2); clearPreset7(); window.c7Reset(true); });
+ zn7.addEventListener('change', function() { var v = parseFloat(zn7.value); if (!isFinite(v) || v < 0.2) v = 0.2; if (v > 6) v = 6; ZMAX = v; zn7.value = v.toFixed(2); if (v <= 4) zs7.value = v; clearPreset7(); window.c7Reset(true); });
+
+ function bind7(id, key, fmt) {
+ document.getElementById('c7s-' + id).addEventListener('input', function(e) {
+ P[key] = parseFloat(e.target.value); document.getElementById('c7v-' + id).textContent = fmt();
+ if (key === 'dfg' && P.dfg > 0.01) SW.idfg = true;
+ clearPreset7(); window.c7Reset(true);
+ });
+ }
+ bind7('kap', 'kap', function() { return P.kap.toFixed(2); });
+ bind7('dk', 'dk', function() { return (P.dk > 0 ? '+' : '') + P.dk.toFixed(2); });
+ bind7('wlk', 'walk', function() { return P.walk.toFixed(2); });
+ bind7('b21', 'b21', function() { return P.b21.toFixed(2); });
+ bind7('b22', 'b22', function() { return P.b22.toFixed(2); });
+ bind7('dfg', 'dfg', function() { return P.dfg.toFixed(2); });
+
+ onTabEnter = function() { if (!hasInit) { hasInit = true; window.c7Reset(true); } else render7(); };
+ onTabLeave = function(tabName) { if (isRun) window.c7ToggleRun(); if (tabName === 'derivation' && window.q7Draw) setTimeout(window.q7Draw, 35); };
+
+ window.addEventListener('resize', function() {
+ if (activeTab === 'simulation') render7();
+ if (activeTab === 'derivation' && window.q7Draw) window.q7Draw();
+ });
+})();
+</script>
+</body>
+</html>

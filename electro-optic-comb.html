@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>电光调制效应与电光频梳：无谐振腔行波级联与有谐振腔共振增强 - 光子学学习</title>
+<style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.eo-sim { display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden; }
+.eo-banner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 0.55rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-purple-600);
+}
+.eo-banner-title { font-size: 13.4px; font-weight: 600; color: var(--c-purple-800); line-height: 1.4; }
+.eo-pill {
+  font-size: 10.8px; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-weight: 600;
+  padding: 2.5px 9px; border-radius: 999px;
+  background: var(--c-teal-50); color: var(--c-teal-600); border: 0.5px solid var(--c-teal-100);
+}
+.eo-pill.purple { background: var(--c-purple-50); color: var(--c-purple-800); border-color: var(--c-purple-100); }
+.eo-pill.amber { background: var(--c-amber-50); color: var(--c-amber-600); border-color: var(--c-amber-100); }
+.eo-pill.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.eo-plat-bar {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem;
+}
+@media (max-width: 640px) { .eo-plat-bar { grid-template-columns: minmax(0, 1fr); } }
+.eo-plat-btn {
+  padding: 0.55rem 0.8rem; border-radius: var(--radius); border: 1px solid var(--c-border-2);
+  background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; font-family: inherit;
+  text-align: left; transition: all 0.16s; display: flex; flex-direction: column; gap: 2px;
+}
+.eo-plat-btn:hover { border-color: var(--c-purple-400); background: var(--c-purple-50); }
+.eo-plat-btn.active {
+  border-color: var(--c-purple-600); background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+  color: var(--c-purple-800); box-shadow: 0 1px 4px rgba(83,74,183,0.12);
+}
+.eo-plat-btn .p-title { font-size: 12.2px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.eo-plat-btn .p-sub { font-size: 10.2px; color: var(--c-text-hint); line-height: 1.35; }
+.eo-plat-btn.active .p-sub { color: var(--c-purple-600); }
+
+.eo-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.48rem; }
+.eo-metric {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.45rem 0.58rem;
+}
+.eo-metric-lbl { font-size: 10.2px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eo-metric-val {
+  font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.0px; font-weight: 600;
+  color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.eo-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .eo-layout { grid-template-columns: minmax(0, 1fr); } }
+.eo-sidebar {
+  min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.68rem; display: flex; flex-direction: column; gap: 0.46rem;
+}
+.eo-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.eo-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.eo-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.eo-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.3rem; display: flex; justify-content: space-between; align-items: center; }
+.eo-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.eo-preset-btn {
+  min-width: 0; padding: 4.5px 5.5px; font-size: 9.5px; border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.eo-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.eo-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.eo-dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.eo-mode-btn {
+  min-width: 0; padding: 4.5px 4px; font-size: 9.5px; border: 0.5px solid var(--c-border-2);
+  border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+  cursor: pointer; font-family: inherit; text-align: center; transition: all 0.14s; line-height: 1.3;
+}
+.eo-mode-btn.active { background: var(--c-teal-50); border-color: var(--c-teal-600); color: var(--c-teal-600); font-weight: 600; }
+.eo-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.eo-slider-grp:last-child { margin-bottom: 0; }
+.eo-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.2px; color: var(--c-text-sec); }
+.eo-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+
+.eo-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
+.eo-eq-bar {
+  width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+  border-radius: var(--radius); padding: 0.42rem 0.66rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 10.1px; color: var(--c-purple-800); line-height: 1.5; word-break: break-word;
+}
+.eo-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .eo-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.eo-chart-card {
+  min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+  border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.eo-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 36px; justify-content: space-between; }
+.eo-chart-title { font-size: 11.3px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eo-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.4px; color: var(--c-text-hint); min-height: 18px; }
+.eo-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eo-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.eo-cv-wrap { width: 100%; height: 226px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.eo-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.eo-tip {
+  padding: 0.54rem 0.78rem; border-radius: var(--radius);
+  background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100);
+  color: var(--c-blue-600); font-size: 11.6px; line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+  <div class="section">
+    <div class="section-title"><span class="section-icon">20</span>电光调制效应与电光频梳：无谐振腔行波级联与有谐振腔共振增强</div>
+    <p class="section-desc">发展脉络与应用 → Pockels 线性电光效应、相位调制（PM）与马赫-曾德尔强度调制（MZM）→ 无谐振腔行波级联电光频梳（Jacobi–Anger 展宽、平顶化与时间透镜压缩）vs 有谐振腔共振增强电光频梳（TFLN/F-P 耦合模、指数包络与色散截止）双平台交互仿真</p>
+  </div>
+
+  <div class="tab-switch">
+    <button class="active" data-panel="principle">原理阐述</button>
+    <button data-panel="derivation">理论推导</button>
+    <button data-panel="simulation">交互仿真</button>
+  </div>
+
+  <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+  <div class="tab-panel active" id="panel-principle">
+    <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+      <div class="topic-header"><div class="topic-title">电光调制效应与电光频梳技术的发展脉络与应用领域</div><span class="topic-badge badge-theory">发展脉络与应用</span></div>
+      <div class="topic-body">
+        <p><strong>技术演进：</strong>1893 年，F. Pockels 发现了非中心对称晶体中折射率随外加电场呈线性变化的线性电光效应；1972 年，Kobayashi 等人提出将相位调制器置于光学法布里-珀罗谐振腔内实现多程共振增强的<strong>腔内电光频率梳（Resonant EO Comb）</strong>；1993 年，Kourogi 等人实现了宽带光学频梳合成器（OFCG）；2005–2015 年，基于级联行波相位/强度调制器的<strong>无腔平顶电光频梳（Cavity-less EO Comb）</strong>凭借极高的重复频率灵活性（$5\text{--}40\,\text{GHz}$ 任意连续可调）与单根梳齿高功率成为相干光通信与双光梳光谱的主力光源；2019 年以来，随着<strong>绝缘体上薄膜铌酸锂（TFLN / LNOI）</strong>低损微环与行波共面电极工艺的突破，片上共振电光频梳在百毫瓦级微波驱动下实现了超过 $80\,\text{nm}$ 带宽、上千根梳齿的高效集成输出。</p>
+        <p><strong>应用领域：</strong>广泛应用于<strong>超大容量波分复用（WDM）相干光通信、任意光波形产生（OAWG）、微波光子雷达与低相噪射频合成、无锁定快速双光频梳光谱、天文光谱仪定标（Astrocomb）以及高速光脉冲时间透镜显微</strong>。</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>Pockels 线性电光调制效应与两大电光频梳架构</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">无谐振腔行波级联 EO 频梳 vs 有谐振腔共振增强 EO 频梳</div><span class="topic-badge badge-theory">物理图像</span></div>
+        <div class="topic-body">
+          <p>在非中心对称二阶非线性晶体（如铌酸锂 $\text{LiNbO}_3$、钽酸锂 $\text{LiTaO}_3$、钛酸钡 $\text{BaTiO}_3$）中，外加微波电场 $E_{\text{RF}}$ 通过 $\chi^{(2)}$ 线性电光效应（Pockels 效应）瞬时调制介质折射率 $\Delta n = -\frac{1}{2}n_e^3 r_{33} E_{\text{RF}}$。当连续波（CW）激光通过由单频微波 $V(t) = V_m \cos(\Omega_m t)$ 驱动的电光调制器时，周期性相位调制在频域产生间隔严格等于调制频率 $f_m = \Omega_m/(2\pi)$ 的相干边带阵列，即<strong>电光频率梳（EO Comb）</strong>。</p>
+          <p>按光场是否经历光学谐振腔的多次循环共振，电光频梳在物理机理与工程性能上截然分为两大类：</p>
+          <ul>
+            <li><strong>架构 A：无谐振腔共振条件（行波单程 / 级联电光频梳）</strong>：连续光单程依次通过一个或多个行波相位调制器（PM）与马赫-曾德尔强度调制器（MZM）。
+              <ul>
+                <li><strong>核心优势</strong>：不受腔纵模栅格（FSR）约束，<strong>重复频率 $f_m$ 与中心波长 $\lambda_0$ 均完全自由连续可调</strong>，无需任何激光–腔锁频伺服，开机即稳且单齿功率高。</li>
+                <li><strong>物理特征</strong>：纯相位调制（PM）频谱由贝塞尔函数 $|J_n(\beta)|^2$ 主导，总带宽 $\Delta f \approx 2\beta f_m$（$\beta = \pi V_m / V_\pi$），但单级 PM 频谱顶部存在剧烈的贝塞尔振荡；在前端或后端级联一个<strong>正交偏置强度调制器（MZM）</strong>并精确对准射频相位，仅保留相位调制器瞬时频率呈线性啁啾的半周期光强，即可极大压平频谱波动，形成<strong>平顶电光频梳（Flat-Top EO Comb）</strong>；随后再经过匹配色散光纤（$\beta_2 L$）补偿线性啁啾，即可在时域实现<strong>时间透镜（Time-Lens）超短脉冲压缩</strong>。</li>
+              </ul>
+            </li>
+            <li><strong>架构 B：有谐振腔共振条件（F-P / 薄膜铌酸锂微环共振电光频梳）</strong>：将电光相位调制区嵌入高 $Q$ 光学谐振腔内，使微波频率严格匹配腔自由光谱区（$\Omega_m \approx m\cdot D_1 = 2\pi m \cdot \text{FSR}$）。
+              <ul>
+                <li><strong>核心优势</strong>：光场在微腔内往返 $\sim \mathcal{F}/(2\pi)$ 圈，单程极小的电光相移 $\beta_{\text{rt}}$ 被腔精细度 $\mathcal{F}$ 急剧共振放大（等效耦合强度 $M = \beta_{\text{rt}}\mathcal{F}/(2\pi) \gg 1$），从而用极低微波功率即可生成跨越数百甚至上千根梳齿的超宽带光频梳。</li>
+                <li><strong>物理特征</strong>：无色散、零失配时频谱呈现经典的<strong>双边指数衰减三角形包络</strong>（对数坐标下为严格直线，斜率 $\propto 1/M$）；当存在腔群速色散（$D_2 \ne 0$）时，高阶纵模逐渐偏离等距微波栅格，在 $\frac{|d_2|}{2}\mu_c^2 \approx 2M$ 处出现<strong>色散截止</strong>；而当泵浦失谐 $\alpha$ 与色散 $d_2$ 异号时，可在特定高阶模序处重新达成相位匹配，引发<strong>失谐补偿展宽与双峰频谱</strong>。</li>
+              </ul>
+            </li>
+          </ul>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+              <defs>
+                <marker id="arrE-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+                <marker id="arrE-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+                <marker id="arrE-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+              </defs>
+              <text x="410" y="19" text-anchor="middle" font-size="13.2" font-weight="600" fill="#3C3489">电光频率梳（EO Comb）的两大物理架构：无谐振腔行波级联 vs 有谐振腔共振增强</text>
+
+              <!-- Left: Cavity-less Cascaded EO Comb -->
+              <rect x="16" y="34" width="388" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="210" y="51" text-anchor="middle" font-size="10.4" font-weight="600" fill="#3C3489">A. 无谐振腔共振：行波级联电光频梳（MZM + PM + 色散压缩）</text>
+              <!-- CW Laser -->
+              <rect x="28" y="78" width="44" height="24" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+              <text x="50" y="93" text-anchor="middle" font-size="8.2" font-weight="600" fill="#534AB7">CW 激光</text>
+              <line x1="72" y1="90" x2="92" y2="90" stroke="#534AB7" stroke-width="1.8" marker-end="url(#arrE-p)"/>
+              <!-- MZM -->
+              <rect x="94" y="75" width="60" height="30" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.3"/>
+              <text x="124" y="88" text-anchor="middle" font-size="8.2" font-weight="600" fill="#0F6E56">IM (MZM)</text>
+              <text x="124" y="99" text-anchor="middle" font-size="7.4" fill="#0F6E56">平顶切趾</text>
+              <line x1="154" y1="90" x2="174" y2="90" stroke="#534AB7" stroke-width="1.8" marker-end="url(#arrE-p)"/>
+              <!-- PM cascade -->
+              <rect x="176" y="75" width="76" height="30" rx="4" fill="#FEF3C7" stroke="#d97706" stroke-width="1.3"/>
+              <text x="214" y="88" text-anchor="middle" font-size="8.2" font-weight="600" fill="#b45309">级联 PM (β)</text>
+              <text x="214" y="99" text-anchor="middle" font-size="7.4" fill="#b45309">行波展宽 2βf_m</text>
+              <line x1="252" y1="90" x2="272" y2="90" stroke="#534AB7" stroke-width="1.8" marker-end="url(#arrE-p)"/>
+              <!-- Dispersion Fiber -->
+              <rect x="274" y="75" width="66" height="30" rx="4" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1.3"/>
+              <text x="307" y="88" text-anchor="middle" font-size="8.2" font-weight="600" fill="#3C3489">色散 β₂L</text>
+              <text x="307" y="99" text-anchor="middle" font-size="7.4" fill="#3C3489">时间透镜压缩</text>
+              <line x1="340" y1="90" x2="388" y2="90" stroke="#0F6E56" stroke-width="2.0" marker-end="url(#arrE-t)"/>
+              <!-- RF driver -->
+              <line x1="124" y1="122" x2="124" y2="106" stroke="#d97706" stroke-width="1.3" marker-end="url(#arrE-a)"/>
+              <line x1="214" y1="122" x2="214" y2="106" stroke="#d97706" stroke-width="1.3" marker-end="url(#arrE-a)"/>
+              <line x1="124" y1="122" x2="214" y2="122" stroke="#d97706" stroke-width="1.3"/>
+              <text x="169" y="135" text-anchor="middle" font-size="8.2" font-weight="600" fill="#d97706">同源微波源 f_m (任意可调) + 移相器 Δφ_RF</text>
+              <text x="210" y="156" text-anchor="middle" font-size="8.4" fill="#5f5e5a">无腔模限制 · 重复频率与中心波长完全自由可调</text>
+              <text x="210" y="172" text-anchor="middle" font-size="8.4" fill="#5f5e5a">平顶高功率光谱（±β f_m）· 匹配色散压缩至皮秒脉冲</text>
+
+              <!-- Right: Resonant Cavity EO Comb -->
+              <rect x="416" y="34" width="388" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="610" y="51" text-anchor="middle" font-size="10.4" font-weight="600" fill="#0F6E56">B. 有谐振腔共振：TFLN 微环 / F-P 共振增强电光频梳</text>
+              <!-- Racetrack TFLN microresonator -->
+              <rect x="524" y="68" width="172" height="54" rx="27" fill="#EEEDFE" fill-opacity="0.35" stroke="#534AB7" stroke-width="2.6"/>
+              <!-- Coplanar GSG electrodes along top/bottom straight arms -->
+              <rect x="556" y="60" width="108" height="6" rx="2" fill="#f59e0b" fill-opacity="0.75" stroke="#b45309" stroke-width="0.8"/>
+              <rect x="556" y="75" width="108" height="6" rx="2" fill="#f59e0b" fill-opacity="0.75" stroke="#b45309" stroke-width="0.8"/>
+              <text x="610" y="98" text-anchor="middle" font-size="8.6" font-weight="600" fill="#3C3489">高 Q TFLN 跑道微腔</text>
+              <text x="610" y="111" text-anchor="middle" font-size="7.8" font-weight="600" fill="#b45309">Ω_m ≈ m·D₁（多程共振放大 F/2π 倍）</text>
+              <!-- Bus waveguide -->
+              <line x1="446" y1="132" x2="774" y2="132" stroke="#534AB7" stroke-width="2.2" marker-end="url(#arrE-p)"/>
+              <text x="478" y="126" text-anchor="middle" font-size="8.0" fill="#534AB7">CW 泵浦</text>
+              <text x="742" y="126" text-anchor="middle" font-size="8.0" font-weight="600" fill="#0F6E56">宽带 EO 频梳</text>
+              <text x="610" y="156" text-anchor="middle" font-size="8.4" fill="#5f5e5a">有效耦合 M = β_rt·(F/2π) ≫ 1 ⇒ 极低微波功率获超宽谱</text>
+              <text x="610" y="172" text-anchor="middle" font-size="8.4" fill="#5f5e5a">零色散呈指数三角谱 · 色散 D₂ 决定高频截止与失谐展宽</text>
+
+              <!-- Bottom Comparison Bar -->
+              <rect x="16" y="198" width="788" height="42" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+              <text x="410" y="216" text-anchor="middle" font-size="10.4" font-weight="600" fill="#3C3489">物理本质统一：Pockels 效应将单频微波转化为相邻频率分量之间的相干受激耦合（μ ↔ μ±1）</text>
+              <text x="410" y="232" text-anchor="middle" font-size="9.0" fill="#5f5e5a">无谐振腔：单程相位累加（贝塞尔包络，宽度 ∝ β）　vs　有谐振腔：谐振循环叠加（指数三角包络，带宽受色散 D₂ 与微波失配 ΔΩ_m 限制）</text>
+            </svg>
+            <div class="diagram-caption">图 1. 电光频率梳两大核心架构：无谐振腔行波级联架构（MZM+PM+色散压缩）与有谐振腔共振增强架构（薄膜铌酸锂 TFLN 微环）</div>
+          </div>
+
+          <table class="data-table">
+            <thead><tr><th>对比维度</th><th>无谐振腔共振（行波级联 EO 频梳）</th><th>有谐振腔共振（F-P / TFLN 微环 EO 频梳）</th></tr></thead>
+            <tbody>
+              <tr><td><strong>重复频率 $f_m$ 灵活性</strong></td><td><strong>任意连续可调</strong>（$1\text{--}40\,\text{GHz}$ 无纵模约束）</td><td>必须锁定于腔自由光谱区整数倍（$f_m \approx m\cdot\text{FSR}$）</td></tr>
+              <tr><td><strong>频谱包络形态</strong></td><td>纯 PM 为贝塞尔振荡；IM+PM 为<strong>高平坦度平顶谱</strong></td><td>零色散为<strong>双边指数衰减三角谱</strong>；含色散有截止/双峰</td></tr>
+              <tr><td><strong>带宽扩展机理</strong></td><td>总相位深度线性累加 $\Delta f \approx 2 N\beta f_m$（受限 $V_\pi$ 与 RF 功率）</td><td>腔精细度共振放大 $M = \beta_{\text{rt}}\mathcal{F}/(2\pi)$，易达上千梳齿</td></tr>
+              <tr><td><strong>色散效应角色</strong></td><td>外部色散元件用于<strong>时间透镜脉冲压缩</strong>（有益）</td><td>腔内色散 $D_2$ 造成高阶边带失谐走离与<strong>频谱截止</strong>（受限）</td></tr>
+              <tr><td><strong>系统复杂度与功率</strong></td><td>无需锁腔，结构稳健，但需高功率微波驱动（$\sim 1\text{--}3\,\text{W}$）</td><td>需激光–腔与 RF–FSR 对准，但微波功耗极低（百毫瓦级）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: DERIVATION ===================== -->
+  <div class="tab-panel" id="panel-derivation">
+    <div class="section">
+      <div class="section-title"><span class="section-icon">1</span>Pockels 线性电光效应、相位调制与马赫-曾德尔强度调制</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">半波电压 $V_\pi$、PM 的 Jacobi–Anger 展开与 MZM 传输函数</div><span class="topic-badge badge-formula">调制基础</span></div>
+        <div class="topic-body">
+          <p>在 $x$-cut 或 $z$-cut 薄膜铌酸锂（TFLN）波导中，沿晶体光轴（$z$ 轴）施加横向调制电场 $E_{\text{RF}} = \Gamma_{\text{eo}} V(t)/d$（$d$ 为电极间距，$\Gamma_{\text{eo}}$ 为光场–微波场空间重叠因子），利用最大电光张量元 $r_{33} \approx 30.8\,\text{pm/V}$，非寻常光（$e$-mode）折射率变化与长度为 $L$ 的波导单程相位调制量为：</p>
+          <div class="formula-box">
+            $$\Delta n_e(t) = -\frac{1}{2}n_e^3 r_{33}\frac{\Gamma_{\text{eo}} V(t)}{d}\; ,\qquad \Delta\phi(t) = \frac{2\pi}{\lambda_0}\Delta n_e L = -\pi\frac{V(t)}{V_\pi}\; ,\qquad V_\pi = \frac{\lambda_0 d}{n_e^3 r_{33}\Gamma_{\text{eo}} L}$$
+            <div class="formula-label">$V_\pi$ 为产生 $\pi$ 相移所需的半波电压；工程中以乘积 $V_\pi L$ 衡量调制效率（TFLN 典型值 $V_\pi L \approx 1.8\text{--}2.5\,\text{V}\cdot\text{cm}$）</div>
+          </div>
+          <p><strong>单级相位调制器（PM）的 Jacobi–Anger 边带展开</strong>：当驱动电压为 $V(t) = V_m \cos(\Omega_m t)$、调制深度 $\beta = \pi V_m / V_\pi$ 时，输出光场按第一类贝塞尔函数 $J_n(\beta)$ 展开：</p>
+          <div class="formula-box">
+            $$E_{\text{PM}}(t) = E_0 e^{-i\omega_0 t}\exp\!\big(i\beta\cos\Omega_m t\big) = E_0 e^{-i\omega_0 t}\sum_{n=-\infty}^{+\infty} i^n J_n(\beta)\,e^{-i n\Omega_m t}$$
+            <div class="formula-label">各阶边带功率为 $P_n = P_0 J_n^2(\beta)$，满足帕塞瓦尔能量守恒 $\sum_{n=-\infty}^{\infty} J_n^2(\beta) \equiv 1$；当 $\beta \approx 2.405$（$J_0$ 首零点）时实现载波完全抑制</div>
+          </div>
+          <p><strong>推挽式马赫-曾德尔强度调制器（Push–Pull MZM）</strong>：上下两臂施加等幅反相电压 $\pm V(t)/2$ 与直流偏置相位 $\phi_b$，其复传输函数为纯实数幅度调制（无寄生啁啾）：</p>
+          <div class="formula-box">
+            $$E_{\text{MZM}}(t) = \frac{E_0}{2}\left(e^{i\frac{\phi_b}{2} + i\beta_{\text{IM}}\cos(\Omega_m t + \Delta\phi_{\text{RF}})} + e^{-i\frac{\phi_b}{2} - i\beta_{\text{IM}}\cos(\Omega_m t + \Delta\phi_{\text{RF}})}\right) = E_0\cos\!\Big(\frac{\phi_b}{2} + \beta_{\text{IM}}\cos(\Omega_m t + \Delta\phi_{\text{RF}})\Big)$$
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">2</span>无谐振腔共振条件：行波级联电光频梳、平顶化与时间透镜压缩</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">瞬时频率啁啾、IM+PM 平顶条件与二阶色散脉冲压缩解析条件</div><span class="topic-badge badge-formula">无腔行波模型</span></div>
+        <div class="topic-body">
+          <p>当连续光依次通过 $N_{\text{st}}$ 级同相级联的相位调制器（总调制深度 $\beta_{\text{tot}} = N_{\text{st}}\beta$），输出光场的瞬时相对角频率偏移为：</p>
+          <div class="formula-box">
+            $$\delta\omega(t) = -\frac{\mathrm{d}}{\mathrm{d}t}\big(\beta_{\text{tot}}\cos\Omega_m t\big) = +\beta_{\text{tot}}\Omega_m \sin(\Omega_m t) \implies \Delta f_{\text{comb}} \approx 2\beta_{\text{tot}} f_m$$
+            <div class="formula-label">在余弦相位极值点（$t = 0$ 与 $t = T_m/2$，即 $\sin\Omega_m t \approx \pm\Omega_m t$ 处），相位呈二次抛物线 $\phi(t) \approx \pm\beta_{\text{tot}}(1 - \frac{1}{2}\Omega_m^2 t^2)$，等效于一个焦距为 $D_f = \frac{1}{\beta_{\text{tot}}\Omega_m^2}$ 的<strong>时间透镜（Time Lens）</strong></div>
+          </div>
+          <p><strong>平顶频谱与时间透镜脉冲压缩条件</strong>：单级 PM 在一个调制周期内同时包含正啁啾（$t \approx 0$）与负啁啾（$t \approx T_m/2$），两段相同频移的光场在频域干涉导致剧烈的贝塞尔起伏。通过级联 MZM 强度调制器（置偏置 $\phi_b \approx \pi/2$、对准射频相位 $\Delta\phi_{\text{RF}} = 0$，仅选通单侧二次相位峰值区），频谱波动可压低至 $&lt; 2\,\text{dB}$；再经群速色散为 $\Phi_2 = \beta_2 L$ 的色散光纤，当满足<strong>时间透镜焦距匹配条件</strong>时，二次相位完全抵消，输出变换极限超短脉冲：</p>
+          <div class="formula-box">
+            $$\Phi_{2,\text{opt}} = \beta_2 L_{\text{opt}} = \pm\frac{1}{\beta_{\text{tot}}\Omega_m^2}\; ,\qquad \Delta t_{\text{FWHM}} \approx \frac{0.44}{\Delta f_{\text{comb}}} \approx \frac{0.22}{\beta_{\text{tot}} f_m}$$
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="section-icon">3</span>有谐振腔共振条件：微腔共振电光频梳耦合模方程与色散截止</div>
+      <div class="topic-card">
+        <div class="topic-header"><div class="topic-title">频域三对角耦合方程、腔精细度放大、解析指数包络与色散/失谐调控</div><span class="topic-badge badge-sim">有腔共振模型</span></div>
+        <div class="topic-body">
+          <p><strong>步骤 1：频域最近邻耦合模方程</strong>。设高 $Q$ 光学谐振腔（总损耗率 $\kappa = \kappa_0 + \kappa_{\text{ex}}$，外耦合比 $\eta_{\text{ex}} = \kappa_{\text{ex}}/\kappa$）第 $\mu$ 个纵模本征频率为 $\omega_\mu = \omega_0 + D_1\mu + \frac{1}{2}D_2\mu^2$。腔内电光电极施加微波调制 $\Omega_{\text{EO}}\cos(\Omega_m t)$（$\Omega_{\text{EO}} = \beta_{\text{rt}}\cdot\text{FSR}$ 为腔内电光耦合速率），微波频率相对腔 FSR 的失配为 $\Delta\Omega_m = \Omega_m - D_1$。在随 $\omega_p + \mu\Omega_m$ 旋转的参考系中，各纵模稳态复振幅 $a_\mu$ 满足严格的<strong>最近邻（$\mu \leftrightarrow \mu\pm 1$）复数三对角耦合方程</strong>：</p>
+          <div class="formula-box">
+            $$\frac{\mathrm{d}a_\mu}{\mathrm{d}t} = -\left(\frac{\kappa}{2} + i\delta_0 + i\mu\Delta\Omega_m + i\frac{D_2}{2}\mu^2\right)a_\mu + i\frac{\Omega_{\text{EO}}}{2}\left(a_{\mu+1} + a_{\mu-1}\right) + \sqrt{\kappa_{\text{ex}}}\,s_{\text{in}}\,\delta_{\mu,0}$$
+          </div>
+          <p><strong>步骤 2：无量纲归一化形式与共振增强因子</strong>。以半线宽 $\kappa/2$ 归一化失谐、微波失配与色散（$\alpha = \frac{2\delta_0}{\kappa},\; \delta_{\text{RF}} = \frac{2\Delta\Omega_m}{\kappa},\; d_2 = \frac{2D_2}{\kappa}$），定义无量纲腔共振调制强度 $M = \frac{\Omega_{\text{EO}}}{\kappa} = \beta_{\text{rt}}\frac{\mathcal{F}}{2\pi}$（可见单程相移 $\beta_{\text{rt}}$ 被腔精细度 $\mathcal{F} = \frac{2\pi\cdot\text{FSR}}{\kappa}$ 线性放大！），稳态方程化为：</p>
+          <div class="formula-box">
+            $$\Big[1 + i\underbrace{\Big(\alpha + \mu\,\delta_{\text{RF}} + \frac{d_2}{2}\mu^2\Big)}_{D_{\text{eff}}(\mu)}\Big] a_\mu - i\,M\big(a_{\mu+1} + a_{\mu-1}\big) = F\,\delta_{\mu,0}$$
+            <div class="formula-label">总线输出端泵浦透射率 $T_{\text{pump}}(\alpha) = \left|1 - \frac{2\eta_{\text{ex}} a_0}{F}\right|^2$，电光频梳总转换效率 $\eta_{\text{comb}}(\alpha) = \sum_{\mu \ne 0}\left|\frac{2\eta_{\text{ex}} a_\mu}{F}\right|^2$；无内损（$\eta_{\text{ex}}=1$）时严格满足能量守恒 $T_{\text{pump}} + \eta_{\text{comb}} \equiv 1$</div>
+          </div>
+          <p><strong>步骤 3：零色散解析指数包络与色散截止准则</strong>。当 $d_2 = 0,\; \delta_{\text{RF}} = 0,\; \alpha = 0$ 时，三对角递推方程存在严格解析解，梳齿功率随阶次 $|\mu|$ 呈<strong>纯指数衰减（对数坐标下为等腰三角形）</strong>；而当存在色散 $d_2 \ne 0$ 时，边带级联在有效失谐 $|D_{\text{eff}}(\mu)|$ 超过调制耦合带宽 $2M$ 处被截止：</p>
+          <div class="formula-box">
+            $$|a_\mu|^2 = |a_0|^2\,r^{2|\mu|}\; ,\qquad r = \sqrt{1 + \frac{1}{4M^2}} - \frac{1}{2M} \approx e^{-1/(2M)}\; (M \gg 1)\; ;\qquad \mu_{\text{cutoff}} \approx \sqrt{\frac{4M}{|d_2|}}$$
+            <div class="formula-label">对数斜率为 $\text{Slope} = -20\log_{10}(r) \approx \frac{4.343}{M}\,\text{dB/line}$；若将泵浦失谐 $\alpha$ 调至与 $d_2$ 异号（$\alpha d_2 &lt; 0$），则 $D_{\text{eff}}(\mu) = 0$ 在 $\mu_{\text{pm}} = \pm\sqrt{-2\alpha/d_2}$ 处重新共振，显著拓宽频梳带宽！</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 3: SIMULATION ===================== -->
+  <div class="tab-panel" id="panel-simulation">
+    <div class="sim-container eo-sim">
+      <div class="eo-banner">
+        <div class="eo-banner-title">电光调制效应与电光频梳双平台交互仿真器（无谐振腔 vs 有谐振腔）</div>
+        <div class="eo-pill" id="eo-status-pill">平台 A：无谐振腔共振 · 平顶级联 EO 频梳</div>
+      </div>
+
+      <!-- Platform Switcher -->
+      <div class="eo-plat-bar">
+        <button class="eo-plat-btn active" id="eplat-nocav" onclick="eoSetPlatform('nocav')">
+          <span class="p-title">平台 A：无谐振腔共振（行波级联 EO 频梳）</span>
+          <span class="p-sub">PM / MZM+PM 平顶展宽 · 任意可调 f_m · 瞬时频率啁啾与时间透镜色散脉冲压缩</span>
+        </button>
+        <button class="eo-plat-btn" id="eplat-cav" onclick="eoSetPlatform('cav')">
+          <span class="p-title">平台 B：有谐振腔共振（TFLN / F-P 共振 EO 频梳）</span>
+          <span class="p-sub">腔精细度放大 M = β_rt·F/2π · 复数三对角 Thomas 精确求解 · 指数三角谱与色散截止/失谐展宽</span>
+        </button>
+      </div>
+
+      <div class="eo-metrics">
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-1">总相位调制深度 β_tot</div><div class="eo-metric-val" id="em-val-1">10.0 rad</div></div>
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-2">-10 dB 梳齿数 / 带宽</div><div class="eo-metric-val" id="em-val-2" style="color:#185FA5;">21 根 / 400 GHz</div></div>
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-3">频谱顶部平坦度</div><div class="eo-metric-val" id="em-val-3" style="color:var(--c-teal-600);">1.8 dB</div></div>
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-4">压缩后脉宽 FWHM</div><div class="eo-metric-val" id="em-val-4" style="color:#dc2626;">2.10 ps</div></div>
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-5">匹配时间透镜色散</div><div class="eo-metric-val" id="em-val-5" style="color:var(--c-amber-600);">6.33 ps²</div></div>
+        <div class="eo-metric"><div class="eo-metric-lbl" id="em-lbl-6">工作模式特征</div><div class="eo-metric-val" id="em-val-6" style="color:var(--c-purple-800);">平顶 + 脉冲压缩</div></div>
+      </div>
+
+      <div class="eo-layout">
+        <aside class="eo-sidebar">
+          <!-- ===== PLATFORM A: CAVITY-LESS TRAVELING-WAVE EO COMB ===== -->
+          <div id="eside-nocav">
+            <div class="eo-ctrl-sec">
+              <div class="eo-ctrl-head">无谐振腔行波 EO 频梳典型预设</div>
+              <div class="eo-preset-grid">
+                <button class="eo-preset-btn active" id="epre-flattop" onclick="eoPreset('flattop')">① 平顶级联 IM+PM 梳<br><span style="font-size:8.2px;opacity:0.75;">MZM 切趾 · 顶部波动 &lt;2dB</span></button>
+                <button class="eo-preset-btn" id="epre-pure_pm" onclick="eoPreset('pure_pm')">② 纯相位调制 PM 梳<br><span style="font-size:8.2px;opacity:0.75;">经典贝塞尔振荡 · 恒定包络</span></button>
+                <button class="eo-preset-btn" id="epre-timelens" onclick="eoPreset('timelens')">③ 时间透镜超短脉冲<br><span style="font-size:8.2px;opacity:0.75;">β=14 + 最佳色散压缩</span></button>
+                <button class="eo-preset-btn" id="epre-carrier_sup" onclick="eoPreset('carrier_sup')">④ 载波抑制点 (J₀=0)<br><span style="font-size:8.2px;opacity:0.75;">β=2.405 · 中心载波熄灭</span></button>
+              </div>
+            </div>
+
+            <div class="eo-ctrl-sec">
+              <div class="eo-ctrl-head">行波调制与时间透镜压缩参数</div>
+              <div class="eo-dual-grid" style="margin-bottom:5px;">
+                <button class="eo-mode-btn active" id="emzm-on" onclick="eoSetMzm(true)">MZM 强度平顶：开</button>
+                <button class="eo-mode-btn" id="emzm-off" onclick="eoSetMzm(false)">仅纯相位调制 PM</button>
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>总相位调制深度 β_tot (rad)</span><span class="val" id="ev-nc-beta" style="color:#dc2626;">10.0 rad</span></div>
+                <input type="range" id="es-nc-beta" min="0.5" max="18.0" step="0.1" value="10.0">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>微波调制频率 f_m (GHz)</span><span class="val" id="ev-nc-fm">20.0 GHz</span></div>
+                <input type="range" id="es-nc-fm" min="5.0" max="40.0" step="1.0" value="20.0">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>MZM–PM 相对相位 Δφ_RF/π</span><span class="val" id="ev-nc-phi" style="color:var(--c-amber-600);">0.00 π</span></div>
+                <input type="range" id="es-nc-phi" min="-1.00" max="1.00" step="0.05" value="0.00">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>色散压缩量 Φ₂ = β₂L (ps²)</span><span class="val" id="ev-nc-disp" style="color:var(--c-teal-600);">6.3 ps²</span></div>
+                <input type="range" id="es-nc-disp" min="-20.0" max="20.0" step="0.2" value="6.3">
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== PLATFORM B: RESONANT CAVITY EO COMB ===== -->
+          <div id="eside-cav" style="display:none;">
+            <div class="eo-ctrl-sec">
+              <div class="eo-ctrl-head">有谐振腔共振 EO 频梳典型预设</div>
+              <div class="eo-preset-grid">
+                <button class="eo-preset-btn active" id="epre-ideal_exp" onclick="eoPreset('ideal_exp')">① 零色散理想指数梳<br><span style="font-size:8.2px;opacity:0.75;">d₂=0 · 等腰三角包络</span></button>
+                <button class="eo-preset-btn" id="epre-disp_cut" onclick="eoPreset('disp_cut')">② TFLN 色散截止梳<br><span style="font-size:8.2px;opacity:0.75;">d₂=0.014 · 高阶截止</span></button>
+                <button class="eo-preset-btn" id="epre-det_broad" onclick="eoPreset('det_broad')">③ 失谐补偿色散展宽<br><span style="font-size:8.2px;opacity:0.75;">α=-3.0 · 相位匹配双峰</span></button>
+                <button class="eo-preset-btn" id="epre-rf_mis" onclick="eoPreset('rf_mis')">④ 微波–FSR 失配梳<br><span style="font-size:8.2px;opacity:0.75;">δ_RF=0.30 · 谱宽收缩</span></button>
+              </div>
+            </div>
+
+            <div class="eo-ctrl-sec">
+              <div class="eo-ctrl-head">微腔共振调制与色散参数</div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>共振调制强度 M = Ω_EO/κ</span><span class="val" id="ev-cv-m" style="color:#dc2626;">6.0</span></div>
+                <input type="range" id="es-cv-m" min="0.5" max="14.0" step="0.5" value="6.0">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>泵浦冷腔失谐 α = 2δ₀/κ</span><span class="val" id="ev-cv-alpha">0.00</span></div>
+                <input type="range" id="es-cv-alpha" min="-6.0" max="6.0" step="0.2" value="0.0">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>微波–FSR 失配 δ_RF</span><span class="val" id="ev-cv-drf" style="color:var(--c-amber-600);">0.00</span></div>
+                <input type="range" id="es-cv-drf" min="-0.80" max="0.80" step="0.02" value="0.00">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>归一化二阶色散 d₂ = 2D₂/κ</span><span class="val" id="ev-cv-d2" style="color:var(--c-purple-800);">0.000</span></div>
+                <input type="range" id="es-cv-d2" min="-0.030" max="0.030" step="0.001" value="0.000">
+              </div>
+              <div class="eo-slider-grp">
+                <div class="eo-slider-row"><span>外耦合比 η_ex = κ_ex / κ</span><span class="val" id="ev-cv-eta" style="color:var(--c-teal-600);">0.65 (过耦)</span></div>
+                <input type="range" id="es-cv-eta" min="0.15" max="0.95" step="0.05" value="0.65">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="eo-main-col">
+          <div class="eo-eq-bar" id="eo-eq-bar">无谐振腔行波级联 EO 频梳 · MZM+PM · β_tot = 10.0 rad · f_m = 20.0 GHz · 带宽 ≈ 400 GHz</div>
+
+          <div class="eo-charts-grid">
+            <div class="eo-chart-card">
+              <div class="eo-chart-head">
+                <div class="eo-chart-title" id="et-20a"><span class="eo-badge">20A</span>行波电光频梳光谱（dB）</div>
+                <div class="eo-chart-sub"><span class="leg" id="eleg-20a">紫竖线：各阶梳齿功率 (dB) · 橙虚：±β_tot·f_m 带宽边界</span></div>
+              </div>
+              <div class="eo-cv-wrap"><canvas id="ecv-a"></canvas></div>
+            </div>
+
+            <div class="eo-chart-card">
+              <div class="eo-chart-head">
+                <div class="eo-chart-title" id="et-20b"><span class="eo-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">20B</span>时域光强波形与时间透镜色散压缩</div>
+                <div class="eo-chart-sub"><span class="leg" id="eleg-20b">灰虚：压缩前包络 · 青实：经色散 Φ₂ 压缩后脉冲波形</span></div>
+              </div>
+              <div class="eo-cv-wrap"><canvas id="ecv-b"></canvas></div>
+            </div>
+
+            <div class="eo-chart-card">
+              <div class="eo-chart-head">
+                <div class="eo-chart-title" id="et-20c"><span class="eo-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">20C</span>调制瞬时频率啁啾 δν(t) 与相位调制</div>
+                <div class="eo-chart-sub"><span class="leg" id="eleg-20c">红：瞬时频移 δν(t) · 紫虚：归一化驱动相位 cos(Ω_m t)</span></div>
+              </div>
+              <div class="eo-cv-wrap"><canvas id="ecv-c"></canvas></div>
+            </div>
+
+            <div class="eo-chart-card">
+              <div class="eo-chart-head">
+                <div class="eo-chart-title" id="et-20d"><span class="eo-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">20D</span>单级 PM 贝塞尔边带功率 |J_n(β)|² 演化</div>
+                <div class="eo-chart-sub"><span class="leg" id="eleg-20d">紫 n=0 · 青 n=1 · 橙 n=2 · 红 n=3 · 竖虚：当前 β</span></div>
+              </div>
+              <div class="eo-cv-wrap"><canvas id="ecv-d"></canvas></div>
+            </div>
+          </div>
+
+          <div class="eo-tip" id="eo-tip">
+            <strong>无谐振腔行波 EO 频梳：</strong>开启 <code>MZM 强度平顶</code> 后，强度调制器仅选通相位调制器的单侧线性啁啾区，显著消除纯 PM 的贝塞尔谱波动；将色散量 <code>Φ₂</code> 调至匹配焦距即可在图 20B 中压缩出高对比度皮秒脉冲。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
+  <div class="ref-section">
+    <div class="ref-title">参考文献</div>
+    <ol class="ref-list">
+      <li><span class="ref-num">[1]</span>Parriaux, A., Hammani, K. &amp; Millot, G. Electro-optic frequency combs. <em>Adv. Opt. Photon.</em> <strong>12</strong>, 223–287 (2020).</li>
+      <li><span class="ref-num">[2]</span>Torres-Company, V. &amp; Weiner, A. M. Optical frequency comb technology for ultra-broadband radio-frequency photonics. <em>Laser Photon. Rev.</em> <strong>8</strong>, 368–393 (2014).</li>
+      <li><span class="ref-num">[3]</span>Zhang, M. et al. Broadband electro-optic frequency comb generation in a lithium niobate microring resonator. <em>Nature</em> <strong>568</strong>, 373–377 (2019).</li>
+      <li><span class="ref-num">[4]</span>Kourogi, M., Nakagawa, K. &amp; Ohtsu, M. Wide-span optical frequency comb generator for accurate optical frequency difference measurement. <em>IEEE J. Quantum Electron.</em> <strong>29</strong>, 2693–2701 (1993).</li>
+      <li><span class="ref-num">[5]</span>Metcalf, A. J., Torres-Company, V., Leaird, D. E. &amp; Weiner, A. M. High-power broadly tunable electrooptic frequency comb generator. <em>IEEE J. Sel. Top. Quantum Electron.</em> <strong>19</strong>, 3500306 (2013).</li>
+      <li><span class="ref-num">[6]</span>Hu, Y. et al. High-efficiency and broadband on-chip electro-optic frequency comb generators. <em>Nature Photon.</em> <strong>16</strong>, 679–685 (2022).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+  'use strict';
+
+  var S = {
+    platform: 'nocav', // 'nocav' | 'cav'
+
+    // Platform A: Cavity-less Traveling-Wave EO Comb
+    ncMzm: true,
+    ncBeta: 10.0,      // rad
+    ncFm: 20.0,        // GHz
+    ncPhiPi: 0.00,     // relative RF phase / pi
+    ncDisp: 6.3,       // ps^2 (beta_2 * L)
+
+    // Platform B: Resonant Cavity EO Comb
+    cvM: 6.0,          // Omega_EO / kappa
+    cvAlpha: 0.0,      // 2*delta_0 / kappa
+    cvDrf: 0.00,       // 2*(Omega_m - D_1) / kappa
+    cvD2: 0.000,       // 2*D_2 / kappa
+    cvEta: 0.65        // kappa_ex / kappa
+  };
+
+  var isTabActive = false;
+  var RES = null;
+
+  // Radix-2 FFT (in-place, dir = +1 forward, -1 inverse)
+  function fft(re, im, dir) {
+    var n = re.length;
+    for (var i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        var tr = re[i]; re[i] = re[j]; re[j] = tr;
+        var ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = dir * 2.0 * Math.PI / len;
+      var wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+      for (var i2 = 0; i2 < n; i2 += len) {
+        var wR = 1.0, wI = 0.0;
+        for (var k = 0; k < (len >> 1); k++) {
+          var uR = re[i2 + k], uI = im[i2 + k];
+          var vR = re[i2 + k + (len >> 1)] * wR - im[i2 + k + (len >> 1)] * wI;
+          var vI = re[i2 + k + (len >> 1)] * wI + im[i2 + k + (len >> 1)] * wR;
+          re[i2 + k] = uR + vR; im[i2 + k] = uI + vI;
+          re[i2 + k + (len >> 1)] = uR - vR; im[i2 + k + (len >> 1)] = uI - vI;
+          var nwR = wR * wLenR - wI * wLenI;
+          wI = wR * wLenI + wI * wLenR; wR = nwR;
+        }
+      }
+    }
+    if (dir < 0) {
+      for (var s = 0; s < n; s++) { re[s] /= n; im[s] /= n; }
+    }
+  }
+
+  // Bessel J_n(x) via power series / upward-downward recurrence (accurate for x <= 20, n <= 6)
+  function besselJ(n, x) {
+    var sum = 0.0, term = 1.0;
+    for (var k = 1; k <= n; k++) term *= (0.5 * x) / k;
+    sum = term;
+    var x2 = -0.25 * x * x;
+    for (var m = 1; m <= 60; m++) {
+      term *= x2 / (m * (m + n));
+      sum += term;
+      if (Math.abs(term) < 1e-13 * (Math.abs(sum) + 1e-15)) break;
+    }
+    return sum;
+  }
+
+  // ===== Platform B: Exact Complex Tridiagonal Thomas Solver for Resonant EO Comb =====
+  // [1 + i*(alpha + mu*d_rf + 0.5*d2*mu^2)]*a_mu - i*M*(a_{mu+1} + a_{mu-1}) = F*delta_{mu,0}
+  function solveResonantEO(M, alpha, dRf, d2, K) {
+    var N = 2 * K + 1;
+    var dR = new Float64Array(N), dI = new Float64Array(N);
+    for (var i = 0; i < N; i++) {
+      var mu = i - K;
+      dR[i] = 1.0;
+      dI[i] = alpha + mu * dRf + 0.5 * d2 * mu * mu;
+    }
+    // off-diagonal is a_i = c_i = -i*M => (0, -M)
+    var cpR = new Float64Array(N), cpI = new Float64Array(N);
+    var dpR = new Float64Array(N), dpI = new Float64Array(N);
+
+    // i = 0: c'_0 = (0,-M) / (dR0 + i*dI0), d'_0 = 0
+    var den0 = dR[0] * dR[0] + dI[0] * dI[0];
+    cpR[0] = (-M * dI[0]) / den0;
+    cpI[0] = (-M * dR[0]) / den0;
+    dpR[0] = 0.0; dpI[0] = 0.0;
+
+    for (var i = 1; i < N; i++) {
+      // denom = d_i - (-i*M)*c'_{i-1} = (dR - M*cpI) + i*(dI + M*cpR)
+      var denR = dR[i] - M * cpI[i - 1];
+      var denI = dI[i] + M * cpR[i - 1];
+      var den2 = denR * denR + denI * denI + 1e-30;
+      if (i < N - 1) {
+        // (0 - i*M) / (denR + i*denI) = (-M*denI - i*M*denR) / den2
+        cpR[i] = (-M * denI) / den2;
+        cpI[i] = (-M * denR) / den2;
+      }
+      // num = rhs_i - (-i*M)*d'_{i-1} = (rhsR - M*dpI) + i*(M*dpR)
+      var rhsR = (i === K) ? 1.0 : 0.0;
+      var numR = rhsR - M * dpI[i - 1];
+      var numI = M * dpR[i - 1];
+      dpR[i] = (numR * denR + numI * denI) / den2;
+      dpI[i] = (numI * denR - numR * denI) / den2;
+    }
+
+    var aR = new Float64Array(N), aI = new Float64Array(N);
+    aR[N - 1] = dpR[N - 1]; aI[N - 1] = dpI[N - 1];
+    for (var j = N - 2; j >= 0; j--) {
+      aR[j] = dpR[j] - (cpR[j] * aR[j + 1] - cpI[j] * aI[j + 1]);
+      aI[j] = dpI[j] - (cpR[j] * aI[j + 1] + cpI[j] * aR[j + 1]);
+    }
+    return { aR: aR, aI: aI, K: K };
+  }
+
+  function recompute() {
+    if (S.platform === 'nocav') {
+      var N = 256;
+      var beta = S.ncBeta, fmGhz = S.ncFm, phiRf = S.ncPhiPi * Math.PI, dispPs2 = S.ncDisp;
+      var TmPs = 1000.0 / fmGhz; // period in ps
+      var omRadPs = 2.0 * Math.PI * fmGhz * 1e-3; // rad/ps
+      var optDispPs2 = 1.0 / (beta * omRadPs * omRadPs);
+
+      var tArr = new Float64Array(N), re = new Float64Array(N), im = new Float64Array(N);
+      var I0Arr = new Float64Array(N), chirpGhz = new Float64Array(N), phaseMod = new Float64Array(N);
+
+      for (var i = 0; i < N; i++) {
+        var frac = (i / N) - 0.5; // [-0.5, 0.5)
+        tArr[i] = frac * TmPs;
+        var ang = 2.0 * Math.PI * frac; // [-pi, pi)
+        var phi = beta * Math.cos(ang);
+        var amp = 1.0;
+        if (S.ncMzm) {
+          // Quadrature-biased push-pull MZM selecting the positive-peak linear chirp region
+          amp = Math.cos(0.25 * Math.PI - 0.25 * Math.PI * Math.cos(ang + phiRf));
+        }
+        re[i] = amp * Math.cos(phi);
+        im[i] = amp * Math.sin(phi);
+        I0Arr[i] = amp * amp;
+        chirpGhz[i] = beta * fmGhz * Math.sin(ang); // delta_nu(t) in GHz
+        phaseMod[i] = Math.cos(ang);
+      }
+
+      // FFT to get exact comb spectrum (line n corresponds to index n mod N)
+      var fre = new Float64Array(re), fim = new Float64Array(im);
+      fft(fre, fim, +1);
+
+      var nMaxLine = Math.min(48, Math.max(14, Math.ceil(beta * 1.55) + 4));
+      var nLines = 2 * nMaxLine + 1;
+      var lineN = new Float64Array(nLines), lineDb = new Float64Array(nLines), lineP = new Float64Array(nLines);
+      var pMax = 1e-12;
+      for (var k = 0; k < nLines; k++) {
+        var n = k - nMaxLine;
+        var idx = (n + N) % N;
+        var p = (fre[idx] * fre[idx] + fim[idx] * fim[idx]) / (N * N);
+        lineN[k] = n; lineP[k] = p;
+        if (p > pMax) pMax = p;
+      }
+      var count10 = 0, flatMax = -999, flatMin = 999;
+      var flatSpan = Math.max(2, Math.floor(beta * 0.72));
+      for (var k2 = 0; k2 < nLines; k2++) {
+        var db = 10.0 * Math.log10(lineP[k2] / pMax + 1e-7);
+        lineDb[k2] = db;
+        if (db >= -10.0) count10++;
+        if (Math.abs(lineN[k2]) <= flatSpan) {
+          if (db > flatMax) flatMax = db;
+          if (db < flatMin) flatMin = db;
+        }
+      }
+      var flatnessDb = Math.max(0, flatMax - flatMin);
+
+      // Apply quadratic spectral dispersion phase exp(-i * 0.5 * Phi_2 * (n * Omega_m)^2) & IFFT
+      var cre = new Float64Array(fre), cim = new Float64Array(fim);
+      for (var m = 0; m < N; m++) {
+        var nOrd = m < N / 2 ? m : m - N;
+        var dw = nOrd * omRadPs;
+        var ph = -0.5 * dispPs2 * dw * dw;
+        var cp = Math.cos(ph), sp = Math.sin(ph);
+        var r0 = cre[m], i0 = cim[m];
+        cre[m] = r0 * cp - i0 * sp;
+        cim[m] = r0 * sp + i0 * cp;
+      }
+      fft(cre, cim, -1);
+
+      var Icomp = new Float64Array(N);
+      var maxIc = 1e-12, pkIdx = 0;
+      for (var ic = 0; ic < N; ic++) {
+        var val = cre[ic] * cre[ic] + cim[ic] * cim[ic];
+        Icomp[ic] = val;
+        if (val > maxIc) { maxIc = val; pkIdx = ic; }
+      }
+      // Estimate FWHM of compressed pulse around peak
+      var half = 0.5 * maxIc, leftIdx = pkIdx, rightIdx = pkIdx;
+      for (var dl = 1; dl < N / 2; dl++) {
+        if (Icomp[(pkIdx - dl + N) % N] < half) { leftIdx = dl; break; }
+      }
+      for (var dr = 1; dr < N / 2; dr++) {
+        if (Icomp[(pkIdx + dr) % N] < half) { rightIdx = dr; break; }
+      }
+      var fwhmPs = (leftIdx + rightIdx) * (TmPs / N);
+
+      RES = {
+        platform: 'nocav', TmPs: TmPs, optDispPs2: optDispPs2,
+        tArr: tArr, I0Arr: I0Arr, Icomp: Icomp, maxIc: maxIc, fwhmPs: fwhmPs,
+        chirpGhz: chirpGhz, phaseMod: phaseMod,
+        lineN: lineN, lineDb: lineDb, nMaxLine: nMaxLine,
+        count10: count10, bw10Ghz: Math.max(0, count10 - 1) * fmGhz, flatnessDb: flatnessDb
+      };
+    } else {
+      // ===== Platform B: Resonant Cavity EO Comb =====
+      var K = 80;
+      var sol = solveResonantEO(S.cvM, S.cvAlpha, S.cvDrf, S.cvD2, K);
+      var N = 2 * K + 1;
+      var mus = new Float64Array(N), pDb = new Float64Array(N), pAnaDb = new Float64Array(N), dEff = new Float64Array(N);
+      var pMax = 1e-15, pTotSb = 0.0;
+      for (var i = 0; i < N; i++) {
+        var mu = i - K;
+        mus[i] = mu;
+        var p = sol.aR[i] * sol.aR[i] + sol.aI[i] * sol.aI[i];
+        if (p > pMax) pMax = p;
+        if (mu !== 0) pTotSb += p;
+        dEff[i] = S.cvAlpha + mu * S.cvDrf + 0.5 * S.cvD2 * mu * mu;
+      }
+      var rExact = Math.sqrt(1.0 + 1.0 / (4.0 * S.cvM * S.cvM)) - 1.0 / (2.0 * S.cvM);
+      var slopeDb = -20.0 * Math.log10(rExact);
+      var p0 = sol.aR[K] * sol.aR[K] + sol.aI[K] * sol.aI[K];
+      var count30 = 0;
+      for (var i2 = 0; i2 < N; i2++) {
+        var mu2 = i2 - K;
+        var p2 = sol.aR[i2] * sol.aR[i2] + sol.aI[i2] * sol.aI[i2];
+        var db = 10.0 * Math.log10(p2 / pMax + 1e-9);
+        pDb[i2] = db;
+        pAnaDb[i2] = 10.0 * Math.log10((p0 / pMax) * Math.pow(rExact, 2.0 * Math.abs(mu2)) + 1e-9);
+        if (db >= -30.0) count30++;
+      }
+
+      // Intracavity periodic time-domain waveform E(theta) = sum a_mu exp(i*mu*theta)
+      var nT = 180;
+      var thArr = new Float64Array(nT), Ith = new Float64Array(nT);
+      var maxIth = 1e-12;
+      for (var it = 0; it < nT; it++) {
+        var th = -Math.PI + (it / (nT - 1)) * 2.0 * Math.PI;
+        thArr[it] = th / Math.PI; // in units of pi
+        var eR = 0.0, eI = 0.0;
+        for (var m = 0; m < N; m++) {
+          var ang = (m - K) * th;
+          var c = Math.cos(ang), s = Math.sin(ang);
+          eR += sol.aR[m] * c - sol.aI[m] * s;
+          eI += sol.aR[m] * s + sol.aI[m] * c;
+        }
+        var Ival = eR * eR + eI * eI;
+        Ith[it] = Ival;
+        if (Ival > maxIth) maxIth = Ival;
+      }
+      for (var it2 = 0; it2 < nT; it2++) Ith[it2] /= maxIth;
+
+      // Bus transmission sweep vs pump detuning alpha (showing EO splitting / broadening + comb efficiency)
+      var nSw = 140;
+      var swSpan = Math.max(8.0, 2.6 * S.cvM + 4.0);
+      var aSw = new Float64Array(nSw), tColdSw = new Float64Array(nSw), tPumpSw = new Float64Array(nSw), etaCombSw = new Float64Array(nSw);
+      var Ksw = 40;
+      for (var is = 0; is < nSw; is++) {
+        var al = -swSpan + (is / (nSw - 1)) * 2.0 * swSpan;
+        aSw[is] = al;
+        // Cold cavity (M = 0): |1 - 2*eta / (1 + i*al)|^2
+        var denC = 1.0 + al * al;
+        var tcR = 1.0 - (2.0 * S.cvEta) / denC, tcI = (2.0 * S.cvEta * al) / denC;
+        tColdSw[is] = tcR * tcR + tcI * tcI;
+        var sSw = solveResonantEO(S.cvM, al, S.cvDrf, S.cvD2, Ksw);
+        var tpR = 1.0 - 2.0 * S.cvEta * sSw.aR[Ksw], tpI = -2.0 * S.cvEta * sSw.aI[Ksw];
+        tPumpSw[is] = tpR * tpR + tpI * tpI;
+        var sbP = 0.0;
+        for (var q = 0; q < 2 * Ksw + 1; q++) {
+          if (q !== Ksw) sbP += sSw.aR[q] * sSw.aR[q] + sSw.aI[q] * sSw.aI[q];
+        }
+        etaCombSw[is] = 4.0 * S.cvEta * S.cvEta * sbP;
+      }
+
+      var curCombEff = 4.0 * S.cvEta * S.cvEta * pTotSb * 100.0;
+      var curTpump = (Math.pow(1.0 - 2.0 * S.cvEta * sol.aR[K], 2) + Math.pow(2.0 * S.cvEta * sol.aI[K], 2)) * 100.0;
+      var muCut = Math.abs(S.cvD2) > 1e-5 ? Math.sqrt((4.0 * S.cvM) / Math.abs(S.cvD2)) : Infinity;
+
+      RES = {
+        platform: 'cav', K: K, mus: mus, pDb: pDb, pAnaDb: pAnaDb, dEff: dEff,
+        slopeDb: slopeDb, count30: count30, curCombEff: curCombEff, curTpump: curTpump, muCut: muCut,
+        thArr: thArr, Ith: Ith,
+        aSw: aSw, tColdSw: tColdSw, tPumpSw: tPumpSw, etaCombSw: etaCombSw
+      };
+    }
+  }
+
+  function setupCV(id) {
+    var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+    var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+    var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+    ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+    for (var i = 0; i <= 4; i++) {
+      var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2)), pad.l - 5, py + 3);
+      var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 100 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+    }
+    ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+    return { toX: toX, toY: toY, pw: pw, ph: ph };
+  }
+
+  function renderAll() {
+    if (!RES || !isTabActive) return;
+    var R = RES, pad = { l: 46, r: 13, t: 10, b: 27 };
+    var pill = document.getElementById('eo-status-pill');
+    pill.classList.remove('purple', 'amber', 'red');
+    var tip = document.getElementById('eo-tip');
+
+    if (R.platform === 'nocav') {
+      pill.textContent = '平台 A：无谐振腔行波级联 · ' + (S.ncMzm ? 'IM+PM 平顶梳' : '纯 PM 贝塞尔梳');
+      pill.classList.add(S.ncMzm ? 'purple' : 'amber');
+
+      document.getElementById('em-lbl-1').textContent = '总相位调制深度 β_tot';
+      document.getElementById('em-val-1').textContent = S.ncBeta.toFixed(1) + ' rad (' + (S.ncBeta / Math.PI).toFixed(2) + 'π)';
+      document.getElementById('em-lbl-2').textContent = '-10 dB 梳齿数 / 带宽';
+      document.getElementById('em-val-2').textContent = R.count10 + ' 根 / ' + R.bw10Ghz.toFixed(0) + ' GHz';
+      document.getElementById('em-lbl-3').textContent = '频谱顶部平坦度';
+      document.getElementById('em-val-3').textContent = R.flatnessDb.toFixed(1) + ' dB';
+      document.getElementById('em-lbl-4').textContent = '压缩后脉宽 FWHM';
+      document.getElementById('em-val-4').textContent = R.fwhmPs.toFixed(2) + ' ps';
+      document.getElementById('em-lbl-5').textContent = '最佳时间透镜色散 Φ₂';
+      document.getElementById('em-val-5').textContent = '±' + R.optDispPs2.toFixed(2) + ' ps²';
+      document.getElementById('em-lbl-6').textContent = '重复频率 f_m (自由可调)';
+      document.getElementById('em-val-6').textContent = S.ncFm.toFixed(1) + ' GHz';
+
+      document.getElementById('eo-eq-bar').textContent =
+        '无谐振腔行波级联 EO 频梳 · ' + (S.ncMzm ? 'IM(MZM)+PM 平顶' : '纯 PM') + ' · β_tot=' + S.ncBeta.toFixed(1) +
+        ' rad · f_m=' + S.ncFm.toFixed(1) + ' GHz · 理论带宽 2βf_m=' + (2 * S.ncBeta * S.ncFm).toFixed(0) + ' GHz · Φ₂=' + S.ncDisp.toFixed(1) + ' ps²';
+
+      document.getElementById('et-20a').innerHTML = '<span class="eo-badge">20A</span>行波电光频梳光谱（dB）';
+      document.getElementById('eleg-20a').textContent = '紫竖线：各阶梳齿功率 (dB) · 橙虚：±β_tot 带宽边界';
+      document.getElementById('et-20b').innerHTML = '<span class="eo-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">20B</span>时域光强波形与时间透镜色散压缩';
+      document.getElementById('eleg-20b').textContent = '灰虚：压缩前包络 · 青实：经色散 Φ₂ 压缩后脉冲波形';
+      document.getElementById('et-20c').innerHTML = '<span class="eo-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">20C</span>调制瞬时频率啁啾 δν(t) 与驱动相位';
+      document.getElementById('eleg-20c').textContent = '红：瞬时频移 δν(t) (GHz) · 紫虚：驱动电压 cos(Ω_m t)';
+      document.getElementById('et-20d').innerHTML = '<span class="eo-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">20D</span>单级 PM 贝塞尔边带功率 |J_n(β)|² 演化';
+      document.getElementById('eleg-20d').textContent = '紫 n=0 · 青 n=1 · 橙 n=2 · 红 n=3 · 竖虚：当前 β';
+
+      tip.innerHTML = S.ncMzm
+        ? '<strong>无腔平顶 EO 频梳（MZM + PM）：</strong>强度调制器（MZM）仅选通相位调制器的单侧线性啁啾区间，使图 20A 顶部平坦度优化至 <code>' + R.flatnessDb.toFixed(1) + ' dB</code>；将 <code>Φ₂</code> 调至最佳时间透镜焦距 <code>+' + R.optDispPs2.toFixed(1) + ' ps²</code> 附近即可在图 20B 中获得极窄压缩脉冲！'
+        : '<strong>纯相位调制 EO 频梳（仅 PM）：</strong>时域光强恒定（灰虚线），频谱严格服从 <code>|J_n(β)|²</code> 贝塞尔分布并出现剧烈谱线起伏；开启 <code>MZM 强度平顶</code> 可立竿见影压平光谱，或观察 <code>β = 2.405</code> 处的载波完全抑制点。';
+
+      // 20A: Comb spectrum stems (dB)
+      var rA = setupCV('ecv-a'), cA = rA.ctx;
+      var axA = drawGrid(cA, rA.w, rA.h, pad, -R.nMaxLine, R.nMaxLine, -40, 3, '边带阶次 n（Δf = n·f_m）', '相对功率 (dB)', 0, 0);
+      cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+      // +- beta bandwidth guides
+      cA.strokeStyle = 'rgba(239,159,39,0.75)'; cA.lineWidth = 1.2; cA.setLineDash([4, 2]);
+      cA.beginPath(); cA.moveTo(axA.toX(-S.ncBeta), pad.t); cA.lineTo(axA.toX(-S.ncBeta), pad.t + axA.ph); cA.stroke();
+      cA.beginPath(); cA.moveTo(axA.toX(S.ncBeta), pad.t); cA.lineTo(axA.toX(S.ncBeta), pad.t + axA.ph); cA.stroke();
+      cA.setLineDash([]);
+      var yBotA = axA.toY(-40);
+      cA.strokeStyle = '#534AB7'; cA.lineWidth = 1.8;
+      for (var i = 0; i < R.lineN.length; i++) {
+        var px = axA.toX(R.lineN[i]), py = axA.toY(Math.max(-40, R.lineDb[i]));
+        cA.beginPath(); cA.moveTo(px, yBotA); cA.lineTo(px, py); cA.stroke();
+      }
+      cA.restore();
+
+      // 20B: Time-domain waveform before & after dispersion compression
+      var rB = setupCV('ecv-b'), cB = rB.ctx;
+      var yMaxB = Math.max(1.15, R.maxIc * 1.12);
+      var axB = drawGrid(cB, rB.w, rB.h, pad, -0.5 * R.TmPs, 0.5 * R.TmPs, 0, yMaxB, '时间 t (ps，单调制周期 T_m)', '归一化光强 I(t)', 0, yMaxB >= 10 ? 0 : 1);
+      cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+      var drawB = function(arr, col, lw, dash) {
+        cB.strokeStyle = col; cB.lineWidth = lw; cB.setLineDash(dash || []); cB.beginPath();
+        for (var j = 0; j < R.tArr.length; j++) {
+          var px = axB.toX(R.tArr[j]), py = axB.toY(arr[j]);
+          if (j === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+        }
+        cB.stroke(); cB.setLineDash([]);
+      };
+      drawB(R.I0Arr, '#94a3b8', 1.4, [4, 3]);
+      drawB(R.Icomp, '#0F6E56', 2.2, []);
+      cB.restore();
+
+      // 20C: Instantaneous frequency chirp & driving phase
+      var rC = setupCV('ecv-c'), cC = rC.ctx;
+      var chMax = Math.max(50, S.ncBeta * S.ncFm * 1.18);
+      var axC = drawGrid(cC, rC.w, rC.h, pad, -0.5 * R.TmPs, 0.5 * R.TmPs, -chMax, chMax, '时间 t (ps)', '瞬时频移 δν(t) (GHz)', 0, 0);
+      cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+      cC.strokeStyle = 'rgba(148,163,184,0.45)'; cC.lineWidth = 0.9; cC.setLineDash([3, 3]);
+      cC.beginPath(); cC.moveTo(pad.l, axC.toY(0)); cC.lineTo(pad.l + axC.pw, axC.toY(0)); cC.stroke(); cC.setLineDash([]);
+      // Scaled driving phase cos(Omega_m t)
+      cC.strokeStyle = 'rgba(83,74,183,0.60)'; cC.lineWidth = 1.4; cC.setLineDash([4, 3]); cC.beginPath();
+      for (var ic = 0; ic < R.tArr.length; ic++) {
+        var pxC = axC.toX(R.tArr[ic]), pyP = axC.toY(R.phaseMod[ic] * chMax * 0.8);
+        if (ic === 0) cC.moveTo(pxC, pyP); else cC.lineTo(pxC, pyP);
+      }
+      cC.stroke(); cC.setLineDash([]);
+      cC.strokeStyle = '#dc2626'; cC.lineWidth = 2.2; cC.beginPath();
+      for (var ic2 = 0; ic2 < R.tArr.length; ic2++) {
+        var pxC2 = axC.toX(R.tArr[ic2]), pyC = axC.toY(R.chirpGhz[ic2]);
+        if (ic2 === 0) cC.moveTo(pxC2, pyC); else cC.lineTo(pxC2, pyC);
+      }
+      cC.stroke();
+      cC.restore();
+
+      // 20D: Bessel |J_n(beta)|^2 evolution (n = 0, 1, 2, 3)
+      var rD = setupCV('ecv-d'), cD = rD.ctx;
+      var bMaxD = Math.max(10.0, Math.min(18.0, S.ncBeta + 2.0));
+      var axD = drawGrid(cD, rD.w, rD.h, pad, 0, bMaxD, 0, 1.06, '调制深度 β (rad)', '边带功率 |J_n(β)|²', 0, 2);
+      cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+      var colsD = ['#534AB7', '#0F6E56', '#d97706', '#dc2626'];
+      var nB = 140;
+      for (var ord = 0; ord < 4; ord++) {
+        cD.strokeStyle = colsD[ord]; cD.lineWidth = ord === 0 ? 2.1 : 1.6; cD.beginPath();
+        for (var ib = 0; ib <= nB; ib++) {
+          var bv = (ib / nB) * bMaxD;
+          var jv = besselJ(ord, bv);
+          var pxD = axD.toX(bv), pyD = axD.toY(jv * jv);
+          if (ib === 0) cD.moveTo(pxD, pyD); else cD.lineTo(pxD, pyD);
+        }
+        cD.stroke();
+      }
+      var xCurD = axD.toX(S.ncBeta);
+      cD.strokeStyle = '#dc2626'; cD.lineWidth = 1.3; cD.setLineDash([4, 2]);
+      cD.beginPath(); cD.moveTo(xCurD, pad.t); cD.lineTo(xCurD, pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+      cD.restore();
+    } else {
+      // ===== PLATFORM B: RESONANT CAVITY EO COMB =====
+      var hasDisp = Math.abs(S.cvD2) > 1e-4;
+      pill.textContent = '平台 B：有谐振腔共振 EO 频梳 · ' + (hasDisp ? (S.cvAlpha * S.cvD2 < -1e-4 ? '失谐补偿展宽' : '色散截止区') : '理想指数三角谱');
+      pill.classList.add(hasDisp ? 'amber' : 'purple');
+
+      document.getElementById('em-lbl-1').textContent = '共振调制强度 M';
+      document.getElementById('em-val-1').textContent = S.cvM.toFixed(1) + ' (Ω_EO/κ)';
+      document.getElementById('em-lbl-2').textContent = '-30 dB 梳齿总数';
+      document.getElementById('em-val-2').textContent = R.count30 + ' 根';
+      document.getElementById('em-lbl-3').textContent = '零色散理论斜率';
+      document.getElementById('em-val-3').textContent = R.slopeDb.toFixed(2) + ' dB/line';
+      document.getElementById('em-lbl-4').textContent = '色散截止模序 μ_c';
+      document.getElementById('em-val-4').textContent = isFinite(R.muCut) ? ('±' + R.muCut.toFixed(1)) : '无截止 (∞)';
+      document.getElementById('em-lbl-5').textContent = '频梳总转换效率 η_comb';
+      document.getElementById('em-val-5').textContent = R.curCombEff.toFixed(1) + '%';
+      document.getElementById('em-lbl-6').textContent = '泵浦剩余透射 T_pump';
+      document.getElementById('em-val-6').textContent = R.curTpump.toFixed(1) + '%';
+
+      document.getElementById('eo-eq-bar').textContent =
+        '微腔共振 EO 频梳 (Thomas 精确三对角) · M=' + S.cvM.toFixed(1) + ' · α=' + (S.cvAlpha > 0 ? '+' : '') + S.cvAlpha.toFixed(1) +
+        ' · δ_RF=' + (S.cvDrf > 0 ? '+' : '') + S.cvDrf.toFixed(2) + ' · d₂=' + S.cvD2.toFixed(3) + ' · η_comb=' + R.curCombEff.toFixed(1) + '%';
+
+      document.getElementById('et-20a').innerHTML = '<span class="eo-badge">20A</span>微腔共振 EO 频梳光谱（dB，精确 vs 解析）';
+      document.getElementById('eleg-20a').textContent = '紫实：Thomas 精确谱 · 灰虚：零色散解析指数包络';
+      document.getElementById('et-20b').innerHTML = '<span class="eo-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">20B</span>微腔内周期时域光强波形 |E(θ)|²';
+      document.getElementById('eleg-20b').textContent = '青实：腔内合成光强波形（高阶共振边带相干叠加）';
+      document.getElementById('et-20c').innerHTML = '<span class="eo-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">20C</span>失谐扫频透射谱 T_pump(α) 与转换效率 η_comb(α)';
+      document.getElementById('eleg-20c').textContent = '灰虚：冷腔(M=0) · 青实：T_pump · 红实：η_comb · 橙虚：当前 α';
+      document.getElementById('et-20d').innerHTML = '<span class="eo-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">20D</span>纵模相位失配 D_eff(μ) 与调制带宽 ±2M 交点';
+      document.getElementById('eleg-20d').textContent = '紫：D_eff(μ) · 橙阴影：共振调制带 [−2M, +2M]（出带即截止）';
+
+      tip.innerHTML = hasDisp
+        ? ((S.cvAlpha * S.cvD2 < -1e-4)
+          ? '<strong>失谐补偿色散展宽：</strong>当前泵浦失谐 <code>α = ' + S.cvAlpha.toFixed(1) + '</code> 与色散 <code>d₂ = ' + S.cvD2.toFixed(3) + '</code> 异号，图 20D 中抛物线 <code>D_eff(μ)</code> 再次穿越零线达成相位匹配，使图 20A 频梳在高频处出现显著的双峰展宽！'
+          : '<strong>微腔色散截止效应：</strong>由于二阶色散 <code>d₂ = ' + S.cvD2.toFixed(3) + '</code>，高阶纵模在 <code>|μ| ≈ ' + R.muCut.toFixed(0) + '</code> 处脱离橙色调制带 <code>[−2M, +2M]</code>（图 20D），导致图 20A 频谱相对灰虚线指数包络发生陡峭截止。')
+        : '<strong>零色散共振 EO 频梳（理想指数三角谱）：</strong>无色散与失配时，精确三对角数值解（紫线）与解析指数包络（灰虚线）完美重合，斜率为 <code>' + R.slopeDb.toFixed(2) + ' dB/line</code>；图 20C 显示强电光耦合将冷腔窄谷展宽并劈裂为宽达 <code>±2M</code> 的调制吸收带。';
+
+      // 20A: Resonant EO Comb Spectrum (dB)
+      var rA = setupCV('ecv-a'), cA = rA.ctx;
+      var axA = drawGrid(cA, rA.w, rA.h, pad, -R.K, R.K, -65, 3, '相对纵模序数 μ', '相对功率 (dB)', 0, 0);
+      cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+      // Analytical exponential envelope
+      cA.strokeStyle = '#94a3b8'; cA.lineWidth = 1.4; cA.setLineDash([4, 3]); cA.beginPath();
+      for (var ia = 0; ia < R.mus.length; ia++) {
+        var px = axA.toX(R.mus[ia]), py = axA.toY(Math.max(-68, R.pAnaDb[ia]));
+        if (ia === 0) cA.moveTo(px, py); else cA.lineTo(px, py);
+      }
+      cA.stroke(); cA.setLineDash([]);
+      // Exact comb envelope + stems
+      var yBotA2 = axA.toY(-65);
+      cA.strokeStyle = 'rgba(83,74,183,0.35)'; cA.lineWidth = 1.0;
+      for (var ia2 = 0; ia2 < R.mus.length; ia2++) {
+        var px2 = axA.toX(R.mus[ia2]), py2 = axA.toY(Math.max(-65, R.pDb[ia2]));
+        cA.beginPath(); cA.moveTo(px2, yBotA2); cA.lineTo(px2, py2); cA.stroke();
+      }
+      cA.strokeStyle = '#534AB7'; cA.lineWidth = 2.0; cA.beginPath();
+      for (var ia3 = 0; ia3 < R.mus.length; ia3++) {
+        var px3 = axA.toX(R.mus[ia3]), py3 = axA.toY(Math.max(-65, R.pDb[ia3]));
+        if (ia3 === 0) cA.moveTo(px3, py3); else cA.lineTo(px3, py3);
+      }
+      cA.stroke();
+      cA.restore();
+
+      // 20B: Intracavity time-domain waveform |E(theta)|^2
+      var rB = setupCV('ecv-b'), cB = rB.ctx;
+      var axB = drawGrid(cB, rB.w, rB.h, pad, -1.0, 1.0, 0, 1.08, '微腔共动角坐标 θ / π', '归一化腔内光强', 1, 2);
+      cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+      cB.fillStyle = 'rgba(15,110,86,0.16)'; cB.beginPath();
+      cB.moveTo(axB.toX(R.thArr[0]), axB.toY(0));
+      for (var ib = 0; ib < R.thArr.length; ib++) cB.lineTo(axB.toX(R.thArr[ib]), axB.toY(R.Ith[ib]));
+      cB.lineTo(axB.toX(R.thArr[R.thArr.length - 1]), axB.toY(0)); cB.closePath(); cB.fill();
+      cB.strokeStyle = '#0F6E56'; cB.lineWidth = 2.1; cB.beginPath();
+      for (var ib2 = 0; ib2 < R.thArr.length; ib2++) {
+        var pxB = axB.toX(R.thArr[ib2]), pyB = axB.toY(R.Ith[ib2]);
+        if (ib2 === 0) cB.moveTo(pxB, pyB); else cB.lineTo(pxB, pyB);
+      }
+      cB.stroke();
+      cB.restore();
+
+      // 20C: Pump Detuning Sweep T_pump(alpha) & Comb Conversion Efficiency eta_comb(alpha)
+      var rC = setupCV('ecv-c'), cC = rC.ctx;
+      var axC = drawGrid(cC, rC.w, rC.h, pad, R.aSw[0], R.aSw[R.aSw.length - 1], 0, 1.08, '泵浦失谐 α = 2δ₀/κ', '透射率 / 转换效率', 0, 2);
+      cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+      var drawC2 = function(arr, col, lw, dash) {
+        cC.strokeStyle = col; cC.lineWidth = lw; cC.setLineDash(dash || []); cC.beginPath();
+        for (var i = 0; i < R.aSw.length; i++) {
+          var px = axC.toX(R.aSw[i]), py = axC.toY(arr[i]);
+          if (i === 0) cC.moveTo(px, py); else cC.lineTo(px, py);
+        }
+        cC.stroke(); cC.setLineDash([]);
+      };
+      drawC2(R.tColdSw, '#94a3b8', 1.3, [4, 3]);
+      drawC2(R.tPumpSw, '#0F6E56', 2.2, []);
+      drawC2(R.etaCombSw, '#dc2626', 2.1, []);
+      var xAl = axC.toX(S.cvAlpha);
+      cC.strokeStyle = '#EF9F27'; cC.lineWidth = 1.4; cC.setLineDash([4, 2]);
+      cC.beginPath(); cC.moveTo(xAl, pad.t); cC.lineTo(xAl, pad.t + axC.ph); cC.stroke(); cC.setLineDash([]);
+      cC.restore();
+
+      // 20D: Phase mismatch D_eff(mu) vs modulation coupling band [-2M, +2M]
+      var rD = setupCV('ecv-d'), cD = rD.ctx;
+      var yBand = Math.max(2.5 * S.cvM + 4.0, 12.0);
+      var axD = drawGrid(cD, rD.w, rD.h, pad, -R.K, R.K, -yBand, yBand, '相对纵模序数 μ', '等效失配 D_eff(μ)', 0, 0);
+      cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+      // Shaded modulation band [-2M, +2M]
+      var yTopM = axD.toY(2.0 * S.cvM), yBotM = axD.toY(-2.0 * S.cvM);
+      cD.fillStyle = 'rgba(239,159,39,0.16)';
+      cD.fillRect(pad.l, yTopM, axD.pw, yBotM - yTopM);
+      cD.strokeStyle = 'rgba(217,119,6,0.65)'; cD.lineWidth = 1.1; cD.setLineDash([4, 2]);
+      cD.beginPath(); cD.moveTo(pad.l, yTopM); cD.lineTo(pad.l + axD.pw, yTopM); cD.stroke();
+      cD.beginPath(); cD.moveTo(pad.l, yBotM); cD.lineTo(pad.l + axD.pw, yBotM); cD.stroke();
+      cD.setLineDash([]);
+      // Zero line
+      cD.strokeStyle = 'rgba(148,163,184,0.45)'; cD.lineWidth = 0.9;
+      cD.beginPath(); cD.moveTo(pad.l, axD.toY(0)); cD.lineTo(pad.l + axD.pw, axD.toY(0)); cD.stroke();
+      // D_eff(mu)
+      cD.strokeStyle = '#534AB7'; cD.lineWidth = 2.2; cD.beginPath();
+      for (var id = 0; id < R.mus.length; id++) {
+        var pxD = axD.toX(R.mus[id]), pyD = axD.toY(R.dEff[id]);
+        if (id === 0) cD.moveTo(pxD, pyD); else cD.lineTo(pxD, pyD);
+      }
+      cD.stroke();
+      cD.fillStyle = '#b45309'; cD.font = 'bold 8.1px monospace'; cD.textAlign = 'right';
+      cD.fillText('+2M', pad.l + axD.pw - 4, yTopM - 2);
+      cD.fillText('−2M', pad.l + axD.pw - 4, yBotM + 9);
+      cD.restore();
+    }
+  }
+
+  function syncUI() {
+    document.getElementById('eplat-nocav').classList.toggle('active', S.platform === 'nocav');
+    document.getElementById('eplat-cav').classList.toggle('active', S.platform === 'cav');
+    document.getElementById('eside-nocav').style.display = (S.platform === 'nocav') ? 'block' : 'none';
+    document.getElementById('eside-cav').style.display = (S.platform === 'cav') ? 'block' : 'none';
+
+    document.getElementById('emzm-on').classList.toggle('active', S.ncMzm);
+    document.getElementById('emzm-off').classList.toggle('active', !S.ncMzm);
+    document.getElementById('es-nc-beta').value = S.ncBeta; document.getElementById('ev-nc-beta').textContent = S.ncBeta.toFixed(1) + ' rad';
+    document.getElementById('es-nc-fm').value = S.ncFm; document.getElementById('ev-nc-fm').textContent = S.ncFm.toFixed(1) + ' GHz';
+    document.getElementById('es-nc-phi').value = S.ncPhiPi; document.getElementById('ev-nc-phi').textContent = (S.ncPhiPi > 0 ? '+' : '') + S.ncPhiPi.toFixed(2) + ' π';
+    document.getElementById('es-nc-disp').value = S.ncDisp; document.getElementById('ev-nc-disp').textContent = (S.ncDisp > 0 ? '+' : '') + S.ncDisp.toFixed(1) + ' ps²';
+
+    document.getElementById('es-cv-m').value = S.cvM; document.getElementById('ev-cv-m').textContent = S.cvM.toFixed(1);
+    document.getElementById('es-cv-alpha').value = S.cvAlpha; document.getElementById('ev-cv-alpha').textContent = (S.cvAlpha > 0 ? '+' : '') + S.cvAlpha.toFixed(1);
+    document.getElementById('es-cv-drf').value = S.cvDrf; document.getElementById('ev-cv-drf').textContent = (S.cvDrf > 0 ? '+' : '') + S.cvDrf.toFixed(2);
+    document.getElementById('es-cv-d2').value = S.cvD2; document.getElementById('ev-cv-d2').textContent = (S.cvD2 > 0 ? '+' : '') + S.cvD2.toFixed(3);
+    document.getElementById('es-cv-eta').value = S.cvEta;
+    document.getElementById('ev-cv-eta').textContent = S.cvEta.toFixed(2) + (Math.abs(S.cvEta - 0.5) < 0.02 ? ' (临界)' : (S.cvEta > 0.5 ? ' (过耦)' : ' (欠耦)'));
+  }
+
+  function refresh() { recompute(); renderAll(); }
+
+  window.eoSetPlatform = function(p) { S.platform = p; syncUI(); refresh(); };
+  window.eoSetMzm = function(flag) { S.ncMzm = !!flag; syncUI(); refresh(); };
+
+  window.eoPreset = function(name) {
+    var cfgs = {
+      flattop:     { platform: 'nocav', ncMzm: true,  ncBeta: 10.0, ncFm: 20.0, ncPhiPi: 0.00, ncDisp: 6.3 },
+      pure_pm:     { platform: 'nocav', ncMzm: false, ncBeta: 10.0, ncFm: 20.0, ncPhiPi: 0.00, ncDisp: 0.0 },
+      timelens:    { platform: 'nocav', ncMzm: true,  ncBeta: 14.0, ncFm: 25.0, ncPhiPi: 0.00, ncDisp: 2.9 },
+      carrier_sup: { platform: 'nocav', ncMzm: false, ncBeta: 2.4,  ncFm: 20.0, ncPhiPi: 0.00, ncDisp: 0.0 },
+      ideal_exp:   { platform: 'cav',   cvM: 6.0, cvAlpha: 0.0,  cvDrf: 0.00, cvD2: 0.000, cvEta: 0.65 },
+      disp_cut:    { platform: 'cav',   cvM: 8.0, cvAlpha: 0.0,  cvDrf: 0.00, cvD2: 0.014, cvEta: 0.65 },
+      det_broad:   { platform: 'cav',   cvM: 8.0, cvAlpha: -3.2, cvDrf: 0.00, cvD2: 0.014, cvEta: 0.65 },
+      rf_mis:      { platform: 'cav',   cvM: 6.0, cvAlpha: 0.0,  cvDrf: 0.30, cvD2: 0.000, cvEta: 0.65 }
+    };
+    Object.assign(S, cfgs[name]);
+    Object.keys(cfgs).forEach(function(id) {
+      var el = document.getElementById('epre-' + id);
+      if (el) el.classList.toggle('active', id === name);
+    });
+    syncUI(); refresh();
+  };
+
+  function bind(id, key) {
+    document.getElementById('es-' + id).addEventListener('input', function(e) {
+      S[key] = parseFloat(e.target.value);
+      syncUI(); refresh();
+    });
+  }
+  bind('nc-beta', 'ncBeta'); bind('nc-fm', 'ncFm'); bind('nc-phi', 'ncPhiPi'); bind('nc-disp', 'ncDisp');
+  bind('cv-m', 'cvM'); bind('cv-alpha', 'cvAlpha'); bind('cv-drf', 'cvDrf'); bind('cv-d2', 'cvD2'); bind('cv-eta', 'cvEta');
+
+  function activateTab(targetName) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + targetName);
+    });
+    isTabActive = (targetName === 'simulation');
+    if (isTabActive) {
+      syncUI();
+      if (!RES) recompute();
+      renderAll();
+      setTimeout(renderAll, 35);
+      setTimeout(renderAll, 140);
+    }
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch(function() {});
+    }
+  }
+
+  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = this.getAttribute('data-panel');
+      if (target) activateTab(target);
+    });
+  });
+
+  function initEO() {
+    syncUI();
+    recompute();
+    if (isTabActive) renderAll();
+  }
+  initEO();
+  window.addEventListener('DOMContentLoaded', initEO);
+  window.addEventListener('load', initEO);
+  window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>
