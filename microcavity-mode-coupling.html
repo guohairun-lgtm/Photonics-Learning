@@ -378,6 +378,14 @@
  \end{aligned}$$
  <div class="formula-label">由于 Kerr 自相位调制项 $-|u|^2, -\eta_g |v|^2$ 等效降低腔模冷腔谐振频率，随泵浦增强两个杂化谐振峰均向红失谐（$\alpha$ 增大）方向发生倾斜，超过双稳阈值后出现蓝→红正向扫频与红→蓝反向扫频的迟滞跳变</div>
  </div>
+ <p><strong>自适应步长 Cash–Karp RK4(5) 时域动态扫频与 Hopf 自脉冲稳定性校验：</strong>在强 Kerr 泵浦与非对称辅模 Kerr 比（如 $\eta_g \gtrsim 0.63$）下，双耦合微腔的高功率上支可能在特定失谐区间内发生<strong>超临界 Hopf 分岔</strong>（雅可比矩阵一对共轭复特征值实部由负转正），此时光场并非跌落至低功率下支，而是围绕上支产生有界周期性<strong>自脉冲振荡（Self-Pulsing）</strong>，越过失稳窗后重新稳定并继续沿上支攀升至真实鞍结（Saddle-Node）跳变点。为严格捕捉自脉冲与真实迟滞跳变、杜绝稳态分支延拓在 Hopf 点处的人为跳变伪影，交互仿真器直接对完整双模时域耦合方程组实施 6 级嵌入式 Cash–Karp RK4(5) 自适应步长正向/反向动态扫频（$\alpha(\tau) = \alpha_{\text{start}} \pm v_\alpha \tau$）：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\mathrm{d}u}{\mathrm{d}\tau} &= -\big[1 + i(\alpha(\tau) - |u|^2)\big]u - (-i J + \Gamma_{ab})\,v + f_a \\[4pt]
+ \frac{\mathrm{d}v}{\mathrm{d}\tau} &= -\big[\gamma + i(\alpha(\tau) + \Delta_0 - \eta_g |v|^2)\big]v - (-i J + \Gamma_{ba})\,u + f_b\,e^{i\Delta\phi_p}
+ \end{aligned}$$
+ <div class="formula-label">每步依据 4/5 阶相对局部截断误差 $\varepsilon_{\text{loc}} \le \text{tol}$ 动态缩放步长 $\Delta\tau$，并按失谐区间统计瞬时光强与透射率极值包络 $[I_{\min}, I_{\max}]$、$[T_{\min}, T_{\max}]$，在图 18B/18C 中以半透明阴影直观呈现超临界 Hopf 自脉冲振荡带</div>
+ </div>
  </div>
  </div>
  </div>
@@ -476,6 +484,10 @@
  <div class="mc-slider-row"><span>相对泵浦相位 Δφ_p / π</span><span class="val" id="mv-phi" style="color:var(--c-purple-800);">0.00 π</span></div>
  <input type="range" id="ms-phi" min="-1.00" max="1.00" step="0.05" value="0.00">
  </div>
+ <div class="mc-slider-grp">
+ <div class="mc-slider-row"><span>RK45 扫频速率 v_α = |dα/dτ|</span><span class="val" id="mv-vs" style="color:var(--c-teal-600);">0.030</span></div>
+ <input type="range" id="ms-vs" min="0.015" max="0.080" step="0.005" value="0.030">
+ </div>
  </div>
 
  <div class="mc-ctrl-sec">
@@ -516,7 +528,7 @@
  <div class="mc-chart-card">
  <div class="mc-chart-head">
  <div class="mc-chart-title"><span class="mc-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">18C</span>双模腔内功率谱 |u(α)|², |v(α)|²（Kerr 倾斜）</div>
- <div class="mc-chart-sub"><span class="leg">紫：主模 |u|²（实正向/虚反向）· 青：辅模 |v|²（实正向/虚反向）</span></div>
+ <div class="mc-chart-sub"><span class="leg" id="mleg-18c">紫/青实：RK45 正向均值 · 红/青阴影：Hopf 自脉冲包络 · 虚线：反向</span></div>
  </div>
  <div class="mc-cv-wrap"><canvas id="mcv-power"></canvas></div>
  </div>
@@ -559,703 +571,729 @@ window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
 
 <script>
 (function() {
- 'use strict';
+  'use strict';
 
- var S = {
- scen: 'single', // 'single' | 'drop' | 'shared' | 'dual'
- d0: 0.0, // cold-cavity frequency offset Delta_0 = 2*(w_b - w_a)/kappa_a
- J: 3.0, // coupling rate J = 2G/kappa_a
- gamma: 1.0, // loss ratio kappa_b / kappa_a
- etaA: 0.50, // external coupling ratio kappa_ex,a / kappa_a
- etaB: 0.50, // external coupling ratio kappa_ex,b / kappa_b
- Fin: 3.60, // pump driving strength
- etaG: 1.00, // Kerr ratio g_b / g_a
- rf: 1.00, // dual-bus pump amplitude ratio f_b / f_a
- phiPi: 0.00, // relative pump phase / pi
- dispType: 'anom', // 'anom' | 'norm'
- useDb: false
- };
+  var S = {
+    scen: 'single', // 'single' | 'drop' | 'shared' | 'dual'
+    d0: 0.0,        // cold-cavity frequency offset Delta_0 = 2*(w_b - w_a)/kappa_a
+    J: 3.0,         // coupling rate J = 2G/kappa_a
+    gamma: 1.0,     // loss ratio kappa_b / kappa_a
+    etaA: 0.50,     // external coupling ratio kappa_ex,a / kappa_a
+    etaB: 0.50,     // external coupling ratio kappa_ex,b / kappa_b
+    Fin: 3.60,      // pump driving strength
+    etaG: 1.00,     // Kerr ratio g_b / g_a
+    rf: 1.00,       // dual-bus pump amplitude ratio f_b / f_a
+    phiPi: 0.00,    // relative pump phase / pi
+    vSweep: 0.030,  // adaptive RK45 detuning sweep rate |d(alpha)/dtau|
+    dispType: 'anom', // 'anom' | 'norm'
+    useDb: false
+  };
 
- var isTabActive = false;
- var RES = null;
+  var isTabActive = false;
+  var RES = null;
 
- // Solve 4x4 real linear system A*x = b via Gaussian elimination with partial pivoting
- function solve4x4(M, b) {
- var A = [
- [M[0], M[1], M[2], M[3], b[0]],
- [M[4], M[5], M[6], M[7], b[1]],
- [M[8], M[9], M[10], M[11], b[2]],
- [M[12], M[13], M[14], M[15], b[3]]
- ];
- for (var col = 0; col < 4; col++) {
- var piv = col, maxV = Math.abs(A[col][col]);
- for (var r = col + 1; r < 4; r++) {
- var av = Math.abs(A[r][col]);
- if (av > maxV) { maxV = av; piv = r; }
- }
- if (maxV < 1e-13) return null;
- if (piv !== col) { var tmp = A[col]; A[col] = A[piv]; A[piv] = tmp; }
- var diag = A[col][col];
- for (var r2 = col + 1; r2 < 4; r2++) {
- var fac = A[r2][col] / diag;
- for (var c = col; c < 5; c++) A[r2][c] -= fac * A[col][c];
- }
- }
- var x = [0, 0, 0, 0];
- for (var i = 3; i >= 0; i--) {
- var sum = A[i][4];
- for (var j = i + 1; j < 4; j++) sum -= A[i][j] * x[j];
- x[i] = sum / A[i][i];
- }
- return x;
- }
+  // Solve 4x4 real linear system A*x = b via Gaussian elimination with partial pivoting
+  function solve4x4(M, b) {
+    var A = [
+      [M[0], M[1], M[2], M[3], b[0]],
+      [M[4], M[5], M[6], M[7], b[1]],
+      [M[8], M[9], M[10], M[11], b[2]],
+      [M[12], M[13], M[14], M[15], b[3]]
+    ];
+    for (var col = 0; col < 4; col++) {
+      var piv = col, maxV = Math.abs(A[col][col]);
+      for (var r = col + 1; r < 4; r++) {
+        var av = Math.abs(A[r][col]);
+        if (av > maxV) { maxV = av; piv = r; }
+      }
+      if (maxV < 1e-13) return null;
+      if (piv !== col) { var tmp = A[col]; A[col] = A[piv]; A[piv] = tmp; }
+      var diag = A[col][col];
+      for (var r2 = col + 1; r2 < 4; r2++) {
+        var fac = A[r2][col] / diag;
+        for (var c = col; c < 5; c++) A[r2][c] -= fac * A[col][c];
+      }
+    }
+    var x = [0, 0, 0, 0];
+    for (var i = 3; i >= 0; i--) {
+      var sum = A[i][4];
+      for (var j = i + 1; j < 4; j++) sum -= A[i][j] * x[j];
+      x[i] = sum / A[i][i];
+    }
+    return x;
+  }
 
- // Exact Routh-Hurwitz stability criterion for 4x4 matrix A = -Jmat (all Re(eig) < 0)
- function isStable4x4(J) {
- // A = -J
- var a00 = -J[0], a01 = -J[1], a02 = -J[2], a03 = -J[3];
- var a10 = -J[4], a11 = -J[5], a12 = -J[6], a13 = -J[7];
- var a20 = -J[8], a21 = -J[9], a22 = -J[10], a23 = -J[11];
- var a30 = -J[12], a31 = -J[13], a32 = -J[14], a33 = -J[15];
+  function solveLinear2x2(alpha, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI) {
+    var M = [
+      1.0, -alpha, gabR, Jc - gabI,
+      alpha, 1.0, -Jc + gabI, gabR,
+      gbaR, Jc - gbaI, gam, -(alpha + d0),
+      -Jc + gbaI, gbaR, alpha + d0, gam
+    ];
+    var x = solve4x4(M, [faR, faI, fbR, fbI]);
+    return x || [0, 0, 0, 0];
+  }
 
- // Characteristic polynomial: s^4 + c1*s^3 + c2*s^2 + c3*s + c4 = 0
- // c1 = -tr(A)
- var c1 = -(a00 + a11 + a22 + a33);
- if (c1 <= 1e-9) return false;
+  function evalTransmission(ur, ui, vr, vi, params) {
+    var sc = params.scen;
+    if (sc === 'single' || sc === 'drop') {
+      var cA = (2.0 * params.etaA) / (params.faR + 1e-12);
+      var trR = 1.0 - cA * ur, trI = -cA * ui;
+      var Tthru = Math.max(0.0, trR * trR + trI * trI);
+      var Tdrop = (sc === 'drop') ? Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr * vr + vi * vi) / (params.faR * params.faR + 1e-12)) : 0.0;
+      return { T1: Tthru, T2: Tdrop };
+    } else if (sc === 'shared') {
+      var sA = 2.0 * Math.sqrt(params.etaA) / (params.Fin + 1e-12);
+      var sB = 2.0 * Math.sqrt(params.etaB * params.gam) / (params.Fin + 1e-12);
+      var cp = Math.cos(params.phi), sp = Math.sin(params.phi);
+      var trR2 = 1.0 - sA * ur - sB * (cp * vr + sp * vi);
+      var trI2 = -sA * ui - sB * (cp * vi - sp * vr);
+      return { T1: Math.max(0.0, trR2 * trR2 + trI2 * trI2), T2: 0.0 };
+    } else {
+      var cA2 = (2.0 * params.etaA) / (params.faR + 1e-12);
+      var tAR = 1.0 - cA2 * ur, tAI = -cA2 * ui;
+      var T1 = Math.max(0.0, tAR * tAR + tAI * tAI);
+      var T2 = 1.0;
+      var fbAbs = Math.hypot(params.fbR, params.fbI);
+      if (fbAbs > 1e-6) {
+        var mul = (2.0 * params.etaB * params.gam) / (fbAbs * fbAbs);
+        var qR = mul * (vr * params.fbR + vi * params.fbI);
+        var qI = mul * (vi * params.fbR - vr * params.fbI);
+        T2 = Math.max(0.0, (1.0 - qR) * (1.0 - qR) + qI * qI);
+      } else {
+        T2 = Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr * vr + vi * vi) / (params.faR * params.faR + 1e-12));
+      }
+      return { T1: T1, T2: T2 };
+    }
+  }
 
- // c2 = sum of 2x2 principal minors
- var m01 = a00*a11 - a01*a10, m02 = a00*a22 - a02*a20, m03 = a00*a33 - a03*a30;
- var m12 = a11*a22 - a12*a21, m13 = a11*a33 - a13*a31, m23 = a22*a33 - a23*a32;
- var c2 = m01 + m02 + m03 + m12 + m13 + m23;
- if (c2 <= 1e-9) return false;
+  // ===== 6-Stage Adaptive Cash-Karp RK4(5) Dynamic Detuning Sweep =====
+  // Resolves both true saddle-node bistable jumps and supercritical Hopf self-pulsing limit cycles without artificial branch drops
+  function runAdaptiveRK45Sweep(aMin, aMax, dirSign, vSweep, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, params, N) {
+    var c2 = 0.2, c3 = 0.3, c4 = 0.6, c5 = 1.0, c6 = 0.875;
+    var a21 = 0.2, a31 = 3 / 40, a32 = 9 / 40, a41 = 0.3, a42 = -0.9, a43 = 1.2;
+    var a51 = -11 / 54, a52 = 2.5, a53 = -70 / 27, a54 = 35 / 27;
+    var a61 = 1631 / 55296, a62 = 175 / 512, a63 = 575 / 13824, a64 = 44275 / 110592, a65 = 253 / 4096;
+    var b1 = 37 / 378, b3 = 250 / 621, b4 = 125 / 594, b6 = 512 / 1771;
+    var bs1 = 2825 / 27648, bs3 = 18575 / 48384, bs4 = 13525 / 55296, bs5 = 277 / 14336, bs6 = 0.25;
 
- // c3 = -sum of 3x3 principal minors
- function det3(r0, r1, r2, M) {
- var b00 = M[r0*4+r0], b01 = M[r0*4+r1], b02 = M[r0*4+r2];
- var b10 = M[r1*4+r0], b11 = M[r1*4+r1], b12 = M[r1*4+r2];
- var b20 = M[r2*4+r0], b21 = M[r2*4+r1], b22 = M[r2*4+r2];
- return b00*(b11*b22 - b12*b21) - b01*(b10*b22 - b12*b20) + b02*(b10*b21 - b11*b20);
- }
- var Aflat = [a00,a01,a02,a03, a10,a11,a12,a13, a20,a21,a22,a23, a30,a31,a32,a33];
- var c3 = -(det3(0,1,2,Aflat) + det3(0,1,3,Aflat) + det3(0,2,3,Aflat) + det3(1,2,3,Aflat));
- if (c3 <= 1e-9) return false;
+    var cabR = -gabR, cabI = Jc - gabI, cbaR = -gbaR, cbaI = Jc - gbaI;
 
- // c4 = det(A)
- var d0 = a11*(a22*a33 - a23*a32) - a12*(a21*a33 - a23*a31) + a13*(a21*a32 - a22*a31);
- var d1 = a10*(a22*a33 - a23*a32) - a12*(a20*a33 - a23*a30) + a13*(a20*a32 - a22*a30);
- var d2 = a10*(a21*a33 - a23*a31) - a11*(a20*a33 - a23*a30) + a13*(a20*a31 - a21*a30);
- var d3 = a10*(a21*a32 - a22*a31) - a11*(a20*a32 - a22*a30) + a12*(a20*a31 - a21*a30);
- var c4 = a00*d0 - a01*d1 + a02*d2 - a03*d3;
- if (c4 <= 1e-9) return false;
+    function rhs(y, alpha, out) {
+      var ur = y[0], ui = y[1], vr = y[2], vi = y[3];
+      var da = alpha - (ur * ur + ui * ui);
+      var db = alpha + d0 - etaG * (vr * vr + vi * vi);
+      out[0] = -ur + da * ui + cabR * vr - cabI * vi + faR;
+      out[1] = -ui - da * ur + cabR * vi + cabI * vr + faI;
+      out[2] = -gam * vr + db * vi + cbaR * ur - cbaI * ui + fbR;
+      out[3] = -gam * vi - db * vr + cbaR * ui + cbaI * ur + fbI;
+    }
 
- if (c1 * c2 - c3 <= 1e-9) return false;
- if (c1 * c2 * c3 - c3 * c3 - c1 * c1 * c4 <= 1e-9) return false;
- return true;
- }
+    var aStart = dirSign > 0 ? aMin : aMax;
+    var rate = vSweep * dirSign;
+    var lin0 = solveLinear2x2(aStart, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
+    var y = [lin0[0] + 1e-4, lin0[1] - 1e-4, lin0[2] + 1e-4, lin0[3] + 1e-4];
+    var yt = [0, 0, 0, 0], y5 = [0, 0, 0, 0], y4 = [0, 0, 0, 0];
+    var k1 = [0, 0, 0, 0], k2 = [0, 0, 0, 0], k3 = [0, 0, 0, 0];
+    var k4 = [0, 0, 0, 0], k5 = [0, 0, 0, 0], k6 = [0, 0, 0, 0];
 
- function buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI) {
- var Ia = ur*ur + ui*ui, Ib = vr*vr + vi*vi;
- var zaR = 1.0, zaI = alpha - Ia;
- var zbR = gam, zbI = alpha + d0 - etaG * Ib;
- var cabR = gabR, cabI = -Jc + gabI;
- var cbaR = gbaR, cbaI = -Jc + gbaI;
- // d(za*u)/dur = za - 2i*ur*(ur + i*ui) = (zaR + 2*ur*ui) + i*(zaI - 2*ur*ur)
- // d(za*u)/dui = i*za - 2i*ui*(ur + i*ui) = (-zaI + 2*ui*ui) + i*(zaR - 2*ur*ui)
- return [
- zaR + 2*ur*ui, -zaI + 2*ui*ui, cabR, -cabI,
- zaI - 2*ur*ur, zaR - 2*ur*ui, cabI, cabR,
- cbaR, -cbaI, zbR + 2*etaG*vr*vi, -zbI + 2*etaG*vi*vi,
- cbaI, cbaR, zbI - 2*etaG*vr*vr, zbR - 2*etaG*vr*vi
- ];
- }
+    var Ttot = (aMax - aMin) / vSweep;
+    var t = 0.0, dt = 0.04, dtMin = 1e-4, dtMax = 0.25, tol = 1.5e-4;
+    var nAcc = 0, nRej = 0, minDt = 1e9, maxDt = 0.0;
 
- function solveLinear2x2(alpha, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI) {
- var M = [
- 1.0, -alpha, gabR, Jc - gabI,
- alpha, 1.0, -Jc + gabI, gabR,
- gbaR, Jc - gbaI, gam, -(alpha + d0),
- -Jc + gbaI, gbaR, alpha + d0, gam
- ];
- var x = solve4x4(M, [faR, faI, fbR, fbI]);
- return x || [0, 0, 0, 0];
- }
+    var daBin = (aMax - aMin) / (N - 1);
+    var IaMean = new Float64Array(N), IaMin = new Float64Array(N), IaMax = new Float64Array(N);
+    var IbMean = new Float64Array(N), IbMin = new Float64Array(N), IbMax = new Float64Array(N);
+    var T1Mean = new Float64Array(N), T1Min = new Float64Array(N), T1Max = new Float64Array(N);
+    var T2Mean = new Float64Array(N), T2Min = new Float64Array(N), T2Max = new Float64Array(N);
+    var cnt = new Int32Array(N);
+    for (var z = 0; z < N; z++) {
+      IaMin[z] = 1e9; IaMax[z] = -1e9; IbMin[z] = 1e9; IbMax[z] = -1e9;
+      T1Min[z] = 1e9; T1Max[z] = -1e9; T2Min[z] = 1e9; T2Max[z] = -1e9;
+    }
 
- function solveNewton(alpha, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, u0r, u0i, v0r, v0i) {
- var ur = u0r, ui = u0i, vr = v0r, vi = v0i;
- var cabR = gabR, cabI = -Jc + gabI, cbaR = gbaR, cbaI = -Jc + gbaI;
- for (var it = 0; it < 22; it++) {
- var Ia = ur*ur + ui*ui, Ib = vr*vr + vi*vi;
- var zaI = alpha - Ia, zbI = alpha + d0 - etaG * Ib;
- var FaR = ur - zaI*ui + cabR*vr - cabI*vi - faR;
- var FaI = ui + zaI*ur + cabR*vi + cabI*vr - faI;
- var FbR = gam*vr - zbI*vi + cbaR*ur - cbaI*ui - fbR;
- var FbI = gam*vi + zbI*vr + cbaR*ui + cbaI*ur - fbI;
- if (Math.abs(FaR) + Math.abs(FaI) + Math.abs(FbR) + Math.abs(FbI) < 1e-9) {
- var Jm = buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI);
- return { ur: ur, ui: ui, vr: vr, vi: vi, ok: true, stable: isStable4x4(Jm) };
- }
- var Jmat = buildJac(ur, ui, vr, vi, alpha, d0, Jc, gam, etaG, gabR, gabI, gbaR, gbaI);
- var dx = solve4x4(Jmat, [-FaR, -FaI, -FbR, -FbI]);
- if (!dx) return { ur: ur, ui: ui, vr: vr, vi: vi, ok: false, stable: false };
- var norm = Math.hypot(dx[0], dx[1], dx[2], dx[3]);
- var sc = Math.min(1.0, 1.4 / (norm + 1e-12));
- ur += dx[0]*sc; ui += dx[1]*sc; vr += dx[2]*sc; vi += dx[3]*sc;
- if (ur*ur + ui*ui + vr*vr + vi*vi > 400) return { ur: 0, ui: 0, vr: 0, vi: 0, ok: false, stable: false };
- }
- return { ur: ur, ui: ui, vr: vr, vi: vi, ok: false, stable: false };
- }
+    while (t < Ttot && nAcc < 20000) {
+      if (t + dt > Ttot) dt = Ttot - t;
+      var a0 = aStart + rate * t;
+      rhs(y, a0, k1);
+      for (var i = 0; i < 4; i++) yt[i] = y[i] + dt * a21 * k1[i];
+      rhs(yt, a0 + rate * c2 * dt, k2);
+      for (var i = 0; i < 4; i++) yt[i] = y[i] + dt * (a31 * k1[i] + a32 * k2[i]);
+      rhs(yt, a0 + rate * c3 * dt, k3);
+      for (var i = 0; i < 4; i++) yt[i] = y[i] + dt * (a41 * k1[i] + a42 * k2[i] + a43 * k3[i]);
+      rhs(yt, a0 + rate * c4 * dt, k4);
+      for (var i = 0; i < 4; i++) yt[i] = y[i] + dt * (a51 * k1[i] + a52 * k2[i] + a53 * k3[i] + a54 * k4[i]);
+      rhs(yt, a0 + rate * c5 * dt, k5);
+      for (var i = 0; i < 4; i++) yt[i] = y[i] + dt * (a61 * k1[i] + a62 * k2[i] + a63 * k3[i] + a64 * k4[i] + a65 * k5[i]);
+      rhs(yt, a0 + rate * c6 * dt, k6);
 
- function relaxRK4(alpha, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, ur, ui, vr, vi) {
- var dt = 0.035;
- var cabR = -gabR, cabI = Jc - gabI, cbaR = -gbaR, cbaI = Jc - gbaI;
- for (var s = 0; s < 140; s++) {
- var Ia1 = ur*ur + ui*ui, Ib1 = vr*vr + vi*vi;
- var da1 = alpha - Ia1, db1 = alpha + d0 - etaG*Ib1;
- var k1ur = -ur + da1*ui + cabR*vr - cabI*vi + faR;
- var k1ui = -ui - da1*ur + cabR*vi + cabI*vr + faI;
- var k1vr = -gam*vr + db1*vi + cbaR*ur - cbaI*ui + fbR;
- var k1vi = -gam*vi - db1*vr + cbaR*ui + cbaI*ur + fbI;
+      var err = 0.0;
+      for (var i = 0; i < 4; i++) {
+        y5[i] = y[i] + dt * (b1 * k1[i] + b3 * k3[i] + b4 * k4[i] + b6 * k6[i]);
+        y4[i] = y[i] + dt * (bs1 * k1[i] + bs3 * k3[i] + bs4 * k4[i] + bs5 * k5[i] + bs6 * k6[i]);
+        var e = Math.abs(y5[i] - y4[i]) / (Math.abs(y5[i]) + 1e-3);
+        if (e > err) err = e;
+      }
 
- var u2r = ur + 0.5*dt*k1ur, u2i = ui + 0.5*dt*k1ui, v2r = vr + 0.5*dt*k1vr, v2i = vi + 0.5*dt*k1vi;
- var da2 = alpha - (u2r*u2r + u2i*u2i), db2 = alpha + d0 - etaG*(v2r*v2r + v2i*v2i);
- var k2ur = -u2r + da2*u2i + cabR*v2r - cabI*v2i + faR;
- var k2ui = -u2i - da2*u2r + cabR*v2i + cabI*v2r + faI;
- var k2vr = -gam*v2r + db2*v2i + cbaR*u2r - cbaI*u2i + fbR;
- var k2vi = -gam*v2i - db2*v2r + cbaR*u2i + cbaI*u2r + fbI;
+      if (err <= tol || dt <= dtMin * 1.01) {
+        t += dt;
+        for (var i = 0; i < 4; i++) y[i] = y5[i];
+        nAcc++;
+        if (dt < minDt) minDt = dt;
+        if (dt > maxDt) maxDt = dt;
 
- ur += dt * k2ur; ui += dt * k2ui; vr += dt * k2vr; vi += dt * k2vi;
- if (ur*ur + ui*ui + vr*vr + vi*vi > 200) break;
- }
- return [ur, ui, vr, vi];
- }
+        var aCur = aStart + rate * t;
+        var kb = Math.min(N - 1, Math.max(0, Math.round((aCur - aMin) / daBin)));
+        var Ia = y[0] * y[0] + y[1] * y[1];
+        var Ib = y[2] * y[2] + y[3] * y[3];
+        var tr = evalTransmission(y[0], y[1], y[2], y[3], params);
 
- function evalTransmission(ur, ui, vr, vi, params) {
- var sc = params.scen;
- if (sc === 'single' || sc === 'drop') {
- // T_thru = |1 - 2*etaA*u/fa|^2
- var cA = (2.0 * params.etaA) / (params.faR + 1e-12);
- var trR = 1.0 - cA * ur, trI = -cA * ui;
- var Tthru = Math.max(0.0, trR*trR + trI*trI);
- var Tdrop = (sc === 'drop') ? Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr*vr + vi*vi) / (params.faR*params.faR + 1e-12)) : 0.0;
- return { T1: Tthru, T2: Tdrop };
- } else if (sc === 'shared') {
- // t = 1 - (2*sqrt(etaA)*u + 2*sqrt(etaB*gam)*exp(-i*phi)*v) / Fin
- var sA = 2.0 * Math.sqrt(params.etaA) / (params.Fin + 1e-12);
- var sB = 2.0 * Math.sqrt(params.etaB * params.gam) / (params.Fin + 1e-12);
- var cp = Math.cos(params.phi), sp = Math.sin(params.phi);
- // exp(-i*phi)*v = (cp - i*sp)*(vr + i*vi) = (cp*vr + sp*vi) + i*(cp*vi - sp*vr)
- var trR2 = 1.0 - sA * ur - sB * (cp * vr + sp * vi);
- var trI2 = -sA * ui - sB * (cp * vi - sp * vr);
- return { T1: Math.max(0.0, trR2*trR2 + trI2*trI2), T2: 0.0 };
- } else {
- // dual-bus independent ports: T_A and T_B (can exceed 1 / >0 dB when net power couples across buses)
- var cA2 = (2.0 * params.etaA) / (params.faR + 1e-12);
- var tAR = 1.0 - cA2 * ur, tAI = -cA2 * ui;
- var T1 = Math.max(0.0, tAR*tAR + tAI*tAI);
- var T2 = 1.0;
- var fbAbs = Math.hypot(params.fbR, params.fbI);
- if (fbAbs > 1e-6) {
- // 2*etaB*gam * v / fb
- var mul = (2.0 * params.etaB * params.gam) / (fbAbs * fbAbs);
- var qR = mul * (vr * params.fbR + vi * params.fbI);
- var qI = mul * (vi * params.fbR - vr * params.fbI);
- T2 = Math.max(0.0, (1.0 - qR)*(1.0 - qR) + qI*qI);
- } else {
- // When f_b = 0 in dual-bus mode, port B acts as a Drop port normalized to F_a
- T2 = Math.max(0.0, 4.0 * params.etaA * params.etaB * params.gam * (vr*vr + vi*vi) / (params.faR*params.faR + 1e-12));
- }
- return { T1: T1, T2: T2 };
- }
- }
+        if (Ia < IaMin[kb]) IaMin[kb] = Ia;
+        if (Ia > IaMax[kb]) IaMax[kb] = Ia;
+        IaMean[kb] += Ia;
+        if (Ib < IbMin[kb]) IbMin[kb] = Ib;
+        if (Ib > IbMax[kb]) IbMax[kb] = Ib;
+        IbMean[kb] += Ib;
+        if (tr.T1 < T1Min[kb]) T1Min[kb] = tr.T1;
+        if (tr.T1 > T1Max[kb]) T1Max[kb] = tr.T1;
+        T1Mean[kb] += tr.T1;
+        if (tr.T2 < T2Min[kb]) T2Min[kb] = tr.T2;
+        if (tr.T2 > T2Max[kb]) T2Max[kb] = tr.T2;
+        T2Mean[kb] += tr.T2;
+        cnt[kb]++;
 
- function recompute() {
- var gam = S.gamma, Jc = S.J, d0 = S.d0, etaG = S.etaG, phi = S.phiPi * Math.PI;
- var faR = 0, faI = 0, fbR = 0, fbI = 0, gabR = 0, gabI = 0, gbaR = 0, gbaI = 0;
+        var sc = 0.9 * Math.pow(tol / (err + 1e-16), 0.2);
+        dt = Math.min(dtMax, Math.max(dtMin, dt * Math.min(2.5, Math.max(0.25, sc))));
+      } else {
+        nRej++;
+        var scR = 0.9 * Math.pow(tol / (err + 1e-16), 0.25);
+        dt = Math.max(dtMin, dt * Math.max(0.2, scR));
+      }
+    }
 
- if (S.scen === 'single' || S.scen === 'drop') {
- faR = S.Fin;
- } else if (S.scen === 'shared') {
- faR = Math.sqrt(S.etaA) * S.Fin;
- var fbMag = Math.sqrt(S.etaB * gam) * S.Fin;
- fbR = fbMag * Math.cos(phi); fbI = fbMag * Math.sin(phi);
- var gMag = Math.sqrt(S.etaA * S.etaB * gam);
- gabR = gMag * Math.cos(phi); gabI = -gMag * Math.sin(phi);
- gbaR = gMag * Math.cos(phi); gbaI = +gMag * Math.sin(phi);
- } else {
- faR = S.Fin;
- var fbM = S.rf * S.Fin;
- fbR = fbM * Math.cos(phi); fbI = fbM * Math.sin(phi);
- }
+    // Finalize averages and interpolate any sparse bins
+    for (var b = 0; b < N; b++) {
+      if (cnt[b] > 0) {
+        IaMean[b] /= cnt[b]; IbMean[b] /= cnt[b];
+        T1Mean[b] /= cnt[b]; T2Mean[b] /= cnt[b];
+      } else {
+        var pb = b > 0 ? b - 1 : 0;
+        IaMean[b] = IaMean[pb]; IaMin[b] = IaMin[pb]; IaMax[b] = IaMax[pb];
+        IbMean[b] = IbMean[pb]; IbMin[b] = IbMin[pb]; IbMax[b] = IbMax[pb];
+        T1Mean[b] = T1Mean[pb]; T1Min[b] = T1Min[pb]; T1Max[b] = T1Max[pb];
+        T2Mean[b] = T2Mean[pb]; T2Min[b] = T2Min[pb]; T2Max[b] = T2Max[pb];
+      }
+    }
 
- var params = {
- scen: S.scen, etaA: S.etaA, etaB: S.etaB, gam: gam, Fin: S.Fin, phi: phi,
- faR: faR, faI: faI, fbR: fbR, fbI: fbI
- };
+    // Detect sustained Hopf self-pulsing (exclude 1-bin monotonic saddle-node cliffs)
+    var hopfBins = 0, maxHopfOsc = 0.0, hopfLo = NaN, hopfHi = NaN;
+    for (var m = 2; m < N - 2; m++) {
+      var oscA = IaMax[m] - IaMin[m];
+      var oscB = IbMax[m] - IbMin[m];
+      var oscTot = Math.max(oscA, oscB);
+      var slopeA = Math.abs(IaMean[m + 1] - IaMean[m - 1]);
+      var slopeB = Math.abs(IbMean[m + 1] - IbMean[m - 1]);
+      // Sustained limit-cycle oscillation: bin spread significantly exceeds local monotonic trend
+      if (oscTot > 0.30 && oscA > 1.35 * slopeA && oscB > 1.15 * slopeB && IaMean[m] > 0.4) {
+        hopfBins++;
+        if (oscTot > maxHopfOsc) maxHopfOsc = oscTot;
+        var aVal = aMin + m * daBin;
+        if (isNaN(hopfLo)) hopfLo = aVal;
+        hopfHi = aVal;
+      }
+    }
 
- // Cold-cavity supermode detunings alpha_pm = -d0/2 +- sqrt((d0/2)^2 + J^2)
- var rad = Math.hypot(0.5 * d0, Jc);
- var aMinus = -0.5 * d0 - rad, aPlus = -0.5 * d0 + rad;
- var aMin = Math.min(-7.5, aMinus - 3.5);
- var aMax = Math.max(11.5, aPlus + 6.5 + 0.35 * S.Fin * S.Fin);
+    return {
+      Ia: IaMean, IaMin: IaMin, IaMax: IaMax,
+      Ib: IbMean, IbMin: IbMin, IbMax: IbMax,
+      T1: T1Mean, T1Min: T1Min, T1Max: T1Max,
+      T2: T2Mean, T2Min: T2Min, T2Max: T2Max,
+      nAcc: nAcc, nRej: nRej, minDt: minDt, maxDt: maxDt,
+      hopfBins: hopfBins, maxHopfOsc: maxHopfOsc, hopfLo: hopfLo, hopfHi: hopfHi
+    };
+  }
 
- var N = 320;
- var aArr = new Float64Array(N);
- var Tlin = new Float64Array(N), Tlin2 = new Float64Array(N);
- var Tfwd = new Float64Array(N), Tfwd2 = new Float64Array(N);
- var Tbwd = new Float64Array(N), Tbwd2 = new Float64Array(N);
- var Iaf = new Float64Array(N), Ibf = new Float64Array(N);
- var Iab = new Float64Array(N), Ibb = new Float64Array(N);
+  function recompute() {
+    var gam = S.gamma, Jc = S.J, d0 = S.d0, etaG = S.etaG, phi = S.phiPi * Math.PI;
+    var faR = 0, faI = 0, fbR = 0, fbI = 0, gabR = 0, gabI = 0, gbaR = 0, gbaI = 0;
 
- for (var i = 0; i < N; i++) {
- var al = aMin + (i / (N - 1)) * (aMax - aMin);
- aArr[i] = al;
- var lin = solveLinear2x2(al, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
- var tl = evalTransmission(lin[0], lin[1], lin[2], lin[3], params);
- Tlin[i] = tl.T1; Tlin2[i] = tl.T2;
- }
+    if (S.scen === 'single' || S.scen === 'drop') {
+      faR = S.Fin;
+    } else if (S.scen === 'shared') {
+      faR = Math.sqrt(S.etaA) * S.Fin;
+      var fbMag = Math.sqrt(S.etaB * gam) * S.Fin;
+      fbR = fbMag * Math.cos(phi); fbI = fbMag * Math.sin(phi);
+      var gMag = Math.sqrt(S.etaA * S.etaB * gam);
+      gabR = gMag * Math.cos(phi); gabI = -gMag * Math.sin(phi);
+      gbaR = gMag * Math.cos(phi); gbaI = +gMag * Math.sin(phi);
+    } else {
+      faR = S.Fin;
+      var fbM = S.rf * S.Fin;
+      fbR = fbM * Math.cos(phi); fbI = fbM * Math.sin(phi);
+    }
 
- function runSweep(dir) {
- var ur = 0, ui = 0, vr = 0, vi = 0;
- for (var step = 0; step < N; step++) {
- var idx = dir > 0 ? step : (N - 1 - step);
- var al = aArr[idx];
- var sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, ur, ui, vr, vi);
- if (!sol.ok || !sol.stable) {
- var lin = solveLinear2x2(al, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
- sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, lin[0], lin[1], lin[2], lin[3]);
- if (!sol.ok || !sol.stable) {
- var rl = relaxRK4(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, lin[0], lin[1], lin[2], lin[3]);
- sol = solveNewton(al, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, rl[0], rl[1], rl[2], rl[3]);
- if (!sol.ok) { sol.ur = rl[0]; sol.ui = rl[1]; sol.vr = rl[2]; sol.vi = rl[3]; }
- }
- }
- ur = sol.ur; ui = sol.ui; vr = sol.vr; vi = sol.vi;
- var tr = evalTransmission(ur, ui, vr, vi, params);
- if (dir > 0) {
- Iaf[idx] = ur*ur + ui*ui; Ibf[idx] = vr*vr + vi*vi;
- Tfwd[idx] = tr.T1; Tfwd2[idx] = tr.T2;
- } else {
- Iab[idx] = ur*ur + ui*ui; Ibb[idx] = vr*vr + vi*vi;
- Tbwd[idx] = tr.T1; Tbwd2[idx] = tr.T2;
- }
- }
- }
- runSweep(+1);
- runSweep(-1);
+    var params = {
+      scen: S.scen, etaA: S.etaA, etaB: S.etaB, gam: gam, Fin: S.Fin, phi: phi,
+      faR: faR, faI: faI, fbR: fbR, fbI: fbI
+    };
 
- // Find max powers, Kerr peak detunings (on left and right of midpoint -d0/2), and hysteresis
- var maxIa = 0, maxIb = 0, maxHyst = 0;
- var midA = -0.5 * d0;
- var pkL_val = -1, pkL_a = aMinus, pkR_val = -1, pkR_a = aPlus;
- for (var k = 0; k < N; k++) {
- if (Iaf[k] > maxIa) maxIa = Iaf[k];
- if (Ibf[k] > maxIb) maxIb = Ibf[k];
- var hd = Math.abs(Iaf[k] - Iab[k]) + Math.abs(Ibf[k] - Ibb[k]);
- if (hd > maxHyst) maxHyst = hd;
- var totP = Iaf[k] + Ibf[k];
- if (aArr[k] <= midA + 0.5 && totP > pkL_val) { pkL_val = totP; pkL_a = aArr[k]; }
- if (aArr[k] > midA + 0.5 && totP > pkR_val) { pkR_val = totP; pkR_a = aArr[k]; }
- }
+    var rad = Math.hypot(0.5 * d0, Jc);
+    var aMinus = -0.5 * d0 - rad, aPlus = -0.5 * d0 + rad;
+    var aMin = Math.min(-7.5, aMinus - 3.5);
+    var aMax = Math.max(11.5, aPlus + 6.5 + 0.35 * S.Fin * S.Fin);
 
- RES = {
- aArr: aArr, aMin: aMin, aMax: aMax, aMinus: aMinus, aPlus: aPlus,
- Tlin: Tlin, Tlin2: Tlin2, Tfwd: Tfwd, Tfwd2: Tfwd2, Tbwd: Tbwd, Tbwd2: Tbwd2,
- Iaf: Iaf, Ibf: Ibf, Iab: Iab, Ibb: Ibb,
- maxIa: maxIa, maxIb: maxIb, maxHyst: maxHyst,
- pkL_a: pkL_a, pkR_a: pkR_a
- };
- }
+    var N = 320;
+    var aArr = new Float64Array(N);
+    var Tlin = new Float64Array(N), Tlin2 = new Float64Array(N);
+    for (var i = 0; i < N; i++) {
+      var al = aMin + (i / (N - 1)) * (aMax - aMin);
+      aArr[i] = al;
+      var lin = solveLinear2x2(al, d0, Jc, gam, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI);
+      var tl = evalTransmission(lin[0], lin[1], lin[2], lin[3], params);
+      Tlin[i] = tl.T1; Tlin2[i] = tl.T2;
+    }
 
- function setupCV(id) {
- var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
- var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
- if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
- var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
- ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
- return { ctx: ctx, w: w, h: h };
- }
+    var fwd = runAdaptiveRK45Sweep(aMin, aMax, +1, S.vSweep, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, params, N);
+    var bwd = runAdaptiveRK45Sweep(aMin, aMax, -1, S.vSweep, d0, Jc, gam, etaG, faR, faI, fbR, fbI, gabR, gabI, gbaR, gbaI, params, N);
 
- function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
- var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
- var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
- var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
- ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
- for (var i = 0; i <= 4; i++) {
- var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
- ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
- ctx.textAlign = 'right';
- ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(1)), pad.l - 5, py + 3);
- var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
- ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
- ctx.textAlign = 'center';
- ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 10 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
- }
- ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
- ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
- ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
- return { toX: toX, toY: toY, pw: pw, ph: ph };
- }
+    var maxIa = 0, maxIb = 0, maxHyst = 0;
+    var midA = -0.5 * d0;
+    var pkL_val = -1, pkL_a = aMinus, pkR_val = -1, pkR_a = aPlus;
+    for (var k = 0; k < N; k++) {
+      if (fwd.IaMax[k] > maxIa) maxIa = fwd.IaMax[k];
+      if (fwd.IbMax[k] > maxIb) maxIb = fwd.IbMax[k];
+      var hd = Math.abs(fwd.Ia[k] - bwd.Ia[k]) + Math.abs(fwd.Ib[k] - bwd.Ib[k]);
+      if (hd > maxHyst) maxHyst = hd;
+      var totP = fwd.Ia[k] + fwd.Ib[k];
+      if (aArr[k] <= midA + 0.5 && totP > pkL_val) { pkL_val = totP; pkL_a = aArr[k]; }
+      if (aArr[k] > midA + 0.5 && totP > pkR_val) { pkR_val = totP; pkR_a = aArr[k]; }
+    }
 
- function renderAll() {
- if (!RES || !isTabActive) return;
- var R = RES, pad = { l: 44, r: 13, t: 10, b: 27 };
+    RES = {
+      aArr: aArr, aMin: aMin, aMax: aMax, aMinus: aMinus, aPlus: aPlus,
+      Tlin: Tlin, Tlin2: Tlin2,
+      Tfwd: fwd.T1, TfwdMin: fwd.T1Min, TfwdMax: fwd.T1Max,
+      Tfwd2: fwd.T2, Tfwd2Min: fwd.T2Min, Tfwd2Max: fwd.T2Max,
+      Tbwd: bwd.T1, Tbwd2: bwd.T2,
+      Iaf: fwd.Ia, IafMin: fwd.IaMin, IafMax: fwd.IaMax,
+      Ibf: fwd.Ib, IbfMin: fwd.IbMin, IbfMax: fwd.IbMax,
+      Iab: bwd.Ia, Ibb: bwd.Ib,
+      fwd: fwd, bwd: bwd,
+      maxIa: maxIa, maxIb: maxIb, maxHyst: maxHyst,
+      pkL_a: pkL_a, pkR_a: pkR_a
+    };
+  }
 
- // Update metrics, banner & tip
- var scenNames = {
- single: '① 同腔双模 / 单泵浦',
- drop: '② 双腔单泵浦 / Add-Drop',
- shared: '③ 共享总线 / 相干双泵浦',
- dual: '④ 双腔双总线 / 独立双泵浦'
- };
- var hasHyst = R.maxHyst > 0.15;
- var pill = document.getElementById('mc-status-pill');
- pill.classList.remove('purple', 'amber', 'red');
- pill.textContent = scenNames[S.scen] + (hasHyst ? ' · Kerr 双稳迟滞' : (S.Fin > 1.2 ? ' · Kerr 非线性倾斜' : ' · 线性冷腔区'));
- pill.classList.add(hasHyst ? 'red' : (S.Fin > 1.2 ? 'amber' : 'purple'));
+  function setupCV(id) {
+    var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
 
- document.getElementById('mm-val-1').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(2);
- document.getElementById('mm-val-2').textContent = (R.aPlus - R.aMinus).toFixed(2) + (Math.abs(S.d0) < 0.05 ? ' (2J)' : '');
- document.getElementById('mm-val-3').textContent = R.aMinus.toFixed(2) + ' / ' + (R.aPlus >= 0 ? '+' : '') + R.aPlus.toFixed(2);
- document.getElementById('mm-val-4').textContent = R.maxIa.toFixed(2);
- document.getElementById('mm-val-5').textContent = R.maxIb.toFixed(2);
- document.getElementById('mm-val-6').textContent = hasHyst ? ('迟滞 ΔI=' + R.maxHyst.toFixed(1)) : (S.Fin > 1.2 ? '单稳态右倾' : '近线性对称');
- document.getElementById('mm-val-6').style.color = hasHyst ? '#dc2626' : (S.Fin > 1.2 ? '#d97706' : '#0F6E56');
+  function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+    var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+    var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+    ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+    for (var i = 0; i <= 4; i++) {
+      var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(1)), pad.l - 5, py + 3);
+      var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 100 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+    }
+    ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+    return { toX: toX, toY: toY, pw: pw, ph: ph };
+  }
 
- document.getElementById('mc-eq-bar').textContent =
- scenNames[S.scen] + ' · Δ₀=' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + ' · J=' + S.J.toFixed(1) +
- ' · γ=' + S.gamma.toFixed(2) + ' · F_in=' + S.Fin.toFixed(1) + ' · 冷腔劈裂 [' + R.aMinus.toFixed(2) + ', ' + R.aPlus.toFixed(2) + ']';
+  function renderAll() {
+    if (!RES || !isTabActive) return;
+    var R = RES, pad = { l: 44, r: 13, t: 10, b: 27 };
 
- if (S.scen === 'drop') {
- document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双腔 Through 透射谱与 Drop 下路谱';
- document.getElementById('mleg-18b').textContent = '灰虚：冷腔 · 青：Through 正向 · 紫：Drop 正向 · 橙虚：反向';
- } else if (S.scen === 'dual') {
- document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双微腔独立双端口透射谱 T_A(α), T_B(α)';
- document.getElementById('mleg-18b').textContent = '青：端口 A (T_A) · 紫：端口 B (T_B) · 灰虚：冷腔线性';
- } else {
- document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>耦合模式双谐振透射谱 T(α)';
- document.getElementById('mleg-18b').textContent = '灰虚：冷腔线性 · 青实：蓝→红正向 · 橙虚：红→蓝反向';
- }
+    var scenNames = {
+      single: '① 同腔双模 / 单泵浦',
+      drop: '② 双腔单泵浦 / Add-Drop',
+      shared: '③ 共享总线 / 相干双泵浦',
+      dual: '④ 双腔双总线 / 独立双泵浦'
+    };
+    var hasHyst = R.maxHyst > 0.25;
+    var hasHopf = R.fwd.hopfBins >= 3;
+    var pill = document.getElementById('mc-status-pill');
+    pill.classList.remove('purple', 'amber', 'red');
+    pill.textContent = scenNames[S.scen] + (hasHopf ? ' · RK45 Hopf 自脉冲 + 迟滞' : (hasHyst ? ' · RK45 双稳迟滞' : (S.Fin > 1.2 ? ' · Kerr 非线性倾斜' : ' · 线性冷腔区')));
+    pill.classList.add(hasHopf ? 'red' : (hasHyst ? 'amber' : 'purple'));
 
- var tip = document.getElementById('mc-tip');
- tip.classList.remove('warn');
- if (S.scen === 'shared') {
- tip.innerHTML = '<strong>共享单总线相干双泵浦（含间接辐射耦合 Γ_ab）：</strong>两模式耦合至同一根总线，干涉出射场随相对相位 <code>Δφ_p = ' + S.phiPi.toFixed(2) + 'π</code> 呈现强烈非对称法诺（Fano）线型；增大 <code>F_in</code> 可见法诺尖峰向红失谐（α 增大）倾斜并诱发双稳跳变。';
- } else if (S.scen === 'dual') {
- tip.innerHTML = '<strong>双耦合微腔独立双泵浦：</strong>调节相对相位 <code>Δφ_p</code>（当前 <code>' + S.phiPi.toFixed(2) + 'π</code>）：在 <code>Δ₀ = 0, f_b = f_a</code> 时，<code>Δφ_p = 0</code> 仅激发高频对称超模，<code>Δφ_p = ±π</code> 则仅激发低频反对称超模，另一超模完全处于暗态！当两路泵浦幅度不等（<code>f_b ≠ f_a</code>）或存在相位差时，能量跨腔转移可使单个端口出现 <code>T &gt; 1</code>（正 dB 净输出增益），图 18B 纵坐标轴将自动缩放并标出 <code>T = 1.0 / 0 dB</code> 参考线。';
- } else if (S.scen === 'drop') {
- tip.innerHTML = '<strong>双耦合微腔 Add-Drop 构型：</strong>主腔 Through 端（青线）出现双吸收谷，辅腔 Drop 端（紫线）输出对应的双带通峰；随 Kerr 泵浦增强，Drop 端口双峰同步向红失谐倾斜并呈现明显的迟滞跳变窗。';
- } else {
- tip.innerHTML = '<strong>同腔双模 / 单泵浦（AMX 与 Kerr 峰倾斜）：</strong>图 18A 橙色水平线标出当前 <code>Δ₀ = ' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + '</code> 对应的冷腔超模失谐与 Kerr 峰顶红移位置；对比图 18B/18C 中冷腔灰虚线与正向扫频实线，可直观看到两个杂化峰随功率增大向右侧（红失谐）倾斜的完整演化。';
- }
+    document.getElementById('mm-val-1').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(2);
+    document.getElementById('mm-val-2').textContent = (R.aPlus - R.aMinus).toFixed(2) + (Math.abs(S.d0) < 0.05 ? ' (2J)' : '');
+    document.getElementById('mm-val-3').textContent = R.aMinus.toFixed(2) + ' / ' + (R.aPlus >= 0 ? '+' : '') + R.aPlus.toFixed(2);
+    document.getElementById('mm-val-4').textContent = R.maxIa.toFixed(2);
+    document.getElementById('mm-val-5').textContent = R.maxIb.toFixed(2);
+    document.getElementById('mm-val-6').textContent = hasHopf
+      ? ('Hopf 自脉冲 [' + R.fwd.hopfLo.toFixed(1) + ',' + R.fwd.hopfHi.toFixed(1) + ']')
+      : (hasHyst ? ('双稳迟滞 ΔI=' + R.maxHyst.toFixed(1)) : (S.Fin > 1.2 ? '单稳态右倾' : '近线性对称'));
+    document.getElementById('mm-val-6').style.color = hasHopf ? '#dc2626' : (hasHyst ? '#d97706' : '#0F6E56');
 
- // ===== 18A: Detuning (alpha) vs Cold-Cavity Offset (Delta_0) Inverse Reference Map =====
- var rA = setupCV('mcv-map'), cA = rA.ctx;
- var dMin = -9.0, dMax = 9.0, xMinA = R.aMin, xMaxA = R.aMax;
- var axA = drawGrid(cA, rA.w, rA.h, pad, xMinA, xMaxA, dMin, dMax, '失谐量 α = 2(ω_a−ω_p)/κ_a（蓝 → 红）', '冷腔频率偏差 Δ₀', 0, 0);
- cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+    document.getElementById('mc-eq-bar').textContent =
+      scenNames[S.scen] + ' · Δ₀=' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + ' · J=' + S.J.toFixed(1) +
+      ' · F_in=' + S.Fin.toFixed(1) + ' · η_g=' + S.etaG.toFixed(2) +
+      ' · 自适应 RK45: ' + R.fwd.nAcc + ' 步 (Δτ_min=' + R.fwd.minDt.toFixed(4) + ')' +
+      (hasHopf ? (' · 检测到 Hopf 自脉冲窗 [' + R.fwd.hopfLo.toFixed(1) + ', ' + R.fwd.hopfHi.toFixed(1) + ']') : '');
 
- // Uncoupled lines: alpha = 0 (mode a, vertical) and Delta_0 = -alpha (mode b, diagonal)
- cA.strokeStyle = '#94a3b8'; cA.lineWidth = 1.1; cA.setLineDash([4, 3]);
- cA.beginPath(); cA.moveTo(axA.toX(0), axA.toY(dMin)); cA.lineTo(axA.toX(0), axA.toY(dMax)); cA.stroke();
- cA.beginPath(); cA.moveTo(axA.toX(-dMin), axA.toY(dMin)); cA.lineTo(axA.toX(-dMax), axA.toY(dMax)); cA.stroke();
- cA.setLineDash([]);
+    if (S.scen === 'drop') {
+      document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双腔 Through 透射谱与 Drop 下路谱';
+      document.getElementById('mleg-18b').textContent = '灰虚：冷腔 · 青/紫实：Through/Drop 正向 · 阴影：自脉冲包络 · 虚：反向';
+    } else if (S.scen === 'dual') {
+      document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>双微腔独立双端口透射谱 T_A(α), T_B(α)';
+      document.getElementById('mleg-18b').textContent = '青：端口 A (T_A) · 紫：端口 B (T_B) · 阴影：RK45 自脉冲包络 · 灰虚：冷腔';
+    } else {
+      document.getElementById('mt-18b').innerHTML = '<span class="mc-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">18B</span>耦合模式双谐振透射谱 T(α)';
+      document.getElementById('mleg-18b').textContent = '灰虚：冷腔 · 青实/阴影：RK45 正向与自脉冲包络 · 橙虚：反向';
+    }
 
- // Hybridized cold-cavity branches (inverse view: x = alpha_pm(Delta_0), y = Delta_0)
- var nMap = 180, dvLo = -14.0, dvHi = 14.0;
- cA.strokeStyle = '#534AB7'; cA.lineWidth = 2.2; cA.beginPath();
- for (var im = 0; im <= nMap; im++) {
- var dv = dvLo + (im / nMap) * (dvHi - dvLo);
- var ap = -0.5 * dv + Math.hypot(0.5 * dv, S.J);
- if (im === 0) cA.moveTo(axA.toX(ap), axA.toY(dv)); else cA.lineTo(axA.toX(ap), axA.toY(dv));
- }
- cA.stroke();
+    var tip = document.getElementById('mc-tip');
+    tip.classList.remove('warn');
+    if (hasHopf) {
+      tip.innerHTML = '<strong>自适应 RK4(5) 捕获超临界 Hopf 自脉冲（α ∈ [' + R.fwd.hopfLo.toFixed(1) + ', ' + R.fwd.hopfHi.toFixed(1) + ']）：</strong>在当前 Kerr 比 <code>η_g = ' + S.etaG.toFixed(2) + '</code> 下，上支在该失谐窗内发生 Hopf 分岔并围绕上支产生有界周期自脉冲（图 18B/18C 半透明包络阴影），随后重新稳定并沿高功率上支连续爬升至 <code>α ≈ ' + R.pkR_a.toFixed(1) + '</code> 的真实鞍结跳变点，彻底消除了纯稳态延拓的人为分支跌落。';
+    } else if (S.scen === 'shared') {
+      tip.innerHTML = '<strong>共享单总线相干双泵浦（含间接辐射耦合 Γ_ab）：</strong>两模式耦合至同一根总线，干涉出射场随相对相位 <code>Δφ_p = ' + S.phiPi.toFixed(2) + 'π</code> 呈现强烈非对称法诺（Fano）线型；增大 <code>F_in</code> 可见法诺尖峰向红失谐（α 增大）倾斜并诱发双稳跳变。';
+    } else if (S.scen === 'dual') {
+      tip.innerHTML = '<strong>双耦合微腔独立双泵浦：</strong>调节相对相位 <code>Δφ_p</code>（当前 <code>' + S.phiPi.toFixed(2) + 'π</code>）：在 <code>Δ₀ = 0, f_b = f_a</code> 时，<code>Δφ_p = 0</code> 仅激发高频对称超模，<code>Δφ_p = ±π</code> 则仅激发低频反对称超模。当两路泵浦幅度不等或存在相位差时，能量跨腔转移可使单个端口出现 <code>T &gt; 1</code>（正 dB 净输出增益）。';
+    } else if (S.scen === 'drop') {
+      tip.innerHTML = '<strong>双耦合微腔 Add-Drop 构型：</strong>主腔 Through 端（青线）出现双吸收谷，辅腔 Drop 端（紫线）输出对应的双带通峰；随 Kerr 泵浦增强，Drop 端口双峰同步向红失谐倾斜并呈现明显的迟滞跳变窗。';
+    } else {
+      tip.innerHTML = '<strong>同腔双模 / 单泵浦（自适应 RK45 动态扫频）：</strong>图 18A 橙色水平线标出当前 <code>Δ₀ = ' + (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1) + '</code> 对应的冷腔超模失谐与 Kerr 峰顶红移位置；对比图 18B/18C 中冷腔灰虚线与 RK45 双向扫频曲线，可平滑无伪影地观察双峰倾斜与双稳迟滞。';
+    }
 
- cA.strokeStyle = '#0F6E56'; cA.lineWidth = 2.2; cA.beginPath();
- for (var im2 = 0; im2 <= nMap; im2++) {
- var dv2 = dvLo + (im2 / nMap) * (dvHi - dvLo);
- var am = -0.5 * dv2 - Math.hypot(0.5 * dv2, S.J);
- if (im2 === 0) cA.moveTo(axA.toX(am), axA.toY(dv2)); else cA.lineTo(axA.toX(am), axA.toY(dv2));
- }
- cA.stroke();
+    // ===== 18A: Detuning (alpha) vs Cold-Cavity Offset (Delta_0) Inverse Reference Map =====
+    var rA = setupCV('mcv-map'), cA = rA.ctx;
+    var dMin = -9.0, dMax = 9.0, xMinA = R.aMin, xMaxA = R.aMax;
+    var axA = drawGrid(cA, rA.w, rA.h, pad, xMinA, xMaxA, dMin, dMax, '失谐量 α = 2(ω_a−ω_p)/κ_a（蓝 → 红）', '冷腔频率偏差 Δ₀', 0, 0);
+    cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
 
- // Current Delta_0 horizontal line + cold-cavity dots + Kerr-shifted peak dots (shifted right along alpha)
- var yD0 = axA.toY(S.d0);
- cA.strokeStyle = '#EF9F27'; cA.lineWidth = 1.5; cA.setLineDash([4, 2]);
- cA.beginPath(); cA.moveTo(pad.l, yD0); cA.lineTo(pad.l + axA.pw, yD0); cA.stroke(); cA.setLineDash([]);
+    cA.strokeStyle = '#94a3b8'; cA.lineWidth = 1.1; cA.setLineDash([4, 3]);
+    cA.beginPath(); cA.moveTo(axA.toX(0), axA.toY(dMin)); cA.lineTo(axA.toX(0), axA.toY(dMax)); cA.stroke();
+    cA.beginPath(); cA.moveTo(axA.toX(-dMin), axA.toY(dMin)); cA.lineTo(axA.toX(-dMax), axA.toY(dMax)); cA.stroke();
+    cA.setLineDash([]);
 
- // Cold-cavity intersections (hollow circles)
- cA.fillStyle = '#ffffff'; cA.lineWidth = 1.8;
- cA.strokeStyle = '#0F6E56'; cA.beginPath(); cA.arc(axA.toX(R.aMinus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
- cA.strokeStyle = '#534AB7'; cA.beginPath(); cA.arc(axA.toX(R.aPlus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
+    var nMap = 180, dvLo = -14.0, dvHi = 14.0;
+    cA.strokeStyle = '#534AB7'; cA.lineWidth = 2.2; cA.beginPath();
+    for (var im = 0; im <= nMap; im++) {
+      var dv = dvLo + (im / nMap) * (dvHi - dvLo);
+      var ap = -0.5 * dv + Math.hypot(0.5 * dv, S.J);
+      if (im === 0) cA.moveTo(axA.toX(ap), axA.toY(dv)); else cA.lineTo(axA.toX(ap), axA.toY(dv));
+    }
+    cA.stroke();
 
- // Kerr-shifted peak positions (red dots + horizontal red shift segments)
- if (S.Fin > 0.6) {
- cA.strokeStyle = 'rgba(220,38,38,0.65)'; cA.lineWidth = 1.6;
- cA.beginPath(); cA.moveTo(axA.toX(R.aMinus), yD0); cA.lineTo(axA.toX(R.pkL_a), yD0); cA.stroke();
- cA.beginPath(); cA.moveTo(axA.toX(R.aPlus), yD0); cA.lineTo(axA.toX(R.pkR_a), yD0); cA.stroke();
- cA.fillStyle = '#dc2626';
- cA.beginPath(); cA.arc(axA.toX(R.pkL_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
- cA.beginPath(); cA.arc(axA.toX(R.pkR_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
- }
- cA.fillStyle = '#0F6E56'; cA.font = 'bold 8.5px monospace'; cA.textAlign = 'left';
- cA.fillText('α₋(Δ₀)', pad.l + 5, pad.t + 12);
- cA.fillStyle = '#534AB7'; cA.textAlign = 'right';
- cA.fillText('α₊(Δ₀)', pad.l + axA.pw - 5, pad.t + 12);
- cA.restore();
+    cA.strokeStyle = '#0F6E56'; cA.lineWidth = 2.2; cA.beginPath();
+    for (var im2 = 0; im2 <= nMap; im2++) {
+      var dv2 = dvLo + (im2 / nMap) * (dvHi - dvLo);
+      var am = -0.5 * dv2 - Math.hypot(0.5 * dv2, S.J);
+      if (im2 === 0) cA.moveTo(axA.toX(am), axA.toY(dv2)); else cA.lineTo(axA.toX(am), axA.toY(dv2));
+    }
+    cA.stroke();
 
- // ===== 18B: Dual-Resonance Transmission Spectrum T(alpha) (Adaptive Y-Axis for T > 1 / Positive dB Output) =====
- var rB = setupCV('mcv-trans'), cB = rB.ctx;
- var hasTwoPorts = (S.scen === 'drop' || S.scen === 'dual');
- var maxTVal = 1.0, minTVal = 1.0;
- var scanArrays = hasTwoPorts ? [R.Tlin, R.Tfwd, R.Tbwd, R.Tlin2, R.Tfwd2, R.Tbwd2] : [R.Tlin, R.Tfwd, R.Tbwd];
- for (var sa = 0; sa < scanArrays.length; sa++) {
-   var arrS = scanArrays[sa];
-   for (var si = 0; si < arrS.length; si++) {
-     var tv = arrS[si];
-     if (isFinite(tv)) {
-       if (tv > maxTVal) maxTVal = tv;
-       if (tv < minTVal) minTVal = tv;
-     }
-   }
- }
- var yMinB, yMaxB, yDecB;
- if (S.useDb) {
-   var maxDb = 10.0 * Math.log10(Math.max(1e-5, maxTVal));
-   var minDb = 10.0 * Math.log10(Math.max(1e-5, minTVal));
-   if (maxDb <= 0.5) {
-     yMaxB = 2.0;
-   } else if (maxDb <= 6.0) {
-     yMaxB = Math.ceil((maxDb + 1.5) / 2.0) * 2.0;
-   } else {
-     yMaxB = Math.ceil((maxDb + 2.5) / 4.0) * 4.0;
-   }
-   yMinB = (minDb < -22.0) ? -32.0 : ((minDb < -12.0) ? -24.0 : -16.0);
-   yDecB = 0;
- } else {
-   yMinB = 0.0;
-   if (maxTVal <= 1.02) {
-     yMaxB = 1.08;
-     yDecB = 2;
-   } else if (maxTVal <= 2.5) {
-     yMaxB = Math.ceil(maxTVal * 1.12 * 5.0) / 5.0;
-     yDecB = 2;
-   } else if (maxTVal <= 8.0) {
-     yMaxB = Math.ceil(maxTVal * 1.12 * 2.0) / 2.0;
-     yDecB = 1;
-   } else {
-     yMaxB = Math.ceil(maxTVal * 1.12);
-     yDecB = 0;
-   }
- }
- var axB = drawGrid(cB, rB.w, rB.h, pad, R.aMin, R.aMax, yMinB, yMaxB, '失谐量 α（蓝失谐 → 红失谐）', S.useDb ? '透射谱 (dB)' : '归一化透射率', 0, yDecB);
- cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+    var yD0 = axA.toY(S.d0);
+    cA.strokeStyle = '#EF9F27'; cA.lineWidth = 1.5; cA.setLineDash([4, 2]);
+    cA.beginPath(); cA.moveTo(pad.l, yD0); cA.lineTo(pad.l + axA.pw, yD0); cA.stroke(); cA.setLineDash([]);
 
- // Reference line at T = 1.0 (0 dB) whenever positive-dB / T > 1 region is visible
- var refUnity = S.useDb ? 0.0 : 1.0;
- if (S.useDb || yMaxB > 1.12) {
-   var yUnity = axB.toY(refUnity);
-   cB.strokeStyle = 'rgba(220,38,38,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([4, 3]);
-   cB.beginPath(); cB.moveTo(pad.l, yUnity); cB.lineTo(pad.l + axB.pw, yUnity); cB.stroke(); cB.setLineDash([]);
-   cB.fillStyle = '#dc2626'; cB.font = 'bold 8.0px monospace'; cB.textAlign = 'right';
-   cB.fillText(S.useDb ? '0 dB (T=1)' : 'T = 1.0', pad.l + axB.pw - 4, yUnity - 3);
- }
+    cA.fillStyle = '#ffffff'; cA.lineWidth = 1.8;
+    cA.strokeStyle = '#0F6E56'; cA.beginPath(); cA.arc(axA.toX(R.aMinus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
+    cA.strokeStyle = '#534AB7'; cA.beginPath(); cA.arc(axA.toX(R.aPlus), yD0, 4.0, 0, Math.PI * 2); cA.fill(); cA.stroke();
 
- // Cold-cavity vertical guides
- cB.strokeStyle = 'rgba(148,163,184,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([3, 3]);
- cB.beginPath(); cB.moveTo(axB.toX(R.aMinus), pad.t); cB.lineTo(axB.toX(R.aMinus), pad.t + axB.ph); cB.stroke();
- cB.beginPath(); cB.moveTo(axB.toX(R.aPlus), pad.t); cB.lineTo(axB.toX(R.aPlus), pad.t + axB.ph); cB.stroke();
- cB.setLineDash([]);
+    if (S.Fin > 0.6) {
+      cA.strokeStyle = 'rgba(220,38,38,0.65)'; cA.lineWidth = 1.6;
+      cA.beginPath(); cA.moveTo(axA.toX(R.aMinus), yD0); cA.lineTo(axA.toX(R.pkL_a), yD0); cA.stroke();
+      cA.beginPath(); cA.moveTo(axA.toX(R.aPlus), yD0); cA.lineTo(axA.toX(R.pkR_a), yD0); cA.stroke();
+      cA.fillStyle = '#dc2626';
+      cA.beginPath(); cA.arc(axA.toX(R.pkL_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
+      cA.beginPath(); cA.arc(axA.toX(R.pkR_a), yD0, 3.6, 0, Math.PI * 2); cA.fill();
+    }
+    cA.fillStyle = '#0F6E56'; cA.font = 'bold 8.5px monospace'; cA.textAlign = 'left';
+    cA.fillText('α₋(Δ₀)', pad.l + 5, pad.t + 12);
+    cA.fillStyle = '#534AB7'; cA.textAlign = 'right';
+    cA.fillText('α₊(Δ₀)', pad.l + axA.pw - 5, pad.t + 12);
+    cA.restore();
 
- var strokeT = function(arr, col, lw, dash) {
-   cB.strokeStyle = col; cB.lineWidth = lw; cB.setLineDash(dash || []); cB.beginPath();
-   for (var i = 0; i < R.aArr.length; i++) {
-     var v = S.useDb ? Math.max(yMinB - 2.0, 10.0 * Math.log10(Math.max(1e-6, arr[i]))) : arr[i];
-     var px = axB.toX(R.aArr[i]), py = axB.toY(v);
-     if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
-   }
-   cB.stroke(); cB.setLineDash([]);
- };
- strokeT(R.Tlin, '#94a3b8', 1.3, [4, 3]);
- if (hasTwoPorts) {
-   if (S.scen === 'dual') strokeT(R.Tlin2, 'rgba(148,163,184,0.65)', 1.1, [2, 2]);
-   strokeT(R.Tfwd2, '#534AB7', 1.9, []);
-   strokeT(R.Tbwd2, 'rgba(83,74,183,0.55)', 1.2, [3, 2]);
- }
- strokeT(R.Tbwd, '#d97706', 1.4, [4, 2]);
- strokeT(R.Tfwd, '#0F6E56', 2.2, []);
- cB.restore();
+    // ===== 18B: Dual-Resonance Transmission Spectrum T(alpha) with RK45 Self-Pulsing Envelope =====
+    var rB = setupCV('mcv-trans'), cB = rB.ctx;
+    var hasTwoPorts = (S.scen === 'drop' || S.scen === 'dual');
+    var maxTVal = 1.0, minTVal = 1.0;
+    var scanArrays = hasTwoPorts
+      ? [R.Tlin, R.Tfwd, R.TfwdMax, R.TfwdMin, R.Tbwd, R.Tlin2, R.Tfwd2, R.Tfwd2Max, R.Tbwd2]
+      : [R.Tlin, R.Tfwd, R.TfwdMax, R.TfwdMin, R.Tbwd];
+    for (var sa = 0; sa < scanArrays.length; sa++) {
+      var arrS = scanArrays[sa];
+      for (var si = 0; si < arrS.length; si++) {
+        var tv = arrS[si];
+        if (isFinite(tv)) {
+          if (tv > maxTVal) maxTVal = tv;
+          if (tv < minTVal) minTVal = tv;
+        }
+      }
+    }
+    var yMinB, yMaxB, yDecB;
+    if (S.useDb) {
+      var maxDb = 10.0 * Math.log10(Math.max(1e-5, maxTVal));
+      var minDb = 10.0 * Math.log10(Math.max(1e-5, minTVal));
+      if (maxDb <= 0.5) yMaxB = 2.0;
+      else if (maxDb <= 6.0) yMaxB = Math.ceil((maxDb + 1.5) / 2.0) * 2.0;
+      else yMaxB = Math.ceil((maxDb + 2.5) / 4.0) * 4.0;
+      yMinB = (minDb < -22.0) ? -32.0 : ((minDb < -12.0) ? -24.0 : -16.0);
+      yDecB = 0;
+    } else {
+      yMinB = 0.0;
+      if (maxTVal <= 1.02) { yMaxB = 1.08; yDecB = 2; }
+      else if (maxTVal <= 2.5) { yMaxB = Math.ceil(maxTVal * 1.12 * 5.0) / 5.0; yDecB = 2; }
+      else if (maxTVal <= 8.0) { yMaxB = Math.ceil(maxTVal * 1.12 * 2.0) / 2.0; yDecB = 1; }
+      else { yMaxB = Math.ceil(maxTVal * 1.12); yDecB = 0; }
+    }
+    var axB = drawGrid(cB, rB.w, rB.h, pad, R.aMin, R.aMax, yMinB, yMaxB, '失谐量 α（蓝失谐 → 红失谐）', S.useDb ? '透射谱 (dB)' : '归一化透射率', 0, yDecB);
+    cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
 
- // ===== 18C: Intracavity Power Spectra |u(alpha)|^2, |v(alpha)|^2 =====
- var rC = setupCV('mcv-power'), cC = rC.ctx;
- var yMaxC = Math.max(1.2, Math.max(R.maxIa, R.maxIb) * 1.15);
- var axC = drawGrid(cC, rC.w, rC.h, pad, R.aMin, R.aMax, 0, yMaxC, '失谐量 α（蓝失谐 → 红失谐）', '腔内归一化功率', 0, yMaxC >= 10 ? 0 : 1);
- cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+    var refUnity = S.useDb ? 0.0 : 1.0;
+    if (S.useDb || yMaxB > 1.12) {
+      var yUnity = axB.toY(refUnity);
+      cB.strokeStyle = 'rgba(220,38,38,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([4, 3]);
+      cB.beginPath(); cB.moveTo(pad.l, yUnity); cB.lineTo(pad.l + axB.pw, yUnity); cB.stroke(); cB.setLineDash([]);
+      cB.fillStyle = '#dc2626'; cB.font = 'bold 8.0px monospace'; cB.textAlign = 'right';
+      cB.fillText(S.useDb ? '0 dB (T=1)' : 'T = 1.0', pad.l + axB.pw - 4, yUnity - 3);
+    }
 
- cC.strokeStyle = 'rgba(148,163,184,0.45)'; cC.lineWidth = 1.0; cC.setLineDash([3, 3]);
- cC.beginPath(); cC.moveTo(axC.toX(R.aMinus), pad.t); cC.lineTo(axC.toX(R.aMinus), pad.t + axC.ph); cC.stroke();
- cC.beginPath(); cC.moveTo(axC.toX(R.aPlus), pad.t); cC.lineTo(axC.toX(R.aPlus), pad.t + axC.ph); cC.stroke();
- cC.setLineDash([]);
+    cB.strokeStyle = 'rgba(148,163,184,0.45)'; cB.lineWidth = 1.0; cB.setLineDash([3, 3]);
+    cB.beginPath(); cB.moveTo(axB.toX(R.aMinus), pad.t); cB.lineTo(axB.toX(R.aMinus), pad.t + axB.ph); cB.stroke();
+    cB.beginPath(); cB.moveTo(axB.toX(R.aPlus), pad.t); cB.lineTo(axB.toX(R.aPlus), pad.t + axB.ph); cB.stroke();
+    cB.setLineDash([]);
 
- var strokeP = function(arr, col, lw, dash) {
- cC.strokeStyle = col; cC.lineWidth = lw; cC.setLineDash(dash || []); cC.beginPath();
- for (var i = 0; i < R.aArr.length; i++) {
- var px = axC.toX(R.aArr[i]), py = axC.toY(arr[i]);
- if (i === 0) cC.moveTo(px, py); else cC.lineTo(px, py);
- }
- cC.stroke(); cC.setLineDash([]);
- };
- strokeP(R.Ibb, 'rgba(15,110,86,0.50)', 1.3, [3, 2]);
- strokeP(R.Iab, 'rgba(83,74,183,0.50)', 1.3, [3, 2]);
- strokeP(R.Ibf, '#0F6E56', 2.0, []);
- strokeP(R.Iaf, '#534AB7', 2.2, []);
- cC.restore();
+    var mapT = function(val) {
+      return S.useDb ? Math.max(yMinB - 2.0, 10.0 * Math.log10(Math.max(1e-6, val))) : val;
+    };
+    var shadeT = function(arrMin, arrMax, fillCol) {
+      cB.fillStyle = fillCol; cB.beginPath();
+      for (var i = 0; i < R.aArr.length; i++) {
+        var px = axB.toX(R.aArr[i]), py = axB.toY(mapT(arrMax[i]));
+        if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+      }
+      for (var i2 = R.aArr.length - 1; i2 >= 0; i2--) {
+        cB.lineTo(axB.toX(R.aArr[i2]), axB.toY(mapT(arrMin[i2])));
+      }
+      cB.closePath(); cB.fill();
+    };
+    var strokeT = function(arr, col, lw, dash) {
+      cB.strokeStyle = col; cB.lineWidth = lw; cB.setLineDash(dash || []); cB.beginPath();
+      for (var i = 0; i < R.aArr.length; i++) {
+        var px = axB.toX(R.aArr[i]), py = axB.toY(mapT(arr[i]));
+        if (i === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+      }
+      cB.stroke(); cB.setLineDash([]);
+    };
 
- // ===== 18D: Integrated Dispersion Spectrum D_int(mu) Reference =====
- var rD = setupCV('mcv-disp'), cD = rD.ctx;
- var muMin = -60, muMax = 60;
- var d2a = (S.dispType === 'anom') ? 0.0085 : -0.0085;
- var d2b = -0.0040, d1 = 0.24; // normalized units (kappa_a/2)
- var yMinD = -16, yMaxD = 16;
- var axD = drawGrid(cD, rD.w, rD.h, pad, muMin, muMax, yMinD, yMaxD, '相对纵模序数 μ', 'D_int(μ) / (κ_a/2)', 0, 0);
- cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+    // Shade RK45 self-pulsing envelope on transmission spectrum
+    shadeT(R.TfwdMin, R.TfwdMax, 'rgba(15,110,86,0.20)');
+    if (hasTwoPorts) shadeT(R.Tfwd2Min, R.Tfwd2Max, 'rgba(83,74,183,0.16)');
 
- var nMu = 180;
- // Uncoupled a and b
- cD.strokeStyle = '#94a3b8'; cD.lineWidth = 1.2; cD.setLineDash([4, 3]);
- cD.beginPath();
- for (var m1 = 0; m1 <= nMu; m1++) {
- var mu = muMin + (m1 / nMu) * (muMax - muMin);
- var da = 0.5 * d2a * mu * mu;
- if (m1 === 0) cD.moveTo(axD.toX(mu), axD.toY(da)); else cD.lineTo(axD.toX(mu), axD.toY(da));
- }
- cD.stroke();
- cD.beginPath();
- for (var m2 = 0; m2 <= nMu; m2++) {
- var mu2 = muMin + (m2 / nMu) * (muMax - muMin);
- var db = S.d0 + d1 * mu2 + 0.5 * d2b * mu2 * mu2;
- if (m2 === 0) cD.moveTo(axD.toX(mu2), axD.toY(db)); else cD.lineTo(axD.toX(mu2), axD.toY(db));
- }
- cD.stroke(); cD.setLineDash([]);
+    strokeT(R.Tlin, '#94a3b8', 1.3, [4, 3]);
+    if (hasTwoPorts) {
+      if (S.scen === 'dual') strokeT(R.Tlin2, 'rgba(148,163,184,0.65)', 1.1, [2, 2]);
+      strokeT(R.Tfwd2, '#534AB7', 1.9, []);
+      strokeT(R.Tbwd2, 'rgba(83,74,183,0.55)', 1.2, [3, 2]);
+    }
+    strokeT(R.Tbwd, '#d97706', 1.4, [4, 2]);
+    strokeT(R.Tfwd, '#0F6E56', 2.1, []);
+    cB.restore();
 
- // Coupled upper and lower supermodes
- cD.strokeStyle = '#534AB7'; cD.lineWidth = 2.1; cD.beginPath();
- for (var m3 = 0; m3 <= nMu; m3++) {
- var mu3 = muMin + (m3 / nMu) * (muMax - muMin);
- var da3 = 0.5 * d2a * mu3 * mu3, db3 = S.d0 + d1 * mu3 + 0.5 * d2b * mu3 * mu3;
- var dp3 = 0.5 * (da3 + db3) + Math.hypot(0.5 * (da3 - db3), S.J);
- if (m3 === 0) cD.moveTo(axD.toX(mu3), axD.toY(dp3)); else cD.lineTo(axD.toX(mu3), axD.toY(dp3));
- }
- cD.stroke();
- cD.strokeStyle = '#0F6E56'; cD.lineWidth = 2.1; cD.beginPath();
- for (var m4 = 0; m4 <= nMu; m4++) {
- var mu4 = muMin + (m4 / nMu) * (muMax - muMin);
- var da4 = 0.5 * d2a * mu4 * mu4, db4 = S.d0 + d1 * mu4 + 0.5 * d2b * mu4 * mu4;
- var dm4 = 0.5 * (da4 + db4) - Math.hypot(0.5 * (da4 - db4), S.J);
- if (m4 === 0) cD.moveTo(axD.toX(mu4), axD.toY(dm4)); else cD.lineTo(axD.toX(mu4), axD.toY(dm4));
- }
- cD.stroke();
+    // ===== 18C: Intracavity Power Spectra |u(alpha)|^2, |v(alpha)|^2 with Hopf Self-Pulsing Envelope =====
+    var rC = setupCV('mcv-power'), cC = rC.ctx;
+    var yMaxC = Math.max(1.2, Math.max(R.maxIa, R.maxIb) * 1.15);
+    var axC = drawGrid(cC, rC.w, rC.h, pad, R.aMin, R.aMax, 0, yMaxC, '失谐量 α（蓝失谐 → 红失谐）', '腔内归一化功率', 0, yMaxC >= 10 ? 0 : 1);
+    cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
 
- // Mark pump mode mu = 0
- cD.strokeStyle = '#EF9F27'; cD.lineWidth = 1.2; cD.setLineDash([3, 2]);
- cD.beginPath(); cD.moveTo(axD.toX(0), pad.t); cD.lineTo(axD.toX(0), pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
- cD.fillStyle = '#b45309'; cD.font = 'bold 8.2px monospace'; cD.textAlign = 'left';
- cD.fillText('泵浦模 μ=0', axD.toX(0) + 4, pad.t + 12);
- cD.restore();
- }
+    cC.strokeStyle = 'rgba(148,163,184,0.45)'; cC.lineWidth = 1.0; cC.setLineDash([3, 3]);
+    cC.beginPath(); cC.moveTo(axC.toX(R.aMinus), pad.t); cC.lineTo(axC.toX(R.aMinus), pad.t + axC.ph); cC.stroke();
+    cC.beginPath(); cC.moveTo(axC.toX(R.aPlus), pad.t); cC.lineTo(axC.toX(R.aPlus), pad.t + axC.ph); cC.stroke();
+    cC.setLineDash([]);
 
- function syncUI() {
- ['single', 'drop', 'shared', 'dual'].forEach(function(id) {
- document.getElementById('mscen-' + id).classList.toggle('active', S.scen === id);
- });
- document.getElementById('mgrp-etab').style.display = (S.scen !== 'single') ? 'flex' : 'none';
- document.getElementById('mgrp-rf').style.display = (S.scen === 'dual') ? 'flex' : 'none';
- document.getElementById('mgrp-phi').style.display = (S.scen === 'shared' || S.scen === 'dual') ? 'flex' : 'none';
+    var shadeP = function(arrMin, arrMax, fillCol) {
+      cC.fillStyle = fillCol; cC.beginPath();
+      for (var i = 0; i < R.aArr.length; i++) {
+        var px = axC.toX(R.aArr[i]), py = axC.toY(arrMax[i]);
+        if (i === 0) cC.moveTo(px, py); else cC.lineTo(px, py);
+      }
+      for (var i2 = R.aArr.length - 1; i2 >= 0; i2--) {
+        cC.lineTo(axC.toX(R.aArr[i2]), axC.toY(arrMin[i2]));
+      }
+      cC.closePath(); cC.fill();
+    };
+    var strokeP = function(arr, col, lw, dash) {
+      cC.strokeStyle = col; cC.lineWidth = lw; cC.setLineDash(dash || []); cC.beginPath();
+      for (var i = 0; i < R.aArr.length; i++) {
+        var px = axC.toX(R.aArr[i]), py = axC.toY(arr[i]);
+        if (i === 0) cC.moveTo(px, py); else cC.lineTo(px, py);
+      }
+      cC.stroke(); cC.setLineDash([]);
+    };
 
- document.getElementById('mdisp-anom').classList.toggle('active', S.dispType === 'anom');
- document.getElementById('mdisp-norm').classList.toggle('active', S.dispType === 'norm');
- document.getElementById('mbtn-lin').classList.toggle('active', !S.useDb);
- document.getElementById('mbtn-db').classList.toggle('active', S.useDb);
+    // Shade RK45 Hopf self-pulsing envelopes behind mean trajectories
+    shadeP(R.IbfMin, R.IbfMax, 'rgba(15,110,86,0.18)');
+    shadeP(R.IafMin, R.IafMax, 'rgba(220,38,38,0.22)');
 
- document.getElementById('ms-d0').value = S.d0; document.getElementById('mv-d0').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1);
- document.getElementById('ms-j').value = S.J; document.getElementById('mv-j').textContent = S.J.toFixed(1);
- document.getElementById('ms-gam').value = S.gamma; document.getElementById('mv-gam').textContent = S.gamma.toFixed(2);
- document.getElementById('ms-etaa').value = S.etaA;
- document.getElementById('mv-etaa').textContent = S.etaA.toFixed(2) + (Math.abs(S.etaA - 0.5) < 0.02 ? ' (临界)' : (S.etaA > 0.5 ? ' (过耦)' : ' (欠耦)'));
- document.getElementById('ms-etab').value = S.etaB; document.getElementById('mv-etab').textContent = S.etaB.toFixed(2);
- document.getElementById('ms-fin').value = S.Fin; document.getElementById('mv-fin').textContent = S.Fin.toFixed(2);
- document.getElementById('ms-etag').value = S.etaG; document.getElementById('mv-etag').textContent = S.etaG.toFixed(2);
- document.getElementById('ms-rf').value = S.rf; document.getElementById('mv-rf').textContent = S.rf.toFixed(2);
- document.getElementById('ms-phi').value = S.phiPi; document.getElementById('mv-phi').textContent = (S.phiPi > 0 ? '+' : '') + S.phiPi.toFixed(2) + ' π';
- }
+    strokeP(R.Ibb, 'rgba(15,110,86,0.50)', 1.3, [3, 2]);
+    strokeP(R.Iab, 'rgba(83,74,183,0.50)', 1.3, [3, 2]);
+    strokeP(R.Ibf, '#0F6E56', 1.9, []);
+    strokeP(R.Iaf, '#534AB7', 2.1, []);
+    cC.restore();
 
- function refresh() { recompute(); renderAll(); }
+    // ===== 18D: Integrated Dispersion Spectrum D_int(mu) Reference =====
+    var rD = setupCV('mcv-disp'), cD = rD.ctx;
+    var muMin = -60, muMax = 60;
+    var d2a = (S.dispType === 'anom') ? 0.0085 : -0.0085;
+    var d2b = -0.0040, d1 = 0.24;
+    var yMinD = -16, yMaxD = 16;
+    var axD = drawGrid(cD, rD.w, rD.h, pad, muMin, muMax, yMinD, yMaxD, '相对纵模序数 μ', 'D_int(μ) / (κ_a/2)', 0, 0);
+    cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
 
- window.mcSetScen = function(sc) { S.scen = sc; syncUI(); refresh(); };
- window.mcSetDisp = function(d) { S.dispType = d; syncUI(); renderAll(); };
- window.mcSetDb = function(db) { S.useDb = db; syncUI(); renderAll(); };
+    var nMu = 180;
+    cD.strokeStyle = '#94a3b8'; cD.lineWidth = 1.2; cD.setLineDash([4, 3]);
+    cD.beginPath();
+    for (var m1 = 0; m1 <= nMu; m1++) {
+      var mu = muMin + (m1 / nMu) * (muMax - muMin);
+      var da = 0.5 * d2a * mu * mu;
+      if (m1 === 0) cD.moveTo(axD.toX(mu), axD.toY(da)); else cD.lineTo(axD.toX(mu), axD.toY(da));
+    }
+    cD.stroke();
+    cD.beginPath();
+    for (var m2 = 0; m2 <= nMu; m2++) {
+      var mu2 = muMin + (m2 / nMu) * (muMax - muMin);
+      var db = S.d0 + d1 * mu2 + 0.5 * d2b * mu2 * mu2;
+      if (m2 === 0) cD.moveTo(axD.toX(mu2), axD.toY(db)); else cD.lineTo(axD.toX(mu2), axD.toY(db));
+    }
+    cD.stroke(); cD.setLineDash([]);
 
- window.mcPreset = function(name) {
- var cfgs = {
- sym_kerr: { scen: 'single', d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.50, etaB: 0.50, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'anom', useDb: false },
- asym_amx: { scen: 'single', d0: 3.2, J: 2.4, gamma: 0.80, etaA: 0.55, etaB: 0.50, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'norm', useDb: false },
- eit_lin: { scen: 'single', d0: 0.0, J: 2.2, gamma: 0.25, etaA: 0.50, etaB: 0.50, Fin: 0.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'anom', useDb: false },
- drop_kerr: { scen: 'drop', d0: 0.0, J: 2.8, gamma: 1.00, etaA: 0.65, etaB: 0.65, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, dispType: 'norm', useDb: false },
- fano: { scen: 'shared', d0: 1.6, J: 2.4, gamma: 0.70, etaA: 0.60, etaB: 0.55, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.45, dispType: 'anom', useDb: false },
- supermode: { scen: 'dual', d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.55, etaB: 0.55, Fin: 2.60, etaG: 1.00, rf: 1.0, phiPi: 1.00, dispType: 'anom', useDb: false }
- };
- Object.assign(S, cfgs[name]);
- Object.keys(cfgs).forEach(function(id) {
- document.getElementById('mpre-' + id).classList.toggle('active', id === name);
- });
- syncUI(); refresh();
- };
+    cD.strokeStyle = '#534AB7'; cD.lineWidth = 2.1; cD.beginPath();
+    for (var m3 = 0; m3 <= nMu; m3++) {
+      var mu3 = muMin + (m3 / nMu) * (muMax - muMin);
+      var da3 = 0.5 * d2a * mu3 * mu3, db3 = S.d0 + d1 * mu3 + 0.5 * d2b * mu3 * mu3;
+      var dp3 = 0.5 * (da3 + db3) + Math.hypot(0.5 * (da3 - db3), S.J);
+      if (m3 === 0) cD.moveTo(axD.toX(mu3), axD.toY(dp3)); else cD.lineTo(axD.toX(mu3), axD.toY(dp3));
+    }
+    cD.stroke();
+    cD.strokeStyle = '#0F6E56'; cD.lineWidth = 2.1; cD.beginPath();
+    for (var m4 = 0; m4 <= nMu; m4++) {
+      var mu4 = muMin + (m4 / nMu) * (muMax - muMin);
+      var da4 = 0.5 * d2a * mu4 * mu4, db4 = S.d0 + d1 * mu4 + 0.5 * d2b * mu4 * mu4;
+      var dm4 = 0.5 * (da4 + db4) - Math.hypot(0.5 * (da4 - db4), S.J);
+      if (m4 === 0) cD.moveTo(axD.toX(mu4), axD.toY(dm4)); else cD.lineTo(axD.toX(mu4), axD.toY(dm4));
+    }
+    cD.stroke();
 
- function bind(id, key) {
- document.getElementById('ms-' + id).addEventListener('input', function(e) {
- S[key] = parseFloat(e.target.value);
- syncUI(); refresh();
- });
- }
- bind('d0', 'd0'); bind('j', 'J'); bind('gam', 'gamma'); bind('etaa', 'etaA'); bind('etab', 'etaB');
- bind('fin', 'Fin'); bind('etag', 'etaG'); bind('rf', 'rf'); bind('phi', 'phiPi');
+    cD.strokeStyle = '#EF9F27'; cD.lineWidth = 1.2; cD.setLineDash([3, 2]);
+    cD.beginPath(); cD.moveTo(axD.toX(0), pad.t); cD.lineTo(axD.toX(0), pad.t + axD.ph); cD.stroke(); cD.setLineDash([]);
+    cD.fillStyle = '#b45309'; cD.font = 'bold 8.2px monospace'; cD.textAlign = 'left';
+    cD.fillText('泵浦模 μ=0', axD.toX(0) + 4, pad.t + 12);
+    cD.restore();
+  }
 
- function activateTab(targetName) {
- document.querySelectorAll('.tab-switch button').forEach(function(b) {
- b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
- });
- document.querySelectorAll('.tab-panel').forEach(function(p) {
- p.classList.toggle('active', p.id === 'panel-' + targetName);
- });
- isTabActive = (targetName === 'simulation');
- if (isTabActive) {
- syncUI();
- if (!RES) recompute();
- renderAll();
- setTimeout(renderAll, 35);
- setTimeout(renderAll, 140);
- }
- if (window.MathJax && MathJax.typesetPromise) {
- MathJax.typesetPromise().catch(function() {});
- }
- }
+  function syncUI() {
+    ['single', 'drop', 'shared', 'dual'].forEach(function(id) {
+      document.getElementById('mscen-' + id).classList.toggle('active', S.scen === id);
+    });
+    document.getElementById('mgrp-etab').style.display = (S.scen !== 'single') ? 'flex' : 'none';
+    document.getElementById('mgrp-rf').style.display = (S.scen === 'dual') ? 'flex' : 'none';
+    document.getElementById('mgrp-phi').style.display = (S.scen === 'shared' || S.scen === 'dual') ? 'flex' : 'none';
 
- document.querySelectorAll('.tab-switch button').forEach(function(btn) {
- btn.addEventListener('click', function(e) {
- e.preventDefault();
- var target = this.getAttribute('data-panel');
- if (target) activateTab(target);
- });
- });
+    document.getElementById('mdisp-anom').classList.toggle('active', S.dispType === 'anom');
+    document.getElementById('mdisp-norm').classList.toggle('active', S.dispType === 'norm');
+    document.getElementById('mbtn-lin').classList.toggle('active', !S.useDb);
+    document.getElementById('mbtn-db').classList.toggle('active', S.useDb);
 
- function initMC() {
- syncUI();
- recompute();
- if (isTabActive) renderAll();
- }
- initMC();
- window.addEventListener('DOMContentLoaded', initMC);
- window.addEventListener('load', initMC);
- window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+    document.getElementById('ms-d0').value = S.d0; document.getElementById('mv-d0').textContent = (S.d0 > 0 ? '+' : '') + S.d0.toFixed(1);
+    document.getElementById('ms-j').value = S.J; document.getElementById('mv-j').textContent = S.J.toFixed(1);
+    document.getElementById('ms-gam').value = S.gamma; document.getElementById('mv-gam').textContent = S.gamma.toFixed(2);
+    document.getElementById('ms-etaa').value = S.etaA;
+    document.getElementById('mv-etaa').textContent = S.etaA.toFixed(2) + (Math.abs(S.etaA - 0.5) < 0.02 ? ' (临界)' : (S.etaA > 0.5 ? ' (过耦)' : ' (欠耦)'));
+    document.getElementById('ms-etab').value = S.etaB; document.getElementById('mv-etab').textContent = S.etaB.toFixed(2);
+    document.getElementById('ms-fin').value = S.Fin; document.getElementById('mv-fin').textContent = S.Fin.toFixed(2);
+    document.getElementById('ms-etag').value = S.etaG; document.getElementById('mv-etag').textContent = S.etaG.toFixed(2);
+    document.getElementById('ms-rf').value = S.rf; document.getElementById('mv-rf').textContent = S.rf.toFixed(2);
+    document.getElementById('ms-phi').value = S.phiPi; document.getElementById('mv-phi').textContent = (S.phiPi > 0 ? '+' : '') + S.phiPi.toFixed(2) + ' π';
+    document.getElementById('ms-vs').value = S.vSweep; document.getElementById('mv-vs').textContent = S.vSweep.toFixed(3);
+  }
+
+  function refresh() { recompute(); renderAll(); }
+
+  window.mcSetScen = function(sc) { S.scen = sc; syncUI(); refresh(); };
+  window.mcSetDisp = function(d) { S.dispType = d; syncUI(); renderAll(); };
+  window.mcSetDb = function(db) { S.useDb = db; syncUI(); renderAll(); };
+
+  window.mcPreset = function(name) {
+    var cfgs = {
+      sym_kerr:  { scen: 'single', d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.50, etaB: 0.50, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, vSweep: 0.030, dispType: 'anom', useDb: false },
+      asym_amx:  { scen: 'single', d0: 3.2, J: 2.4, gamma: 0.80, etaA: 0.55, etaB: 0.50, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, vSweep: 0.030, dispType: 'norm', useDb: false },
+      eit_lin:   { scen: 'single', d0: 0.0, J: 2.2, gamma: 0.25, etaA: 0.50, etaB: 0.50, Fin: 0.40, etaG: 1.00, rf: 1.0, phiPi: 0.00, vSweep: 0.030, dispType: 'anom', useDb: false },
+      drop_kerr: { scen: 'drop',   d0: 0.0, J: 2.8, gamma: 1.00, etaA: 0.65, etaB: 0.65, Fin: 3.60, etaG: 1.00, rf: 1.0, phiPi: 0.00, vSweep: 0.030, dispType: 'norm', useDb: false },
+      fano:      { scen: 'shared', d0: 1.6, J: 2.4, gamma: 0.70, etaA: 0.60, etaB: 0.55, Fin: 3.40, etaG: 1.00, rf: 1.0, phiPi: 0.45, vSweep: 0.030, dispType: 'anom', useDb: false },
+      supermode: { scen: 'dual',   d0: 0.0, J: 3.0, gamma: 1.00, etaA: 0.55, etaB: 0.55, Fin: 2.60, etaG: 1.00, rf: 1.0, phiPi: 1.00, vSweep: 0.030, dispType: 'anom', useDb: false }
+    };
+    Object.assign(S, cfgs[name]);
+    Object.keys(cfgs).forEach(function(id) {
+      document.getElementById('mpre-' + id).classList.toggle('active', id === name);
+    });
+    syncUI(); refresh();
+  };
+
+  function bind(id, key) {
+    document.getElementById('ms-' + id).addEventListener('input', function(e) {
+      S[key] = parseFloat(e.target.value);
+      syncUI(); refresh();
+    });
+  }
+  bind('d0', 'd0'); bind('j', 'J'); bind('gam', 'gamma'); bind('etaa', 'etaA'); bind('etab', 'etaB');
+  bind('fin', 'Fin'); bind('etag', 'etaG'); bind('rf', 'rf'); bind('phi', 'phiPi'); bind('vs', 'vSweep');
+
+  function activateTab(targetName) {
+    document.querySelectorAll('.tab-switch button').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'panel-' + targetName);
+    });
+    isTabActive = (targetName === 'simulation');
+    if (isTabActive) {
+      syncUI();
+      if (!RES) recompute();
+      renderAll();
+      setTimeout(renderAll, 35);
+      setTimeout(renderAll, 140);
+    }
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise().catch(function() {});
+    }
+  }
+
+  document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = this.getAttribute('data-panel');
+      if (target) activateTab(target);
+    });
+  });
+
+  function initMC() {
+    syncUI();
+    recompute();
+    if (isTabActive) renderAll();
+  }
+  initMC();
+  window.addEventListener('DOMContentLoaded', initMC);
+  window.addEventListener('load', initMC);
+  window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
 })();
 </script>
 </body>
