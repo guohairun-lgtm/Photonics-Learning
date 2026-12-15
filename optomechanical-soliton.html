@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<link rel="stylesheet" href="common.css">
+<title>微腔中的光-声耦合与光机械孤子：自适应 RK45 光-机-热动力学与微球腔仿真 - 光子学学习</title>
+<style>
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.om-sim { display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden; }
+.om-banner {
+ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+ padding: 0.55rem 0.78rem; border-radius: var(--radius);
+ background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3.5px solid var(--c-purple-600);
+}
+.om-banner-title { font-size: 13.4px; font-weight: 600; color: var(--c-purple-800); line-height: 1.4; }
+.om-pill {
+ font-size: 10.8px; font-family: "SF Mono", "Fira Code", Consolas, monospace; font-weight: 600;
+ padding: 2.5px 9px; border-radius: 999px;
+ background: var(--c-teal-50); color: var(--c-teal-600); border: 0.5px solid var(--c-teal-100);
+}
+.om-pill.purple { background: var(--c-purple-50); color: var(--c-purple-800); border-color: var(--c-purple-100); }
+.om-pill.amber { background: var(--c-amber-50); color: var(--c-amber-600); border-color: var(--c-amber-100); }
+.om-pill.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.om-plat-bar {
+ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem;
+}
+@media (max-width: 640px) { .om-plat-bar { grid-template-columns: minmax(0, 1fr); } }
+.om-plat-btn {
+ padding: 0.55rem 0.8rem; border-radius: var(--radius); border: 1px solid var(--c-border-2);
+ background: var(--c-bg); color: var(--c-text-sec); cursor: pointer; font-family: inherit;
+ text-align: left; transition: all 0.16s; display: flex; flex-direction: column; gap: 2px;
+}
+.om-plat-btn:hover { border-color: var(--c-purple-400); background: var(--c-purple-50); }
+.om-plat-btn.active {
+ border-color: var(--c-purple-600); background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+ color: var(--c-purple-800); box-shadow: 0 1px 4px rgba(83,74,183,0.12);
+}
+.om-plat-btn .p-title { font-size: 12.2px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.om-plat-btn .p-sub { font-size: 10.2px; color: var(--c-text-hint); line-height: 1.35; }
+.om-plat-btn.active .p-sub { color: var(--c-purple-600); }
+
+.om-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.48rem; }
+.om-metric {
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.45rem 0.58rem;
+}
+.om-metric-lbl { font-size: 10.2px; color: var(--c-text-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-metric-val {
+ font-family: "SF Mono", "Fira Code", Consolas, monospace; font-size: 12.0px; font-weight: 600;
+ color: var(--c-purple-600); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.om-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 0.78rem; align-items: start; width: 100%; }
+@media (max-width: 860px) { .om-layout { grid-template-columns: minmax(0, 1fr); } }
+.om-sidebar {
+ min-width: 0; width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.68rem; display: flex; flex-direction: column; gap: 0.46rem;
+}
+.om-sidebar input[type="range"] { min-width: 0; width: 100%; display: block; }
+.om-ctrl-sec { border-top: 0.5px solid var(--c-border); padding-top: 0.44rem; min-width: 0; }
+.om-ctrl-sec:first-child { border-top: none; padding-top: 0; }
+.om-ctrl-head { font-size: 10.8px; font-weight: 600; color: var(--c-text-sec); margin-bottom: 0.3rem; display: flex; justify-content: space-between; align-items: center; }
+.om-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.om-preset-btn {
+ min-width: 0; padding: 4.5px 5.5px; font-size: 9.5px; border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); background: var(--c-bg); color: var(--c-text-sec);
+ cursor: pointer; transition: all 0.14s; font-family: inherit; text-align: left; line-height: 1.3;
+}
+.om-preset-btn:hover { background: var(--c-purple-50); border-color: var(--c-purple-400); color: var(--c-purple-600); }
+.om-preset-btn.active { background: var(--c-purple-50); border-color: var(--c-purple-600); color: var(--c-purple-800); font-weight: 600; }
+.om-preset-full { grid-column: 1 / -1; }
+.om-slider-grp { display: flex; flex-direction: column; gap: 2.5px; margin-bottom: 4.5px; min-width: 0; }
+.om-slider-grp:last-child { margin-bottom: 0; }
+.om-slider-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 10.2px; color: var(--c-text-sec); }
+.om-slider-row .val { font-family: "SF Mono", monospace; font-weight: 600; color: var(--c-purple-600); flex-shrink: 0; }
+
+.om-main-col { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
+.om-eq-bar {
+ width: 100%; background: var(--c-bg-sec); border: 0.5px solid var(--c-border); border-left: 3px solid var(--c-purple-400);
+ border-radius: var(--radius); padding: 0.42rem 0.66rem; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+ font-size: 10.1px; color: var(--c-purple-800); line-height: 1.5; word-break: break-word;
+}
+.om-charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; align-items: stretch; width: 100%; }
+@media (max-width: 680px) { .om-charts-grid { grid-template-columns: minmax(0, 1fr); } }
+.om-chart-card {
+ min-width: 0; background: var(--c-bg-sec); border: 0.5px solid var(--c-border);
+ border-radius: var(--radius); padding: 0.52rem; display: flex; flex-direction: column; gap: 0.28rem;
+}
+.om-chart-head { display: flex; flex-direction: column; gap: 2px; min-height: 36px; justify-content: space-between; }
+.om-chart-title { font-size: 11.3px; font-weight: 600; color: var(--c-text); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-chart-sub { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 9.4px; color: var(--c-text-hint); min-height: 18px; }
+.om-chart-sub .leg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.om-badge { font-size: 9.6px; font-family: "SF Mono", monospace; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--c-purple-50); color: var(--c-purple-600); flex-shrink: 0; }
+.om-cv-wrap { width: 100%; height: 226px; margin-top: auto; background: #faf9f7; border: 0.5px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+.om-cv-wrap canvas { display: block; width: 100%; height: 100%; }
+.om-tip {
+ padding: 0.54rem 0.78rem; border-radius: var(--radius);
+ background: var(--c-blue-50); border: 0.5px solid var(--c-blue-100);
+ color: var(--c-blue-600); font-size: 11.6px; line-height: 1.6;
+}
+.om-tip.warn { background: #fef2f2; border-color: #fecaca; color: #be123c; }
+</style>
+</head>
+<body>
+<div class="main">
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">21</span>微腔中的光-声耦合与光机械孤子</div>
+ <p class="section-desc">发展脉络与前序章节联系 → 统一失谐定义 δ₀ = ω_c − ω_p 下的蓝失谐反阻尼、光热自锁定与 Kerr 竞争 → 自适应步长 Cash–Karp RK4(5) 失谐扫频光-机-热动力学与光场功率波动特性 → 熔融光纤端面高 Q 微球腔（D ≤ 400 μm, Q &lt; 10⁹）交互仿真</p>
+ </div>
+
+ <div class="tab-switch">
+ <button class="active" data-panel="principle">原理阐述</button>
+ <button data-panel="derivation">理论推导</button>
+ <button data-panel="simulation">交互仿真</button>
+ </div>
+
+ <!-- ===================== TAB 1: PRINCIPLE ===================== -->
+ <div class="tab-panel active" id="panel-principle">
+ <div class="topic-card" style="background:#f8f7ff;border-color:#c7d2fe;margin-bottom:0.85rem;">
+ <div class="topic-header"><div class="topic-title">腔光力学与光机械孤子的发展脉络、前序章节联系及应用领域</div><span class="topic-badge badge-theory">发展脉络与脉络衔接</span></div>
+ <div class="topic-body">
+ <p><strong>技术演进：</strong>2005 年，Kippenberg、Rokhsari 与 Vahala 等人在超高 $Q$ 二氧化硅回音壁微腔中首次演示了辐射压力驱动的参量不稳定性（声子激光），开创了现代微腔光力学（Cavity Optomechanics）；2010–2016 年，研究者相继揭示了大振幅单模机械振荡引起的<strong>光机械射频频率梳（Optomechanical RF Comb）</strong>、倍周期分岔混沌以及声学边带冷却；2019–2025 年，在大直径高 $Q$ 微球/微盘腔与片上光机械晶体中实现了多声学模锁相的<strong>机械/声学耗散孤子（Acoustic Dissipative Soliton）</strong>以及高频光孤子与低频声孤子耦合共生的<strong>混合光-声孤子分子</strong>。</p>
+ <p><strong>与前序章节的物理脉络联系（统一采用 $\delta_0 = \omega_c - \omega_p$ 失谐定义）：</strong></p>
+ <ul>
+ <li><strong>衔接第 19 章（受激布里渊散射 SBS）</strong>：SBS 耦合的是 $\sim 10\,\text{GHz}$ 高频体纵声波（声子寿命 $\sim \text{ns}$，需背向动量匹配 $q \approx 2k_p$）；本章<strong>腔光力学</strong>则耦合微腔 $\text{MHz}\text{--}\text{百 MHz}$ 宏观弹性机械振动（径向呼吸模 RBM 与声学回音壁模 Acoustic WGM，声子寿命达 $\mu\text{s}\text{--}\text{ms}$），通过单模光学共振峰的延迟辐射压力与光热力在<strong>蓝失谐（$\delta_{\text{eff}} = \omega_c^{\text{eff}} - \omega_p &lt; 0$）</strong>直接激发自持机械振荡。</li>
+ <li><strong>衔接第 20 章（电光调制与电光频梳）</strong>：电光频梳由外部微波源经 Pockels 效应主动相位调制；光机械频梳则由腔内自激机械位移 $x(t)$ 周期性改变腔长与共振频率，同样通过 <strong>Jacobi–Anger 展开</strong>产生等距光学边带，并在光电探测器上拍频输出射频频率梳。</li>
+ <li><strong>衔接第 9–10 章（耗散 Kerr 亮/暗孤子）</strong>：全书统一定义冷腔失谐 $\delta_0 = \omega_c - \omega_p$（$\delta_0 &lt; 0$ 为蓝失谐，$\delta_0 &gt; 0$ 为红失谐）。二氧化硅微球腔同时具备光机械柔顺性、光热效应与三阶 Kerr 非线性；理解三者在蓝/红失谐下的竞争，是实验定向进入光机械态或 Kerr 亮孤子态的关键。</li>
+ </ul>
+ <p><strong>应用领域：</strong>广泛应用于<strong>片上超低相噪微波/射频频率梳源、超高灵敏度力/质量/位移传感、光机械非互易与慢光延迟、混合光-声孤子精密测频以及宏观量子基态冷却</strong>。</p>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>熔融光纤微球腔光-机-热动力学与光场功率波动特性</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">蓝失谐反阻尼 + 光热自锁定“鲨鱼鳍” · 阈值触发光场波动与两类孤子机制</div><span class="topic-badge badge-theory">物理图像</span></div>
+ <div class="topic-body">
+ <p>采用熔融光纤端面经 $\text{CO}_2$ 激光或电弧烧制而成的二氧化硅微球腔（直径 $D \le 400\,\mu\text{m}$，光学品质因数 $Q_{\text{opt}} &lt; 10^9$），通过锥形光纤倏逝场耦合。当泵浦激光从蓝失谐（$\delta_0 = \omega_c - \omega_p &lt; 0$）向红失谐（$\delta_0 &gt; 0$）连续扫频时，光场、机械场与热场呈现以下标志性动力学演化：</p>
+ <ol>
+ <li><strong>光热自锁定与“鲨鱼鳍”展宽（$\delta_{\text{eff}} &lt; 0$）</strong>：随腔内光强 $|u|^2$ 上升，吸收生热使石英折射率增大、腔谐振频率红移（$\omega_c^{\text{eff}} = \omega_c - g_{\text{th}}\Delta T$），从而保持有效失谐 $\delta_{\text{eff}} = \delta_0 - Gx - g_{\text{th}}\Delta T &lt; 0$ 处于负反馈自锁定状态，将窄洛伦兹峰向右拉宽为不对称的<strong>光热三角形（“鲨鱼鳍”）</strong>。</li>
+ <li><strong>越过 Hopf 阈值与光场功率波动爆发</strong>：在光热三角形的蓝失谐上升沿，腔内光场功率 $|u|^2$ 逐步攀升。一旦越过光机械 Hopf 阈值 $P_{\text{th}}^{\text{OM}}(\delta_{\text{eff}})$，辐射压力延迟反阻尼（$\Gamma_{\text{rad}} &lt; 0$）触发机械自激振荡，腔内光功率 $|u(t)|^2$ 与总线透射光强 $T(t)$ 随即由平滑曲线突变为<strong>剧烈周期性或非周期性功率波动</strong>：
+ <ul>
+ <li><strong>近阈值区</strong>：正弦小幅波动（单模声子激光）；</li>
+ <li><strong>深非线性区（$\xi = GA/\Omega_m \gtrsim 1$）</strong>：大振幅机械位移高速扫过窄光学共振峰，产生高对比度尖峰光脉冲与宽带<strong>光机械射频频率梳</strong>；</li>
+ <li><strong>强泵浦区（$\xi \gtrsim 3\text{--}5$）</strong>：出现倍周期分岔（$T \to 2T \to 4T$）与<strong>混沌功率波动</strong>。</li>
+ </ul>
+ </li>
+ <li><strong>热跳变跌落与红失谐边带冷却（$\delta_{\text{eff}} &gt; 0$）</strong>：当扫频越过热三角形顶点（或大振幅机械振荡诱发提前脱锁），有效失谐瞬间跨越零点跌入红失谐区（$\delta_{\text{eff}} &gt; 0$），光强骤降且辐射压力转为正阻尼冷却（$\Gamma_{\text{rad}} &gt; 0$），机械振动迅速衰减熄灭。</li>
+ </ol>
+ <p><strong>边带可分辨区与蓝边带共振（$\delta_{\text{eff}} = -\Omega_m$）：</strong>高 $Q$ 熔融石英微球腔（如 $D = 60\text{--}300\,\mu\text{m},\; Q_{\text{opt}} \sim 10^8$）的光学线宽仅 $\kappa/2\pi \sim 0.5\text{--}2\,\text{MHz}$，远小于径向呼吸模频率 $f_m \sim 10\text{--}50\,\text{MHz}$，天然处于<strong>深度边带可分辨区（$\Omega_m \gg \kappa$，典型 $\Omega_m/\kappa \sim 10\text{--}30$）</strong>。在此区间内，当泵浦激光位于<strong>蓝边带共振点 $\delta_{\text{eff}} = \omega_c^{\text{eff}} - \omega_p = -\Omega_m$</strong>（即泵浦频率高于微腔有效谐振频率恰好一个机械频率）时，泵浦光子经受激斯托克斯散射生成的下边带光子（$\omega_p - \Omega_m = \omega_c^{\text{eff}}$）恰好落入微腔光学共振峰中心，光致负阻尼增益被腔共振极大放大，而反斯托克斯冷却散射被强烈抑制；因此起振阈值在 $\delta_{\text{eff}}/\Omega_m = -1$ 处形成宽度仅 $\sim \kappa$ 的锐利低谷（见仿真图 21D）。与之相对，在低 $Q$ <strong>边带不可分辨区（$\Omega_m \ll \kappa$）</strong>，最优蓝失谐位于 $\delta_{\text{eff}} = -\frac{\kappa}{2\sqrt{3}}$。正因如此，高 $Q$ 微球腔参数相图统一采用归一化失谐坐标 $\delta_{\text{eff}}/\Omega_m$ 来精确标定蓝边带共振阈值与动力学状态。</p>
+
+ <div class="diagram-box">
+ <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" style="max-width:820px;">
+ <defs>
+ <marker id="arrO-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#534AB7"/></marker>
+ <marker id="arrO-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+ </defs>
+ <text x="410" y="19" text-anchor="middle" font-size="13.2" font-weight="600" fill="#3C3489">熔融光纤微球腔光-机-热动力学：δ₀ = ω_c − ω_p 蓝→红扫频下的光热三角、光场波动与红失谐 Kerr 孤子区</text>
+
+ <!-- Panel 1: Microsphere + Tapered Fiber -->
+ <rect x="16" y="34" width="246" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="139" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3C3489">① 熔融石英微球腔 (D ≤ 400 μm)</text>
+ <rect x="133" y="128" width="12" height="38" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+ <circle cx="139" cy="96" r="34" fill="#EEEDFE" fill-opacity="0.45" stroke="#534AB7" stroke-width="2.2"/>
+ <circle cx="139" cy="96" r="39" fill="none" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4,2"/>
+ <circle cx="139" cy="96" r="29" fill="none" stroke="#0F6E56" stroke-width="1.3" stroke-dasharray="3,2"/>
+ <line x1="34" y1="62" x2="244" y2="62" stroke="#534AB7" stroke-width="2.2" marker-end="url(#arrO-p)"/>
+ <text x="139" y="93" text-anchor="middle" font-size="8.2" font-weight="600" fill="#3C3489">WGM 光场</text>
+ <text x="139" y="105" text-anchor="middle" font-size="7.9" font-weight="600" fill="#b45309">RBM / 声学 WGM</text>
+ <text x="190" y="150" text-anchor="middle" font-size="7.8" fill="#475569">光纤支撑杆</text>
+ <text x="190" y="161" text-anchor="middle" font-size="7.6" fill="#475569">(调控 Q_m)</text>
+ <text x="139" y="180" text-anchor="middle" font-size="8.2" fill="#5f5e5a">锥形光纤耦合 · Q_opt &lt; 10⁹</text>
+
+ <!-- Panel 2: Blue -> Red Sweep Thermal Triangle + Optical Power Fluctuation -->
+ <rect x="274" y="34" width="274" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="411" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0F6E56">② 失谐扫频 δ₀ = ω_c−ω_p 与光场波动</text>
+ <line x1="294" y1="148" x2="532" y2="148" stroke="#94a3b8" stroke-width="1"/>
+ <line x1="398" y1="62" x2="398" y2="152" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+ <!-- Blue shade (left) & Red shade (right) -->
+ <rect x="296" y="64" width="102" height="84" fill="#EEEDFE" fill-opacity="0.45"/>
+ <rect x="398" y="64" width="132" height="84" fill="#fef2f2" fill-opacity="0.50"/>
+ <!-- Thermal triangle with OM fluctuation burst -->
+ <path d="M 300 146 Q 345 138 380 112 L 385 118 L 390 100 L 396 116 L 402 90 L 409 114 L 416 80 L 423 110 L 430 74 L 436 106 L 442 70 L 444 140 L 484 140 L 486 146 L 526 146" fill="none" stroke="#534AB7" stroke-width="1.9"/>
+ <line x1="300" y1="112" x2="450" y2="112" stroke="#d97706" stroke-width="1.1" stroke-dasharray="3,2"/>
+ <text x="346" y="76" text-anchor="middle" font-size="8.0" font-weight="700" fill="#534AB7">蓝失谐 δ_eff &lt; 0</text>
+ <text x="346" y="88" text-anchor="middle" font-size="7.6" fill="#3C3489">自热锁定 · Γ_rad &lt; 0</text>
+ <text x="488" y="76" text-anchor="middle" font-size="8.0" font-weight="700" fill="#dc2626">红失谐 δ_eff &gt; 0</text>
+ <text x="488" y="88" text-anchor="middle" font-size="7.6" fill="#dc2626">边带冷却 / Kerr 孤子</text>
+ <text x="328" y="108" text-anchor="middle" font-size="7.4" font-weight="600" fill="#b45309">Hopf 阈值</text>
+ <text x="411" y="164" text-anchor="middle" font-size="8.1" fill="#5f5e5a">越过阈值后光场剧烈波动 → 过热顶点跌入红侧冷却</text>
+ <text x="411" y="179" text-anchor="middle" font-size="8.1" fill="#5f5e5a">蓝失谐 (−)　────── δ₀ 增大 ─────→　红失谐 (+)</text>
+
+ <!-- Panel 3: Hybrid Opto-Acoustic Soliton Coexistence -->
+ <rect x="560" y="34" width="244" height="154" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="682" y="51" text-anchor="middle" font-size="10.2" font-weight="600" fill="#854F0B">③ 光孤子–声孤子耦合共生</text>
+ <rect x="572" y="62" width="220" height="50" rx="5" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+ <text x="682" y="76" text-anchor="middle" font-size="8.4" font-weight="700" fill="#dc2626">路径 1：红失谐 (δ_eff &gt; 0) SBS 拖曳</text>
+ <text x="682" y="90" text-anchor="middle" font-size="7.8" fill="#5f5e5a">亮 Kerr 孤子电致伸缩拖曳局域声波包</text>
+ <text x="682" y="103" text-anchor="middle" font-size="7.8" font-weight="600" fill="#b45309">条件：FSR_opt = N · FSR_ac</text>
+
+ <rect x="572" y="120" width="220" height="56" rx="5" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="1"/>
+ <text x="682" y="135" text-anchor="middle" font-size="8.4" font-weight="700" fill="#0F6E56">路径 2：蓝失谐 (δ_eff &lt; 0) 暗光孤子协同</text>
+ <text x="682" y="149" text-anchor="middle" font-size="7.8" fill="#5f5e5a">正常色散 D₂ &lt; 0 支持蓝失谐暗光孤子</text>
+ <text x="682" y="163" text-anchor="middle" font-size="7.8" fill="#5f5e5a">强连续背景同步泵浦蓝侧亮声子孤子</text>
+
+ <!-- Bottom Bar -->
+ <rect x="16" y="198" width="788" height="42" rx="8" fill="#ffffff" stroke="#e0ddd3" stroke-width="1"/>
+ <text x="410" y="216" text-anchor="middle" font-size="10.3" font-weight="600" fill="#3C3489">全书统一失谐约定：δ₀ = ω_c − ω_p（蓝失谐 δ₀ &lt; 0 触发光机械自激；红失谐 δ₀ &gt; 0 边带冷却并支持 Kerr 亮孤子）</text>
+ <text x="410" y="232" text-anchor="middle" font-size="8.9" fill="#5f5e5a">调控杠杆：蓝→红扫频速率与光热系数 c_th · 支撑杆阻尼 Q_m · 微球直径 D（机制 A 单呼吸模 vs 机制 B 多模声学孤子）</text>
+ </svg>
+ <div class="diagram-caption">图 1. 熔融光纤微球腔结构、$\delta_0 = \omega_c - \omega_p$ 蓝→红扫频下的光热自锁定与光场波动特性，以及光孤子–声孤子耦合共生路径</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>光机械态与 Kerr 光梳/孤子梳的阈值竞争、定向进入与共生条件</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">定量阈值对比、实验定向选择策略与混合光-声孤子分子</div><span class="topic-badge badge-theory">竞争与共生</span></div>
+ <div class="topic-body">
+ <table class="data-table">
+ <thead><tr><th>对比维度</th><th>单模呼吸模声子激光 / 射频梳</th><th>多模声学耗散孤子（机制 B）</th><th>Kerr 亮孤子梳（第 9 章）</th></tr></thead>
+ <tbody>
+ <tr><td><strong>主导有效失谐区</strong></td><td><strong>蓝失谐（$\delta_{\text{eff}} &lt; 0$）</strong>，自热锁定稳定</td><td><strong>蓝失谐（$\delta_{\text{eff}} &lt; 0$）</strong>，多声模落入 $\kappa$</td><td><strong>红失谐（$\delta_{\text{eff}} &gt; 0$）</strong>，光机械被边带冷却抑制</td></tr>
+ <tr><td><strong>色散与尺寸偏好</strong></td><td>$D \sim 30\text{--}120\,\mu\text{m}$，$f_m \sim 15\text{--}100\,\text{MHz}$</td><td>大微球 $D \sim 120\text{--}400\,\mu\text{m}$，$D_{2,\text{ac}}\cdot g_{\text{ac-Kerr}} &lt; 0$</td><td>反常光学色散 $D_2 &gt; 0$（大直径石英微球）</td></tr>
+ <tr><td><strong>$Q_{\text{opt}}$ 标度律</strong></td><td>不可分辨区 $\propto Q_{\text{opt}}^{-3}Q_m^{-1}$；单模深度可分辨区（$\delta_{\text{eff}}=-\Omega_m$）输入阈值趋于饱和 $\propto Q_{\text{opt}}^{0}Q_m^{-1}$（腔内光子数仍 $\propto Q_{\text{opt}}^{-1}$）</td><td>$\propto Q_{\text{opt}}^{-2}$</td><td>$\propto Q_{\text{opt}}^{-2}$</td></tr>
+ <tr><td><strong>典型阈值（$Q_{\text{opt}}\!\sim\!10^8, Q_m\!\sim\!10^4$）</strong></td><td><strong>极低（$1\text{--}100\,\mu\text{W}$）</strong></td><td>中等（$0.5\text{--}5\,\text{mW}$）</td><td>较高（$0.1\text{--}10\,\text{mW}$，取决于 $V_{\text{eff}}$）</td></tr>
+ <tr><td><strong>光场与频谱特征</strong></td><td>射频梳 $f_k = k f_m$；光场强周期/混沌波动</td><td>机械位移凝聚为 $\text{sech}^2$ 尖峰；平滑 $\text{sech}^2$ 射频梳</td><td>数十 GHz 光学频率梳；飞秒光孤子脉冲</td></tr>
+ </tbody>
+ </table>
+
+ <p><strong>如何定向进入“光机耦合”或“Kerr 光梳/孤子梳”：</strong></p>
+ <ol>
+ <li><strong>扫频速率与光热自锁定（最核心）</strong>：激光由蓝向红（$\delta_0$ 由负向正）<strong>缓慢扫频</strong>，依靠石英正热光效应自动锁定在蓝失谐上升沿（$\delta_{\text{eff}} &lt; 0$），系统纯净进入光机械声子激光与射频梳态；反之，采用<strong>高速扫频、功率踢（Power Kicking）或辅助激光热补偿</strong>迅速越过零失谐跌入红失谐侧（$\delta_{\text{eff}} &gt; 0$），则 $\Gamma_{\text{rad}} &gt; 0$ 立即冷却熄灭光机械振荡，进入 Kerr 亮孤子台阶。</li>
+ <li><strong>机械支撑杆阻尼调控（$Q_m$ 工程）</strong>：烧制微球时保留较粗光纤支撑杆将 $Q_m$ 降至 $&lt; 150$，使 $P_{\text{th}}^{\text{OM}} &gt; P_{\text{th}}^{\text{Kerr}}$，从而优先激发 Kerr 光梳。</li>
+ <li><strong>几何色散工程（$D_2$ 调控）</strong>：选用较小直径微球（$D &lt; 45\,\mu\text{m}$）使光学色散为正常色散（$D_2 &lt; 0$），可彻底抑制亮 Kerr 孤子，获得大动态范围纯净光机械射频梳。</li>
+ </ol>
+
+ <p><strong>光孤子与声孤子耦合共生的两大物理条件：</strong>① <strong>红失谐（$\delta_{\text{eff}} &gt; 0$）SBS 拖曳共生</strong>：亮 Kerr 光孤子通过电致伸缩力拖曳局域声波包，需满足 $\text{FSR}_{\text{opt}} = N\cdot\text{FSR}_{\text{ac}}$；② <strong>蓝失谐（$\delta_{\text{eff}} &lt; 0$）暗光孤子协同</strong>：正常色散微腔中蓝失谐暗光孤子的高连续背景光强同步泵浦蓝侧亮声子孤子。</p>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===================== TAB 2: DERIVATION ===================== -->
+ <div class="tab-panel" id="panel-derivation">
+ <div class="section">
+ <div class="section-title"><span class="section-icon">1</span>统一失谐定义下的光力–光热–Kerr 联合朗之万方程</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">冷腔失谐 $\delta_0 = \omega_c - \omega_p$、哈密顿量与完整三场耦合运动方程</div><span class="topic-badge badge-formula">第一性原理建模</span></div>
+ <div class="topic-body">
+ <p><strong>失谐符号约定：</strong>与前序第 9、10、18、19、20 章保持严格一致，定义冷腔失谐为<strong>微腔冷腔光学谐振频率减去泵浦激光频率</strong>：$\delta_0 = \omega_c - \omega_p$（<strong>蓝失谐 $\delta_0 &lt; 0$，红失谐 $\delta_0 &gt; 0$</strong>）。在石英微球腔中，径向向外膨胀（$x &gt; 0$）、温升（$\Delta T &gt; 0$）与自聚焦 Kerr（$n_2 &gt; 0$）均使光学谐振频率<strong>红移</strong>（$\omega_c^{\text{eff}} = \omega_c - Gx - g_{\text{th}}\Delta T - g_{\text{Kerr}}|\alpha|^2$），因此瞬时有效失谐为：</p>
+ <div class="formula-box">
+ $$\delta_{\text{eff}}(t) = \omega_c^{\text{eff}}(t) - \omega_p(t) = \delta_0(t) - G\,x(t) - g_{\text{th}}\Delta T(t) - g_{\text{Kerr}}|\alpha(t)|^2$$
+ </div>
+ <p>在泵浦旋转系（$E \propto e^{-i\omega_p t}$）中，包含辐射压力、光热红移/光热力、Kerr 自相位调制与机械杜芬非线性（$\beta x^3$）的半经典联合朗之万方程组为：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\mathrm{d}\alpha}{\mathrm{d}t} &= -\left[\frac{\kappa}{2} + i\Big(\delta_0(t) - G x - g_{\text{th}}\Delta T - g_{\text{Kerr}}|\alpha|^2\Big)\right]\alpha + \sqrt{\kappa_{\text{ex}}}\,s_{\text{in}} \\[5pt]
+ \frac{\mathrm{d}^2 x}{\mathrm{d}t^2} + \Gamma_m \frac{\mathrm{d}x}{\mathrm{d}t} + \Omega_m^2 x + \beta x^3 &= \frac{\hbar G}{m_{\text{eff}}}|\alpha|^2 + \frac{F_{\text{th}}(\Delta T)}{m_{\text{eff}}} \\[5pt]
+ \frac{\mathrm{d}(\Delta T)}{\mathrm{d}t} &= -\frac{\Delta T}{\tau_{\text{th}}} + \gamma_{\text{abs}}\,\hbar\omega_p |\alpha|^2
+ \end{aligned}$$
+ <div class="formula-label">$G = \omega_c/R &gt; 0$ 为光力拉动系数，$g_0 = G\sqrt{\frac{\hbar}{2 m_{\text{eff}}\Omega_m}}$，$g_{\text{th}} = \omega_c\left(\frac{1}{n}\frac{\mathrm{d}n}{\mathrm{d}T} + \alpha_{\text{exp}}\right) &gt; 0$，$\tau_{\text{th}} \sim 10\text{--}100\,\mu\text{s}$</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">2</span>动态反作用线性化、光学弹簧、光致阻尼与各阶段阈值</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">蓝失谐反阻尼（$\delta_{\text{eff}} &lt; 0$）· Hopf 阈值 · 射频梳 · 声学孤子 LLE</div><span class="topic-badge badge-formula">阈值与特征态</span></div>
+ <div class="topic-body">
+ <p>在平衡点附近对光学与机械微扰线性化，在机械频率 $\Omega_m$ 处得到<strong>光学弹簧频移 $\delta\Omega_m$</strong> 与<strong>辐射压光致阻尼 $\Gamma_{\text{rad}}$</strong>：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \delta\Omega_m &= -g_0^2 \bar{n}_{\text{cav}}\left[\frac{\delta_{\text{eff}} - \Omega_m}{(\delta_{\text{eff}} - \Omega_m)^2 + (\kappa/2)^2} + \frac{\delta_{\text{eff}} + \Omega_m}{(\delta_{\text{eff}} + \Omega_m)^2 + (\kappa/2)^2}\right] \\[6pt]
+ \Gamma_{\text{rad}} &= g_0^2 \bar{n}_{\text{cav}}\left[\frac{\kappa}{(\delta_{\text{eff}} - \Omega_m)^2 + (\kappa/2)^2} - \frac{\kappa}{(\delta_{\text{eff}} + \Omega_m)^2 + (\kappa/2)^2}\right]
+ \end{aligned}$$
+ <div class="formula-label"><strong>进入光机械自激的充要条件：</strong>必须处于<strong>蓝失谐（$\delta_{\text{eff}} &lt; 0$）</strong>使第二项占优（$\Gamma_{\text{rad}} &lt; 0$），且总有效阻尼 $\Gamma_m + \Gamma_{\text{rad}} + \Gamma_{\text{th}} \le 0$；当 $\delta_{\text{eff}} &gt; 0$（红失谐）时恒有 $\Gamma_{\text{rad}} &gt; 0$（边带冷却，光机熄灭）</div>
+ </div>
+ <p>令 $\Gamma_m + \Gamma_{\text{rad}} = 0$，解得任意蓝失谐 $\delta_{\text{eff}} &lt; 0$ 处的精确 <strong>Hopf 阈值功率 $P_{\text{th}}^{\text{OM}}$</strong>，以及对应腔内归一化光强阈值 $|u|_{\text{th}}^2$：</p>
+ <div class="formula-box">
+ $$P_{\text{th}}^{\text{OM}}(\delta_{\text{eff}}) = \frac{\hbar\omega_p \Gamma_m \big(\delta_{\text{eff}}^2 + \kappa^2/4\big)}{\eta_{\text{ex}} g_0^2 \kappa^2}\left[\frac{1}{(\delta_{\text{eff}}+\Omega_m)^2 + \kappa^2/4} - \frac{1}{(\delta_{\text{eff}}-\Omega_m)^2 + \kappa^2/4}\right]^{-1}$$
+ <div class="formula-label">起振后机械位移 $x(t) \approx A\cos\Omega_m t$ 通过 Jacobi–Anger 展开 $e^{i\xi\sin\Omega_m t} = \sum_n J_n(\xi)e^{in\Omega_m t}$（$\xi = GA/\Omega_m$）产生射频频率梳；$\xi \gtrsim 3\text{--}5$ 时经倍周期分岔进入混沌；大微球（$D \gtrsim 120\,\mu\text{m}$）多声学模锁相服从等效声学 LLE，凝聚为 $\text{sech}^2$ 声学耗散孤子</div>
+ </div>
+          <p><strong>边带可分辨区（$\Omega_m \gg \kappa$）与边带不可分辨区（$\Omega_m \ll \kappa$）的解析阈值与标度律：</strong></p>
+          <ul>
+            <li><strong>① 边带可分辨极限（$\Omega_m \gg \kappa$，高 $Q$ 熔融微球腔典型工况）</strong>：最优工作点严格位于<strong>蓝边带共振 $\delta_{\text{eff}} = -\Omega_m$</strong> 处。此时反斯托克斯项 $\frac{\kappa}{4\Omega_m^2 + \kappa^2/4} \ll \frac{4}{\kappa}$ 可忽略，光致负阻尼化简为 $\Gamma_{\text{rad}}(-\Omega_m) \approx -\frac{4g_0^2\bar{n}_{\text{cav}}}{\kappa} = -C\,\Gamma_m$，其中 $C = \frac{4g_0^2\bar{n}_{\text{cav}}}{\kappa\Gamma_m}$ 为光机械协同参数。Hopf 起振条件 $\Gamma_m + \Gamma_{\text{rad}} = 0$ 严格等价于<strong>单位协同参数判据 $C = 1$</strong>，对应腔内阈值光子数 $n_{\text{th}} = \frac{\kappa\Gamma_m}{4g_0^2} \propto Q_{\text{opt}}^{-1} Q_m^{-1}$。将 $\delta_{\text{eff}} = -\Omega_m$ 代入精确阈值公式并展开至 $\kappa/\Omega_m$ 领头阶：</li>
+          </ul>
+          <div class="formula-box">
+            $$P_{\text{th,min}}^{\text{OM}}\Big|_{\Omega_m \gg \kappa,\;\delta_{\text{eff}}=-\Omega_m} = \frac{\hbar\omega_p \Gamma_m \Omega_m^2}{4\eta_{\text{ex}} g_0^2}\left(1 + \frac{\kappa^2}{4\Omega_m^2}\right)\left(1 + \frac{\kappa^2}{16\Omega_m^2}\right) \;\xrightarrow{\;\Omega_m \gg \kappa\;}\; \frac{\hbar\omega_p \Gamma_m \Omega_m^2}{4\eta_{\text{ex}} g_0^2} = \frac{m_{\text{eff}}\Omega_m^4}{2\eta_{\text{ex}} G^2 Q_m}$$
+            <div class="formula-label"><strong>重要物理标度特征：</strong>在单模深度边带可分辨区，泵浦远离冷腔共振一个 $\Omega_m \gg \kappa$ 使进腔光子效率 $\bar{n}_{\text{cav}}/P_{\text{in}} \propto \kappa/\Omega_m^2$，恰好与下边带共振增强因子 $\Gamma_{\text{rad}}/\bar{n}_{\text{cav}} \propto 1/\kappa$ 中的 $\kappa$ 严格抵消！因此输入功率阈值趋于与 $Q_{\text{opt}}$ 无关的饱和下限（$\propto Q_{\text{opt}}^0 Q_m^{-1}$），但更高的 $Q_{\text{opt}}$ 会使 $\delta_{\text{eff}} = -\Omega_m$ 处的阈值尖谷更窄（宽度 $\sim \kappa$），同时按 $Q_{\text{opt}}^{-2}$ 持续压低 Kerr 阈值 $P_{\text{th}}^{\text{Kerr}}$，从而显著改变光机械与 Kerr 光梳的竞争窗口</div>
+          </div>
+          <ul>
+            <li><strong>② 边带不可分辨极限（$\Omega_m \ll \kappa$，低 $Q$ 或低频大腔）</strong>：对 $P_{\text{th}}^{\text{OM}}(\delta_{\text{eff}})$ 求极小值，最优蓝失谐位于洛伦兹峰半腰斜率最大点附近 $\delta_{\text{eff}} = -\frac{\kappa}{2\sqrt{3}}$，最低阈值满足陡峭的 $Q_{\text{opt}}^{-3}$ 标度律：</li>
+          </ul>
+          <div class="formula-box">
+            $$P_{\text{th,min}}^{\text{OM}}\Big|_{\Omega_m \ll \kappa,\;\delta_{\text{eff}}=-\frac{\kappa}{2\sqrt{3}}} \approx \frac{\sqrt{3}\,\hbar\omega_p \Gamma_m \kappa^3}{54\,\eta_{\text{ex}} g_0^2 \Omega_m} = \frac{\sqrt{3}\,m_{\text{eff}}\kappa^3 \Omega_m}{27\,\eta_{\text{ex}} G^2 Q_m} \propto Q_{\text{opt}}^{-3} Q_m^{-1}$$
+          </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="section">
+ <div class="section-title"><span class="section-icon">3</span>自适应步长 Cash–Karp RK4(5) 失谐扫频光-机-热动力学方程</div>
+ <div class="topic-card">
+ <div class="topic-header"><div class="topic-title">5 维无量纲动力学方程组与自适应误差控制算法</div><span class="topic-badge badge-sim">仿真核心算法</span></div>
+ <div class="topic-body">
+ <p>以机械角频率 $\Omega_m$ 归一化时间 $\tau = \Omega_m t$（每 $2\pi$ 对应 1 个机械周期），记 $k = \kappa/\Omega_m$、$\gamma_m = \Gamma_m/\Omega_m$、$\gamma_{\text{th}} = 1/(\Omega_m\tau_{\text{th}})$，归一化光场 $u = \alpha/\alpha_{\max}$、机械位移 $\xi = Gx/\Omega_m$、机械速度 $v = \mathrm{d}\xi/\mathrm{d}\tau$ 与光热红移 $\theta_{\text{th}} = g_{\text{th}}\Delta T/\Omega_m$，得到 5 维实数常微分方程组（$\delta_0(\tau) = \delta_{0,\text{init}} + v_\delta\,\tau$ 由蓝向红线性扫频）：</p>
+ <div class="formula-box">
+ $$\begin{aligned}
+ \frac{\mathrm{d}u}{\mathrm{d}\tau} &= -\left[\frac{k}{2} + i\Big(\delta_0(\tau) - \xi - \theta_{\text{th}} - c_K|u|^2\Big)\right]u + \frac{k}{2} \\[4pt]
+ \frac{\mathrm{d}\xi}{\mathrm{d}\tau} &= v\; ,\qquad \frac{\mathrm{d}v}{\mathrm{d}\tau} = -\gamma_m v - \xi - \beta_d \xi^3 + P_{\text{om}}|u|^2 \\[4pt]
+ \frac{\mathrm{d}\theta_{\text{th}}}{\mathrm{d}\tau} &= -\gamma_{\text{th}}\theta_{\text{th}} + \gamma_{\text{th}}\,c_{\text{th}}|u|^2
+ \end{aligned}$$
+ <div class="formula-label">仿真器采用 <strong>6 级嵌入式 Cash–Karp RK4(5) 自适应步长求解器</strong>：在光热平滑上升段自动放大步长（$\Delta\tau \to 0.45$），一旦越过 Hopf 阈值爆发尖锐光脉冲波动或热跳变，依据 4/5 阶相对截断误差 $\varepsilon_{\text{loc}}$ 自动将步长压缩至 $\Delta\tau \sim 10^{-3}$，高效且无失真地捕捉全扫频过程中的光场功率波动包络</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===================== TAB 3: SIMULATION ===================== -->
+ <div class="tab-panel" id="panel-simulation">
+ <div class="sim-container om-sim">
+ <div class="om-banner">
+ <div class="om-banner-title">熔融光纤微球腔光-机-热动力学仿真器（自适应步长 Cash–Karp RK45 · D ≤ 400 μm, Q &lt; 10⁹）</div>
+ <div class="om-pill" id="om-status-pill">自适应 RK45 失谐扫频 · 蓝失谐光场波动爆发</div>
+ </div>
+
+ <!-- Mode Switcher -->
+ <div class="om-plat-bar">
+ <button class="om-plat-btn active" id="oplat-sweep" onclick="omSetMode('sweep')">
+ <span class="p-title">模式 A：自适应步长 RK4(5) 失谐扫频（含光热效应）</span>
+ <span class="p-sub">驱动 δ₀ = ω_c−ω_p 由蓝向红扫频 · 光热“鲨鱼鳍”自锁定 · 越阈值光场功率波动与热跳变</span>
+ </button>
+ <button class="om-plat-btn" id="oplat-static" onclick="omSetMode('static')">
+ <span class="p-title">模式 B：固定失谐相空间 / 射频梳 / 多模声学孤子</span>
+ <span class="p-sub">聚焦单失谐点 δ_eff &lt; 0：声子激光极限环 · 深非线性射频梳 · 大球 sech² 声学孤子</span>
+ </button>
+ </div>
+
+ <div class="om-metrics">
+ <div class="om-metric"><div class="om-metric-lbl">呼吸模 f_m / 声学 FSR</div><div class="om-metric-val" id="om-val-1">26.9 / 18.0 MHz</div></div>
+ <div class="om-metric"><div class="om-metric-lbl">光机械 Hopf 阈值 P_th^OM</div><div class="om-metric-val" id="om-val-2" style="color:var(--c-teal-600);">9.8 μW</div></div>
+ <div class="om-metric"><div class="om-metric-lbl">Kerr 参量阈值 P_th^Kerr</div><div class="om-metric-val" id="om-val-3" style="color:#dc2626;">34.2 μW</div></div>
+ <div class="om-metric"><div class="om-metric-lbl" id="om-lbl-4">光场最大波动幅 Δ|u|²</div><div class="om-metric-val" id="om-val-4" style="color:#dc2626;">0.59 (59%)</div></div>
+ <div class="om-metric"><div class="om-metric-lbl" id="om-lbl-5">峰值调制深度 ξ_max</div><div class="om-metric-val" id="om-val-5" style="color:var(--c-amber-600);">2.00</div></div>
+ <div class="om-metric"><div class="om-metric-lbl" id="om-lbl-6">RK45 步数 / 步长范围</div><div class="om-metric-val" id="om-val-6" style="color:var(--c-purple-800);">2600 步</div></div>
+ </div>
+
+ <div class="om-layout">
+ <aside class="om-sidebar">
+ <div class="om-ctrl-sec">
+ <div class="om-ctrl-head">熔融微球腔五大光-机-热典型工况</div>
+ <div class="om-preset-grid">
+ <button class="om-preset-btn" id="opre-below" onclick="omPreset('below')">① 阈值下纯光热三角<br><span style="font-size:8.2px;opacity:0.75;">P&lt;P_th · 平滑无波动</span></button>
+ <button class="om-preset-btn active" id="opre-fluct" onclick="omPreset('fluct')">② 越阈值强光场波动<br><span style="font-size:8.2px;opacity:0.75;">光热自锁 + 尖峰射频梳</span></button>
+ <button class="om-preset-btn" id="opre-chaos" onclick="omPreset('chaos')">③ 强泵浦混沌波动<br><span style="font-size:8.2px;opacity:0.75;">高功率 · 提前热脱锁</span></button>
+ <button class="om-preset-btn" id="opre-acsol" onclick="omPreset('acsol')">④ 大球多模声学孤子<br><span style="font-size:8.2px;opacity:0.75;">D=260μm · sech² 声孤子</span></button>
+ <button class="om-preset-btn om-preset-full" id="opre-kerr_win" onclick="omPreset('kerr_win')">⑤ 粗光纤杆低 Q_m 抑制光机（Q_m=120 · 无波动平滑进入红失谐 Kerr 区）</button>
+ </div>
+ </div>
+
+ <div class="om-ctrl-sec">
+ <div class="om-ctrl-head">熔融微球腔结构参数（D ≤ 400 μm）</div>
+ <div class="om-slider-grp">
+ <div class="om-slider-row"><span>微球直径 D (μm)</span><span class="val" id="ov-d">60 μm</span></div>
+ <input type="range" id="os-d" min="30" max="400" step="10" value="60">
+ </div>
+ <div class="om-slider-grp">
+ <div class="om-slider-row"><span>光学品质因子 Q_opt (×10⁸, &lt;10)</span><span class="val" id="ov-qopt" style="color:#185FA5;">1.50 ×10⁸</span></div>
+ <input type="range" id="os-qopt" min="0.20" max="8.00" step="0.10" value="1.50">
+ </div>
+ <div class="om-slider-grp">
+ <div class="om-slider-row"><span>机械品质因子 Q_m (支撑杆阻尼)</span><span class="val" id="ov-qm" style="color:var(--c-teal-600);">8000</span></div>
+ <input type="range" id="os-qm" min="100" max="12000" step="100" value="8000">
+ </div>
+ </div>
+
+ <div class="om-ctrl-sec">
+ <div class="om-ctrl-head">泵浦功率、光热与失谐扫频参数</div>
+ <div class="om-slider-grp">
+ <div class="om-slider-row"><span>输入泵浦功率 log₁₀(P_in/mW)</span><span class="val" id="ov-pin" style="color:#dc2626;">63.1 μW</span></div>
+ <input type="range" id="os-pin" min="-2.50" max="1.20" step="0.05" value="-1.20">
+ </div>
+ <div class="om-slider-grp" id="ogrp-cth">
+ <div class="om-slider-row"><span>光热红移强度 c_th (0=无热)</span><span class="val" id="ov-cth" style="color:var(--c-amber-600);">2.2</span></div>
+ <input type="range" id="os-cth" min="0.0" max="6.0" step="0.2" value="2.2">
+ </div>
+ <div class="om-slider-grp" id="ogrp-vsweep">
+ <div class="om-slider-row"><span>失谐扫频速率 v_δ = dδ₀/dτ</span><span class="val" id="ov-vs" style="color:var(--c-purple-800);">0.005</span></div>
+ <input type="range" id="os-vs" min="0.004" max="0.030" step="0.002" value="0.005">
+ </div>
+ <div class="om-slider-grp" id="ogrp-det" style="display:none;">
+ <div class="om-slider-row"><span>固定有效失谐 δ_eff/Ω_m (蓝 − / 红 +)</span><span class="val" id="ov-det" style="color:var(--c-amber-600);">-1.00 Ω_m (蓝)</span></div>
+ <input type="range" id="os-det" min="-2.00" max="2.00" step="0.05" value="-1.00">
+ </div>
+ <div class="om-slider-grp">
+ <div class="om-slider-row"><span>杜芬非线性系数 β_d</span><span class="val" id="ov-duff">0.008</span></div>
+ <input type="range" id="os-duff" min="0.000" max="0.030" step="0.002" value="0.008">
+ </div>
+ </div>
+ </aside>
+
+ <div class="om-main-col">
+ <div class="om-eq-bar" id="om-eq-bar">自适应 RK45 失谐扫频 (δ₀ = ω_c−ω_p) · D=60 μm · Q_opt=1.5×10⁸ · c_th=3.2 · 越阈值触发强光场波动</div>
+
+ <div class="om-charts-grid">
+ <div class="om-chart-card">
+ <div class="om-chart-head">
+ <div class="om-chart-title" id="ot-21a"><span class="om-badge">21A</span>失谐扫频腔内光场功率 |u(δ₀)|² 与波动包络</div>
+ <div class="om-chart-sub"><span class="leg" id="oleg-21a">紫实：均值 · 红阴影：RK45 光场波动包络 [I_min, I_max] · 橙虚：Hopf 阈值</span></div>
+ </div>
+ <div class="om-cv-wrap"><canvas id="ocv-a"></canvas></div>
+ </div>
+
+ <div class="om-chart-card">
+ <div class="om-chart-head">
+ <div class="om-chart-title" id="ot-21b"><span class="om-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">21B</span>总线透射光强 T(δ₀) 波动与光热红移 θ_th</div>
+ <div class="om-chart-sub"><span class="leg" id="oleg-21b">青阴影/实线：透射光 T(δ₀) 波动 · 橙虚：归一化光热红移 θ_th</span></div>
+ </div>
+ <div class="om-cv-wrap"><canvas id="ocv-b"></canvas></div>
+ </div>
+
+ <div class="om-chart-card">
+ <div class="om-chart-head">
+ <div class="om-chart-title" id="ot-21c"><span class="om-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">21C</span>峰值波动区时域放大：光强 |u(t)|² 与位移 ξ(t)</div>
+ <div class="om-chart-sub"><span class="leg" id="oleg-21c">红：腔内光强脉冲波动 |u(t)|² · 紫：机械位移 ξ(t)（自适应 RK45 实测）</span></div>
+ </div>
+ <div class="om-cv-wrap"><canvas id="ocv-c"></canvas></div>
+ </div>
+
+ <div class="om-chart-card">
+ <div class="om-chart-head">
+ <div class="om-chart-title" id="ot-21d"><span class="om-badge" style="background:var(--c-amber-50);color:var(--c-amber-600);">21D</span>微球腔光机械 vs Kerr 光梳参数相图</div>
+ <div class="om-chart-sub"><span class="leg" id="oleg-21d">蓝侧(δ_eff&lt;0)：光机/射频梳 · 红侧(δ_eff&gt;0)：Kerr 孤子标注区 · 红线：扫频轨</span></div>
+ </div>
+ <div class="om-cv-wrap"><canvas id="ocv-d"></canvas></div>
+ </div>
+ </div>
+
+ <div class="om-tip" id="om-tip">
+ <strong>自适应 RK4(5) 失谐扫频提示：</strong>向右增大 <code>P_in</code> 越过 Hopf 阈值，图 21A 光热“鲨鱼鳍”蓝失谐上升沿将爆发剧烈的红色光场功率波动包络，图 21C 实时放大展示光强尖峰脉冲与机械位移的同步振荡；减小 <code>c_th → 0</code> 可直观对比无光热效应时的窄对称峰。
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ===== Always-Visible Reference Section (Direct Child of .main) ===== -->
+ <div class="ref-section">
+ <div class="ref-title">参考文献</div>
+ <ol class="ref-list">
+ <li><span class="ref-num">[1]</span>Aspelmeyer, M., Kippenberg, T. J. &amp; Marquardt, F. Cavity optomechanics. <em>Rev. Mod. Phys.</em> <strong>86</strong>, 1391–1452 (2014).</li>
+ <li><span class="ref-num">[2]</span>Kippenberg, T. J., Rokhsari, H., Carmon, T., Scherer, A. &amp; Vahala, K. J. Analysis of radiation-pressure induced mechanical oscillation of an optical microcavity. <em>Phys. Rev. Lett.</em> <strong>95</strong>, 033901 (2005).</li>
+ <li><span class="ref-num">[3]</span>Carmon, T., Yang, L. &amp; Vahala, K. J. Dynamical thermal behavior and thermal self-stability of microcavities. <em>Opt. Express</em> <strong>12</strong>, 4742–4750 (2004).</li>
+ <li><span class="ref-num">[4]</span>Carmon, T., Cross, M. C. &amp; Vahala, K. J. Chaotic quivering of micron-scaled on-chip resonators excited by centrifugal optical pressure. <em>Phys. Rev. Lett.</em> <strong>98</strong>, 167203 (2007).</li>
+ <li><span class="ref-num">[5]</span>Zhang, J. et al. Optomechanical dissipative solitons. <em>Nature</em> <strong>600</strong>, 75–80 (2021).</li>
+ <li><span class="ref-num">[6]</span>Miri, M.-A., D'Aguanno, G. &amp; Alù, A. Optomechanical frequency combs. <em>New J. Phys.</em> <strong>20</strong>, 043013 (2018).</li>
+ </ol>
+ </div>
+</div>
+
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<script>
+(function() {
+ 'use strict';
+
+ var C0 = 2.99792458e8;
+ var HBAR = 1.0545718e-34;
+ var LAM0 = 1550e-9;
+ var WL = 2.0 * Math.PI * C0 / LAM0;
+ var N0 = 1.444;
+ var N2 = 2.2e-20;
+ var RHO = 2203.0;
+ var VL = 5968.0;
+ var VR = 3400.0;
+
+ // Unified detuning convention across 21A/21B/21C/21D:
+ // delta = (omega_c - omega_p) / Omega_m (< 0 blue-detuned, -1.0 = optimal resolved blue sideband; > 0 red-detuned)
+ var SOLITON_MULT = 25.0; // Exact factor between Hopf threshold and Chaos/Acoustic-Soliton boundary (shared by 21A/B/C & 21D!)
+
+ var S = {
+ mode: 'sweep', // 'sweep' (Adaptive RK45 dynamic sweep) | 'static' (fixed detuning / acoustic soliton)
+ solView: false, // in static mode: true = large-sphere multi-mode acoustic soliton
+ D_um: 60.0, // 30 - 400 um
+ Qopt_e8: 1.50, // 0.2 - 8.0 (< 10)
+ Qm: 8000.0, // 100 - 12000
+ logPinMw: -1.20, // log10(P_in / mW) -> ~63 uW
+ cTh: 2.2, // normalized photothermal redshift strength (in units of Omega_m)
+ vSweep: 0.005, // cold-cavity detuning sweep rate d(d0)/dtau
+ detOm: -1.00, // fixed effective detuning delta_eff / Omega_m (-1.0 = blue sideband resonance)
+ betaDuff: 0.008
+ };
+
+ var isTabActive = false;
+ var RES = null;
+
+ function fft(re, im) {
+ var n = re.length;
+ for (var i = 1, j = 0; i < n; i++) {
+ var bit = n >> 1;
+ for (; j & bit; bit >>= 1) j ^= bit;
+ j ^= bit;
+ if (i < j) {
+ var tr = re[i]; re[i] = re[j]; re[j] = tr;
+ var ti = im[i]; im[i] = im[j]; im[j] = ti;
+ }
+ }
+ for (var len = 2; len <= n; len <<= 1) {
+ var ang = -2.0 * Math.PI / len;
+ var wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+ for (var i2 = 0; i2 < n; i2 += len) {
+ var wR = 1.0, wI = 0.0;
+ for (var k = 0; k < (len >> 1); k++) {
+ var uR = re[i2 + k], uI = im[i2 + k];
+ var vR = re[i2 + k + (len >> 1)] * wR - im[i2 + k + (len >> 1)] * wI;
+ var vI = re[i2 + k + (len >> 1)] * wI + im[i2 + k + (len >> 1)] * wR;
+ re[i2 + k] = uR + vR; im[i2 + k] = uI + vI;
+ re[i2 + k + (len >> 1)] = uR - vR; im[i2 + k + (len >> 1)] = uI - vI;
+ var nwR = wR * wLenR - wI * wLenI;
+ wI = wR * wLenI + wI * wLenR; wR = nwR;
+ }
+ }
+ }
+ }
+
+ function calcMicrospherePhysics(D_um, Qopt, Qm) {
+ var D = D_um * 1e-6, R = 0.5 * D, etaEx = 0.5;
+ var kappa = WL / Qopt, kex = etaEx * kappa;
+ var fm = (0.85 * VL) / (Math.PI * D);
+ var Om = 2.0 * Math.PI * fm;
+ var Gm = Om / Qm;
+ var fsrAc = VR / (Math.PI * D);
+ var meff = 0.5 * (4.0 / 3.0) * Math.PI * R * R * R * RHO;
+ var G = WL / R;
+ var xzpf = Math.sqrt(HBAR / (2.0 * meff * Om));
+ var g0 = G * xzpf;
+ var lMode = (2.0 * Math.PI * N0 * R) / LAM0;
+ var Veff = 3.4 * Math.pow(Math.PI, 1.5) * Math.pow(LAM0 / (2.0 * Math.PI * N0), 3) * Math.pow(lMode, 11.0 / 6.0);
+ var PthKerr = (Math.PI * N0 * N0 * WL * Veff) / (4.0 * etaEx * C0 * N2 * Qopt * Qopt);
+
+ // Exact Hopf threshold P_th^OM as a function of delta_eff / Omega_m (< 0 is BLUE-detuned)
+ function pthOMAtDetOm(dOverOm) {
+ if (dOverOm >= -1e-3) return Infinity;
+ var d = dOverOm * Om;
+ var gradPerN = g0 * g0 * (kappa / ((d + Om) * (d + Om) + 0.25 * kappa * kappa) - kappa / ((d - Om) * (d - Om) + 0.25 * kappa * kappa));
+ if (gradPerN <= 1e-30) return Infinity;
+ var nTh = Gm / gradPerN;
+ return (nTh * (d * d + 0.25 * kappa * kappa) * HBAR * WL) / kex;
+ }
+
+ var minPthOM = Infinity, optDetOm = -1.0;
+ for (var s = 1; s <= 200; s++) {
+ var dom = -0.02 - (s / 200.0) * 1.98;
+ var pv = pthOMAtDetOm(dom);
+ if (pv < minPthOM) { minPthOM = pv; optDetOm = dom; }
+ }
+
+ return {
+ kappa: kappa, kapMhz: (kappa / (2.0 * Math.PI)) * 1e-6,
+ fmMhz: fm * 1e-6, Om: Om, kPhys: kappa / Om,
+ fsrAcMhz: fsrAc * 1e-6, sidebandRatio: Om / kappa,
+ PthOM_min_W: minPthOM, optDetOm: optDetOm, PthKerr_W: PthKerr,
+ pthOMAtDetOm: pthOMAtDetOm
+ };
+ }
+
+ // ===== Adaptive Cash-Karp RK4(5) 5-Variable Optical-Mechanical-Photothermal Sweep =====
+ // Uses the EXACT physical k = kappa / Omega_m so Hopf threshold at every delta_eff/Omega_m matches 21D!
+ function runAdaptiveOMThermalSweep(PinW, phys, cTh, vSweep, betaDuff) {
+ var k = phys.kPhys;
+ var gmSim = 0.035, gTh = 0.015;
+
+ var dRef = phys.optDetOm;
+ var lorRef = (0.25 * k * k) / (dRef * dRef + 0.25 * k * k);
+ var gradRef = 0.5 * lorRef * (k / ((dRef + 1.0) * (dRef + 1.0) + 0.25 * k * k) - k / ((dRef - 1.0) * (dRef - 1.0) + 0.25 * k * k));
+ var PomThSim = gmSim / Math.max(1e-12, gradRef);
+ var Pratio = PinW / (phys.PthOM_min_W + 1e-18);
+ var Pom = Math.min(30.0, Pratio) * PomThSim;
+ var cK = Math.min(0.4, 0.08 * (PinW / (phys.PthKerr_W + 1e-18)));
+
+ var d0Min = -1.8, d0Max = Math.max(1.8, cTh + 1.2);
+ var nBins = 220, dd = (d0Max - d0Min) / (nBins - 1);
+ var dGrid = new Float64Array(nBins);
+ var Imin = new Float64Array(nBins), Imax = new Float64Array(nBins), Imean = new Float64Array(nBins), Icold = new Float64Array(nBins);
+ var Tmin = new Float64Array(nBins), Tmax = new Float64Array(nBins), Tmean = new Float64Array(nBins);
+ var xiMin = new Float64Array(nBins), xiMax = new Float64Array(nBins), thMean = new Float64Array(nBins), deffMean = new Float64Array(nBins);
+ var cnt = new Int32Array(nBins);
+ for (var z = 0; z < nBins; z++) {
+ dGrid[z] = d0Min + z * dd;
+ Imin[z] = 1e9; Imax[z] = -1e9; Tmin[z] = 1e9; Tmax[z] = -1e9; xiMin[z] = 1e9; xiMax[z] = -1e9;
+ Icold[z] = (0.25 * k * k) / (dGrid[z] * dGrid[z] + 0.25 * k * k);
+ }
+
+ var c2 = 0.2, c3 = 0.3, c4 = 0.6, c5 = 1.0, c6 = 0.875;
+ var a21 = 0.2, a31 = 3 / 40, a32 = 9 / 40, a41 = 0.3, a42 = -0.9, a43 = 1.2;
+ var a51 = -11 / 54, a52 = 2.5, a53 = -70 / 27, a54 = 35 / 27;
+ var a61 = 1631 / 55296, a62 = 175 / 512, a63 = 575 / 13824, a64 = 44275 / 110592, a65 = 253 / 4096;
+ var b1 = 37 / 378, b3 = 250 / 621, b4 = 125 / 594, b6 = 512 / 1771;
+ var bs1 = 2825 / 27648, bs3 = 18575 / 48384, bs4 = 13525 / 55296, bs5 = 277 / 14336, bs6 = 0.25;
+
+ function rhs(y, d0, out) {
+ var ur = y[0], ui = y[1], xi = y[2], v = y[3], th = y[4];
+ var I = ur * ur + ui * ui;
+ var deff = d0 - xi - th - cK * I;
+ out[0] = -0.5 * k * ur + deff * ui + 0.5 * k;
+ out[1] = -0.5 * k * ui - deff * ur;
+ out[2] = v;
+ out[3] = -gmSim * v - xi - betaDuff * xi * xi * xi + Pom * I;
+ out[4] = -gTh * th + gTh * cTh * I;
+ }
+
+ var den0 = 0.25 * k * k + d0Min * d0Min;
+ var y = [(0.25 * k * k) / den0, (-0.5 * k * d0Min) / den0, 0.015, 0.0, 0.0];
+ var yt = [0, 0, 0, 0, 0], y5 = [0, 0, 0, 0, 0], y4 = [0, 0, 0, 0, 0];
+ var k1 = [0, 0, 0, 0, 0], k2 = [0, 0, 0, 0, 0], k3 = [0, 0, 0, 0, 0];
+ var k4 = [0, 0, 0, 0, 0], k5 = [0, 0, 0, 0, 0], k6 = [0, 0, 0, 0, 0];
+
+ var Ttot = (d0Max - d0Min) / vSweep;
+ var t = 0.0, dt = 0.10, dtMin = 1e-3, dtMax = 0.42, tol = 2.0e-4;
+ var nAcc = 0, nRej = 0, minDt = 1e9, maxDt = 0.0;
+ var trT = [], trI = [], trXi = [], trD0 = [];
+
+ while (t < Ttot && nAcc < 12000) {
+ if (t + dt > Ttot) dt = Ttot - t;
+ var d0 = d0Min + vSweep * t;
+ rhs(y, d0, k1);
+ for (var i = 0; i < 5; i++) yt[i] = y[i] + dt * a21 * k1[i];
+ rhs(yt, d0 + vSweep * c2 * dt, k2);
+ for (var i = 0; i < 5; i++) yt[i] = y[i] + dt * (a31 * k1[i] + a32 * k2[i]);
+ rhs(yt, d0 + vSweep * c3 * dt, k3);
+ for (var i = 0; i < 5; i++) yt[i] = y[i] + dt * (a41 * k1[i] + a42 * k2[i] + a43 * k3[i]);
+ rhs(yt, d0 + vSweep * c4 * dt, k4);
+ for (var i = 0; i < 5; i++) yt[i] = y[i] + dt * (a51 * k1[i] + a52 * k2[i] + a53 * k3[i] + a54 * k4[i]);
+ rhs(yt, d0 + vSweep * c5 * dt, k5);
+ for (var i = 0; i < 5; i++) yt[i] = y[i] + dt * (a61 * k1[i] + a62 * k2[i] + a63 * k3[i] + a64 * k4[i] + a65 * k5[i]);
+ rhs(yt, d0 + vSweep * c6 * dt, k6);
+
+ var err = 0.0;
+ for (var i = 0; i < 5; i++) {
+ y5[i] = y[i] + dt * (b1 * k1[i] + b3 * k3[i] + b4 * k4[i] + b6 * k6[i]);
+ y4[i] = y[i] + dt * (bs1 * k1[i] + bs3 * k3[i] + bs4 * k4[i] + bs5 * k5[i] + bs6 * k6[i]);
+ var e = Math.abs(y5[i] - y4[i]) / (Math.abs(y5[i]) + 1e-3);
+ if (e > err) err = e;
+ }
+
+ if (err <= tol || dt <= dtMin * 1.01) {
+ t += dt;
+ for (var i = 0; i < 5; i++) y[i] = y5[i];
+ nAcc++;
+ if (dt < minDt) minDt = dt;
+ if (dt > maxDt) maxDt = dt;
+
+ var dCur = d0Min + vSweep * t;
+ var ur = y[0], ui = y[1], xi = y[2], th = y[4];
+ var I = ur * ur + ui * ui;
+ var T = Math.min(2.2, (1.0 - ur) * (1.0 - ur) + ui * ui);
+ var deff = dCur - xi - th - cK * I;
+ var kb = Math.min(nBins - 1, Math.max(0, Math.floor((dCur - d0Min) / dd)));
+ if (I < Imin[kb]) Imin[kb] = I;
+ if (I > Imax[kb]) Imax[kb] = I;
+ Imean[kb] += I;
+ if (T < Tmin[kb]) Tmin[kb] = T;
+ if (T > Tmax[kb]) Tmax[kb] = T;
+ Tmean[kb] += T;
+ if (xi < xiMin[kb]) xiMin[kb] = xi;
+ if (xi > xiMax[kb]) xiMax[kb] = xi;
+ thMean[kb] += th;
+ deffMean[kb] += deff;
+ cnt[kb]++;
+
+ trT.push(t / (2.0 * Math.PI)); trI.push(I); trXi.push(xi); trD0.push(dCur);
+
+ var sc = 0.9 * Math.pow(tol / (err + 1e-16), 0.2);
+ dt = Math.min(dtMax, Math.max(dtMin, dt * Math.min(2.5, Math.max(0.25, sc))));
+ } else {
+ nRej++;
+ var scR = 0.9 * Math.pow(tol / (err + 1e-16), 0.25);
+ dt = Math.max(dtMin, dt * Math.max(0.2, scR));
+ }
+ }
+
+ var maxFluct = 0.0, maxXiAmp = 0.0, peakD0 = 0.0;
+ var deffMinTraj = 99, deffMaxTraj = -99;
+ for (var b = 0; b < nBins; b++) {
+ if (cnt[b] > 0) {
+ Imean[b] /= cnt[b]; Tmean[b] /= cnt[b]; thMean[b] /= cnt[b]; deffMean[b] /= cnt[b];
+ var fl = Imax[b] - Imin[b];
+ var xa = 0.5 * (xiMax[b] - xiMin[b]);
+ if (xa > maxXiAmp) maxXiAmp = xa;
+ if (fl > maxFluct && xa > 0.04) { maxFluct = fl; peakD0 = dGrid[b]; }
+ if (deffMean[b] < deffMinTraj) deffMinTraj = deffMean[b];
+ if (deffMean[b] > deffMaxTraj) deffMaxTraj = deffMean[b];
+ } else {
+ var pb = Math.max(0, b - 1);
+ Imin[b] = Imin[pb]; Imax[b] = Imax[pb]; Imean[b] = Imean[pb];
+ Tmin[b] = Tmin[pb]; Tmax[b] = Tmax[pb]; Tmean[b] = Tmean[pb];
+ thMean[b] = thMean[pb]; deffMean[b] = deffMean[pb];
+ }
+ }
+
+ var targetD0 = maxFluct > 0.02 ? peakD0 : dGrid[Math.floor(nBins * 0.45)];
+ if (maxFluct <= 0.02) {
+ var bestIm = 0;
+ for (var b2 = 0; b2 < nBins; b2++) if (Imean[b2] > bestIm) { bestIm = Imean[b2]; targetD0 = dGrid[b2]; }
+ }
+ var centerIdx = 0;
+ for (var ti = 0; ti < trD0.length; ti++) {
+ if (trD0[ti] >= targetD0) { centerIdx = ti; break; }
+ }
+ var tCenter = trT[centerIdx] || 0;
+ var zT = [], zI = [], zXi = [];
+ for (var tj = 0; tj < trT.length; tj++) {
+ if (trT[tj] >= tCenter - 4.0 && trT[tj] <= tCenter + 4.0) {
+ zT.push(trT[tj] - (tCenter - 4.0));
+ zI.push(trI[tj]);
+ zXi.push(trXi[tj]);
+ }
+ }
+
+ var I_th_ref = Pratio > 0.05 ? (lorRef / Pratio) : 9.9;
+
+ return {
+ k: k, dGrid: dGrid, d0Min: d0Min, d0Max: d0Max,
+ Imin: Imin, Imax: Imax, Imean: Imean, Icold: Icold, I_th_ref: I_th_ref,
+ Tmin: Tmin, Tmax: Tmax, Tmean: Tmean, thMean: thMean, deffMean: deffMean,
+ zT: zT, zI: zI, zXi: zXi, peakD0: targetD0,
+ maxFluct: maxFluct, maxXiAmp: maxXiAmp, Pratio: Pratio,
+ nAcc: nAcc, nRej: nRej, minDt: minDt, maxDt: maxDt,
+ deffMinTraj: deffMinTraj, deffMaxTraj: deffMaxTraj
+ };
+ }
+
+ function recompute() {
+ var Qopt = S.Qopt_e8 * 1e8;
+ var phys = calcMicrospherePhysics(S.D_um, Qopt, S.Qm);
+ var PinW = Math.pow(10.0, S.logPinMw) * 1e-3;
+
+ if (S.mode === 'sweep') {
+ var sw = runAdaptiveOMThermalSweep(PinW, phys, S.cTh, S.vSweep, S.betaDuff);
+ var stateTxt = '阈值以下（平滑光热三角）', stateLvl = 'purple';
+ if (sw.maxXiAmp >= 2.2) { stateTxt = '强非线性射频梳 / 混沌光场波动'; stateLvl = 'red'; }
+ else if (sw.maxXiAmp >= 0.45) { stateTxt = '越阈值光场功率剧烈波动（射频梳）'; stateLvl = 'amber'; }
+ else if (sw.maxXiAmp >= 0.06) { stateTxt = '声子激光起振（正弦光场波动）'; stateLvl = 'purple'; }
+ RES = { mode: 'sweep', phys: phys, PinW: PinW, sw: sw, stateTxt: stateTxt, stateLvl: stateLvl };
+ } else {
+ // Static fixed detuning S.detOm = delta_eff / Omega_m — uses the EXACT SAME threshold function as 21D!
+ var PthCurW = phys.pthOMAtDetOm(S.detOm);
+ var PthSolCurW = SOLITON_MULT * PthCurW;
+ var Pratio = (S.detOm < -1e-3 && isFinite(PthCurW)) ? (PinW / PthCurW) : 0.0;
+
+ var kNorm = phys.kPhys;
+ var dNorm = S.detOm;
+ var gmSim = 0.035;
+ var lor0 = (0.25 * kNorm * kNorm) / (dNorm * dNorm + 0.25 * kNorm * kNorm);
+ var gPerP = 0.5 * lor0 * (kNorm / ((dNorm + 1.0) * (dNorm + 1.0) + 0.25 * kNorm * kNorm) - kNorm / ((dNorm - 1.0) * (dNorm - 1.0) + 0.25 * kNorm * kNorm));
+ var Pom = (gPerP > 1e-12 && Pratio > 0.0) ? Math.min(45.0, Pratio) * (gmSim / gPerP) : 0.0;
+
+ var spc = 32, nCycles = 160, totalSteps = nCycles * spc, nRec = 1024, recStart = totalSteps - nRec;
+ var dt = (2.0 * Math.PI) / spc;
+ var den0 = 0.25 * kNorm * kNorm + dNorm * dNorm;
+ var ar = (0.25 * kNorm * kNorm) / den0, ai = (-0.5 * kNorm * dNorm) / den0;
+ var x = Pom * (ar * ar + ai * ai) + (Pratio > 1.0 ? 0.22 : 0.0), v = 0.0, bD = S.betaDuff;
+
+ var xArr = new Float64Array(nRec), vArr = new Float64Array(nRec), tArr = new Float64Array(nRec), TArr = new Float64Array(nRec);
+ var solOn = S.solView && (S.detOm < -1e-3) && (S.D_um >= 100.0) && (PinW >= PthSolCurW);
+
+ if (!S.solView) {
+ for (var s = 0; s < totalSteps; s++) {
+ var de1 = dNorm - x;
+ var k1ar = -0.5 * kNorm * ar + de1 * ai + 0.5 * kNorm, k1ai = -0.5 * kNorm * ai - de1 * ar;
+ var k1x = v, k1v = -gmSim * v - x - bD * x * x * x + Pom * (ar * ar + ai * ai);
+
+ var ar2 = ar + 0.5 * dt * k1ar, ai2 = ai + 0.5 * dt * k1ai, x2 = x + 0.5 * dt * k1x, v2 = v + 0.5 * dt * k1v;
+ var de2 = dNorm - x2;
+ var k2ar = -0.5 * kNorm * ar2 + de2 * ai2 + 0.5 * kNorm, k2ai = -0.5 * kNorm * ai2 - de2 * ar2;
+ var k2x = v2, k2v = -gmSim * v2 - x2 - bD * x2 * x2 * x2 + Pom * (ar2 * ar2 + ai2 * ai2);
+
+ var ar3 = ar + 0.5 * dt * k2ar, ai3 = ai + 0.5 * dt * k2ai, x3 = x + 0.5 * dt * k2x, v3 = v + 0.5 * dt * k2v;
+ var de3 = dNorm - x3;
+ var k3ar = -0.5 * kNorm * ar3 + de3 * ai3 + 0.5 * kNorm, k3ai = -0.5 * kNorm * ai3 - de3 * ar3;
+ var k3x = v3, k3v = -gmSim * v3 - x3 - bD * x3 * x3 * x3 + Pom * (ar3 * ar3 + ai3 * ai3);
+
+ var ar4 = ar + dt * k3ar, ai4 = ai + dt * k3ai, x4 = x + dt * k3x, v4 = v + dt * k3v;
+ var de4 = dNorm - x4;
+ var k4ar = -0.5 * kNorm * ar4 + de4 * ai4 + 0.5 * kNorm, k4ai = -0.5 * kNorm * ai4 - de4 * ar4;
+ var k4x = v4, k4v = -gmSim * v4 - x4 - bD * x4 * x4 * x4 + Pom * (ar4 * ar4 + ai4 * ai4);
+
+ ar += (dt / 6.0) * (k1ar + 2 * k2ar + 2 * k3ar + k4ar);
+ ai += (dt / 6.0) * (k1ai + 2 * k2ai + 2 * k3ai + k4ai);
+ x += (dt / 6.0) * (k1x + 2 * k2x + 2 * k3x + k4x);
+ v += (dt / 6.0) * (k1v + 2 * k2v + 2 * k3v + k4v);
+ if (s >= recStart) {
+ var idx = s - recStart;
+ tArr[idx] = idx / spc; xArr[idx] = x; vArr[idx] = v;
+ TArr[idx] = Math.min(2.5, (1.0 - ar) * (1.0 - ar) + ai * ai);
+ }
+ }
+ } else {
+ var solAmp = 0.0, solWidth = 0.16;
+ if (solOn) {
+ solAmp = Math.min(4.2, 1.5 + 1.2 * Math.log10(Math.max(1.0, PinW / PthSolCurW)));
+ solWidth = Math.max(0.06, 0.20 - 0.03 * solAmp);
+ } else if (Pratio >= 1.0) {
+ solAmp = Math.min(0.8, 0.25 * Math.sqrt(Pratio - 1.0));
+ }
+ var tBase = (S.detOm * S.detOm) / (S.detOm * S.detOm + 0.25 * kNorm * kNorm);
+ for (var i = 0; i < nRec; i++) {
+ var cyc = i / spc; tArr[i] = cyc;
+ if (solOn) {
+ var frac = (cyc % 1.0) - 0.5;
+ var env = solAmp / Math.cosh(frac / solWidth);
+ xArr[i] = env * Math.cos(2.0 * Math.PI * 3.0 * cyc);
+ vArr[i] = env * env;
+ var de = S.detOm - env * 0.35;
+ TArr[i] = (de * de) / (de * de + 0.25 * kNorm * kNorm);
+ } else if (Pratio >= 1.0) {
+ var osc = solAmp * Math.cos(2.0 * Math.PI * cyc);
+ xArr[i] = osc;
+ vArr[i] = osc * osc;
+ var de2 = S.detOm - osc * 0.2;
+ TArr[i] = (de2 * de2) / (de2 * de2 + 0.25 * kNorm * kNorm);
+ } else {
+ xArr[i] = 0.0;
+ vArr[i] = 0.0;
+ TArr[i] = tBase;
+ }
+ }
+ }
+
+ var meanT = 0.0;
+ for (var m = 0; m < nRec; m++) meanT += TArr[m];
+ meanT /= nRec;
+ var fre = new Float64Array(nRec), fim = new Float64Array(nRec);
+ for (var m2 = 0; m2 < nRec; m2++) {
+ var win = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * m2) / (nRec - 1)));
+ fre[m2] = (TArr[m2] - meanT) * win; fim[m2] = 0.0;
+ }
+ fft(fre, fim);
+ var nHalf = nRec >> 1;
+ var rfFreq = new Float64Array(nHalf), rfDb = new Float64Array(nHalf), maxRf = 1e-18;
+ for (var k = 0; k < nHalf; k++) {
+ rfFreq[k] = k / (nRec / spc);
+ var pw = (fre[k] * fre[k] + fim[k] * fim[k]) / (nRec * nRec);
+ if (k > 0 && pw > maxRf) maxRf = pw;
+ rfDb[k] = pw;
+ }
+ var subP = -120, f1P = -120;
+ for (var k2 = 0; k2 < nHalf; k2++) {
+ var db = maxRf > 1e-14 ? (10.0 * Math.log10(rfDb[k2] / maxRf + 1e-10)) : -75.0;
+ rfDb[k2] = db;
+ if (rfFreq[k2] > 0.35 && rfFreq[k2] < 0.65 && db > subP) subP = db;
+ if (rfFreq[k2] > 0.85 && rfFreq[k2] < 1.15 && db > f1P) f1P = db;
+ }
+ var xLo = 1e9, xHi = -1e9, tLo = 1e9, tHi = -1e9;
+ for (var ix = 0; ix < nRec; ix++) {
+ if (xArr[ix] < xLo) xLo = xArr[ix]; if (xArr[ix] > xHi) xHi = xArr[ix];
+ if (TArr[ix] < tLo) tLo = TArr[ix]; if (TArr[ix] > tHi) tHi = TArr[ix];
+ }
+ var xiAmp = 0.5 * (xHi - xLo);
+ var isChaos = (!S.solView) && (Pratio > 1.0) && ((subP - f1P) > -20.0) && (xiAmp > 1.2);
+ var stateTxt = '蓝失谐阈值下（不动点，无振荡）', stateLvl = 'purple';
+ if (S.detOm >= 0.0) {
+ stateTxt = (PinW >= phys.PthKerr_W) ? '红失谐：Kerr 光梳/孤子区（光机冷却）' : '红失谐：边带冷却区（无振荡）';
+ stateLvl = (PinW >= phys.PthKerr_W) ? 'red' : 'purple';
+ } else if (S.solView) {
+ if (solOn) { stateTxt = '大球多模声学耗散孤子（sech²）'; stateLvl = 'amber'; }
+ else if (Pratio >= 1.0) { stateTxt = '高于 Hopf 阈值，未达声孤子界线'; stateLvl = 'purple'; }
+ else { stateTxt = '低于 Hopf 阈值（无机械振荡）'; stateLvl = 'purple'; }
+ } else if (Pratio >= 1.0) {
+ stateTxt = isChaos ? '倍周期分岔 / 光机械混沌' : (xiAmp >= 0.8 ? '深非线性谐波锁定射频梳' : '单模声子激光（极限环）');
+ stateLvl = isChaos ? 'red' : (xiAmp >= 0.8 ? 'amber' : 'purple');
+ }
+
+ RES = {
+ mode: 'static', phys: phys, PinW: PinW, PthCurW: PthCurW, PthSolCurW: PthSolCurW, Pratio: Pratio, solOn: solOn,
+ tArr: tArr, xArr: xArr, vArr: vArr, TArr: TArr, rfFreq: rfFreq, rfDb: rfDb,
+ xiAmp: xiAmp, tFluct: tHi - tLo, isChaos: isChaos, stateTxt: stateTxt, stateLvl: stateLvl
+ };
+ }
+ }
+
+ function setupCV(id) {
+ var c = document.getElementById(id), rect = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ var w = Math.max(10, Math.round(rect.width)), h = Math.max(10, Math.round(rect.height));
+ if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+ var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ ctx.fillStyle = '#faf9f7'; ctx.fillRect(0, 0, w, h);
+ return { ctx: ctx, w: w, h: h };
+ }
+
+ function drawGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, xLbl, yLbl, xDec, yDec) {
+ var pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+ var toX = function(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * pw; };
+ var toY = function(y) { return pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+ ctx.strokeStyle = '#e4e1d8'; ctx.lineWidth = 0.5; ctx.font = '9.2px monospace'; ctx.fillStyle = '#888780';
+ for (var i = 0; i <= 4; i++) {
+ var yv = yMin + (i / 4) * (yMax - yMin), py = toY(yv);
+ ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+ ctx.textAlign = 'right';
+ ctx.fillText(yDec !== undefined ? yv.toFixed(yDec) : (Math.abs(yv) >= 10 ? yv.toFixed(0) : yv.toFixed(2)), pad.l - 5, py + 3);
+ var xv = xMin + (i / 4) * (xMax - xMin), px = toX(xv);
+ ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+ ctx.textAlign = 'center';
+ ctx.fillText(xDec !== undefined ? xv.toFixed(xDec) : (Math.abs(xv) >= 100 ? xv.toFixed(0) : xv.toFixed(1)), px, h - pad.b + 12);
+ }
+ ctx.fillStyle = '#5f5e5a'; ctx.font = '9.8px -apple-system,sans-serif'; ctx.textAlign = 'center';
+ ctx.fillText(xLbl, pad.l + pw / 2, h - 3);
+ ctx.save(); ctx.translate(11, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLbl, 0, 0); ctx.restore();
+ return { toX: toX, toY: toY, pw: pw, ph: ph };
+ }
+
+ function fmtW(w) {
+ if (!isFinite(w)) return '∞';
+ if (w < 1e-6) return (w * 1e9).toFixed(1) + ' nW';
+ if (w < 1e-3) return (w * 1e6).toFixed(1) + ' μW';
+ if (w < 1.0) return (w * 1e3).toFixed(2) + ' mW';
+ return w.toFixed(2) + ' W';
+ }
+
+ function renderAll() {
+ if (!RES || !isTabActive) return;
+ var R = RES, ph = R.phys, pad = { l: 46, r: 13, t: 10, b: 27 };
+
+ var pill = document.getElementById('om-status-pill');
+ pill.classList.remove('purple', 'amber', 'red');
+ pill.textContent = (R.mode === 'sweep' ? 'RK45 失谐扫频 · ' : '固定失谐 · ') + R.stateTxt;
+ pill.classList.add(R.stateLvl);
+
+ document.getElementById('om-val-1').textContent = ph.fmMhz.toFixed(1) + ' / ' + ph.fsrAcMhz.toFixed(1) + ' MHz';
+ document.getElementById('om-val-2').textContent = fmtW(R.mode === 'static' ? R.PthCurW : ph.PthOM_min_W);
+ document.getElementById('om-val-3').textContent = fmtW(ph.PthKerr_W);
+
+ var tip = document.getElementById('om-tip');
+ tip.classList.remove('warn');
+
+ if (R.mode === 'sweep') {
+ var sw = R.sw;
+ document.getElementById('om-lbl-4').textContent = '光场最大波动幅 Δ|u|²';
+ document.getElementById('om-val-4').textContent = sw.maxFluct.toFixed(2) + ' (' + (sw.maxFluct * 100).toFixed(0) + '%)';
+ document.getElementById('om-lbl-5').textContent = '峰值调制深度 ξ_max';
+ document.getElementById('om-val-5').textContent = sw.maxXiAmp.toFixed(2);
+ document.getElementById('om-lbl-6').textContent = 'RK45 步数 (Δτ_min)';
+ document.getElementById('om-val-6').textContent = sw.nAcc + ' 步 (' + sw.minDt.toFixed(3) + ')';
+
+ document.getElementById('om-eq-bar').textContent =
+ '自适应 RK45 失谐扫频 (δ₀=ω_c−ω_p) · D=' + S.D_um.toFixed(0) + ' μm · Q_opt=' + S.Qopt_e8.toFixed(2) +
+ '×10⁸ · Ω_m/κ=' + ph.sidebandRatio.toFixed(1) + ' · c_th=' + S.cTh.toFixed(1) + ' · 步数=' + sw.nAcc + ' (拒 ' + sw.nRej + ')';
+
+ document.getElementById('ot-21a').innerHTML = '<span class="om-badge">21A</span>失谐扫频腔内光场功率 |u(δ₀)|² 与波动包络';
+ document.getElementById('oleg-21a').textContent = '灰虚：冷腔 · 紫实：均值 · 红阴影：RK45 光场波动包络 · 橙虚：Hopf 阈值';
+ document.getElementById('ot-21b').innerHTML = '<span class="om-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">21B</span>总线透射光强 T(δ₀) 波动与光热红移 θ_th';
+ document.getElementById('oleg-21b').textContent = '青阴影/实线：透射光 T(δ₀) 波动 · 橙虚：归一化光热红移 θ_th/c_th';
+ document.getElementById('ot-21c').innerHTML = '<span class="om-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">21C</span>峰值波动区时域放大（δ₀ ≈ ' + (sw.peakD0 > 0 ? '+' : '') + sw.peakD0.toFixed(2) + ' Ω_m）';
+ document.getElementById('oleg-21c').textContent = '红：腔内光强脉冲波动 |u(t)|² · 紫：归一化机械位移 ξ(t)';
+
+ if (sw.maxXiAmp < 0.06) {
+ tip.innerHTML = '<strong>光机械阈值以下（P_in = ' + fmtW(R.PinW) + ' &lt; P_th^OM = ' + fmtW(ph.PthOM_min_W) + '）：</strong>图 21D 红色扫频轨迹位于紫色 Hopf 阈值曲线下方，因此图 21A/21B 仅呈现平滑的光热“鲨鱼鳍”三角形（无光场波动）；提高 <code>P_in</code> 越过紫色阈值线即可触发光场波动。';
+ } else {
+ tip.innerHTML = '<strong>越过 Hopf 阈值触发光场波动（P_in = ' + sw.Pratio.toFixed(1) + '×P_th^OM）：</strong>图 21D 红色扫频轨穿越蓝边带（<code>δ_eff/Ω_m = −1</code>）紫色阈值谷上方，图 21A 在光热自锁上升沿爆发剧烈光场波动包络（<code>Δ|u|² = ' + sw.maxFluct.toFixed(2) + '</code>），RK45 自动压缩步长至 <code>Δτ = ' + sw.minDt.toFixed(4) + '</code> 精确解析图 21C 中的光强脉冲波动。';
+ }
+
+ // 21A
+ var rA = setupCV('ocv-a'), cA = rA.ctx;
+ var axA = drawGrid(cA, rA.w, rA.h, pad, sw.d0Min, sw.d0Max, 0, 1.15, '冷腔失谐 δ₀ = (ω_c−ω_p)/Ω_m（蓝 − → 红 +）', '归一化腔内光强 |u|²', 1, 2);
+ cA.save(); cA.beginPath(); cA.rect(pad.l, pad.t, axA.pw, axA.ph); cA.clip();
+ cA.strokeStyle = '#94a3b8'; cA.lineWidth = 1.2; cA.setLineDash([4, 3]); cA.beginPath();
+ for (var i0 = 0; i0 < sw.dGrid.length; i0++) {
+ var px0 = axA.toX(sw.dGrid[i0]), py0 = axA.toY(sw.Icold[i0]);
+ if (i0 === 0) cA.moveTo(px0, py0); else cA.lineTo(px0, py0);
+ }
+ cA.stroke(); cA.setLineDash([]);
+ if (sw.I_th_ref <= 1.05) {
+ var yTh = axA.toY(sw.I_th_ref);
+ cA.strokeStyle = '#d97706'; cA.lineWidth = 1.3; cA.setLineDash([4, 2]);
+ cA.beginPath(); cA.moveTo(pad.l, yTh); cA.lineTo(pad.l + axA.pw, yTh); cA.stroke(); cA.setLineDash([]);
+ cA.fillStyle = '#b45309'; cA.font = 'bold 8.0px monospace'; cA.textAlign = 'left';
+ cA.fillText('Hopf 阈值', pad.l + 4, yTh - 3);
+ }
+ cA.fillStyle = 'rgba(220,38,38,0.24)'; cA.beginPath();
+ for (var i1 = 0; i1 < sw.dGrid.length; i1++) {
+ var px1 = axA.toX(sw.dGrid[i1]), py1 = axA.toY(sw.Imax[i1]);
+ if (i1 === 0) cA.moveTo(px1, py1); else cA.lineTo(px1, py1);
+ }
+ for (var i2 = sw.dGrid.length - 1; i2 >= 0; i2--) cA.lineTo(axA.toX(sw.dGrid[i2]), axA.toY(sw.Imin[i2]));
+ cA.closePath(); cA.fill();
+ cA.strokeStyle = '#534AB7'; cA.lineWidth = 2.0; cA.beginPath();
+ for (var i3 = 0; i3 < sw.dGrid.length; i3++) {
+ var px3 = axA.toX(sw.dGrid[i3]), py3 = axA.toY(sw.Imean[i3]);
+ if (i3 === 0) cA.moveTo(px3, py3); else cA.lineTo(px3, py3);
+ }
+ cA.stroke(); cA.restore();
+
+ // 21B
+ var rB = setupCV('ocv-b'), cB = rB.ctx;
+ var axB = drawGrid(cB, rB.w, rB.h, pad, sw.d0Min, sw.d0Max, 0, 1.35, '冷腔失谐 δ₀ = (ω_c−ω_p)/Ω_m（蓝 − → 红 +）', '透射 T(青) / 光热(橙)', 1, 2);
+ cB.save(); cB.beginPath(); cB.rect(pad.l, pad.t, axB.pw, axB.ph); cB.clip();
+ cB.fillStyle = 'rgba(15,110,86,0.22)'; cB.beginPath();
+ for (var j1 = 0; j1 < sw.dGrid.length; j1++) {
+ var px = axB.toX(sw.dGrid[j1]), py = axB.toY(Math.min(1.35, sw.Tmax[j1]));
+ if (j1 === 0) cB.moveTo(px, py); else cB.lineTo(px, py);
+ }
+ for (var j2 = sw.dGrid.length - 1; j2 >= 0; j2--) cB.lineTo(axB.toX(sw.dGrid[j2]), axB.toY(sw.Tmin[j2]));
+ cB.closePath(); cB.fill();
+ cB.strokeStyle = '#0F6E56'; cB.lineWidth = 2.0; cB.beginPath();
+ for (var j3 = 0; j3 < sw.dGrid.length; j3++) {
+ var px3 = axB.toX(sw.dGrid[j3]), py3 = axB.toY(Math.min(1.35, sw.Tmean[j3]));
+ if (j3 === 0) cB.moveTo(px3, py3); else cB.lineTo(px3, py3);
+ }
+ cB.stroke();
+ var thNorm = Math.max(1.0, S.cTh);
+ cB.strokeStyle = '#d97706'; cB.lineWidth = 1.6; cB.setLineDash([4, 2]); cB.beginPath();
+ for (var j4 = 0; j4 < sw.dGrid.length; j4++) {
+ var px4 = axB.toX(sw.dGrid[j4]), py4 = axB.toY(sw.thMean[j4] / thNorm);
+ if (j4 === 0) cB.moveTo(px4, py4); else cB.lineTo(px4, py4);
+ }
+ cB.stroke(); cB.setLineDash([]); cB.restore();
+
+ // 21C
+ var rC = setupCV('ocv-c'), cC = rC.ctx;
+ var zTmax = sw.zT.length ? sw.zT[sw.zT.length - 1] : 8.0;
+ var axC = drawGrid(cC, rC.w, rC.h, pad, 0, Math.max(1.0, zTmax), -0.4, 1.25, '局部时间 Δt · f_m（机械周期数）', '光强 |u|²(红) / 位移(紫)', 1, 1);
+ cC.save(); cC.beginPath(); cC.rect(pad.l, pad.t, axC.pw, axC.ph); cC.clip();
+ var xiMaxZ = 0.25;
+ for (var iz = 0; iz < sw.zXi.length; iz++) if (Math.abs(sw.zXi[iz]) > xiMaxZ) xiMaxZ = Math.abs(sw.zXi[iz]);
+ cC.strokeStyle = '#534AB7'; cC.lineWidth = 1.6; cC.beginPath();
+ for (var iz2 = 0; iz2 < sw.zT.length; iz2++) {
+ var pxZ = axC.toX(sw.zT[iz2]), pyZ = axC.toY(0.35 + 0.55 * (sw.zXi[iz2] / xiMaxZ));
+ if (iz2 === 0) cC.moveTo(pxZ, pyZ); else cC.lineTo(pxZ, pyZ);
+ }
+ cC.stroke();
+ cC.strokeStyle = '#dc2626'; cC.lineWidth = 2.0; cC.beginPath();
+ for (var iz3 = 0; iz3 < sw.zT.length; iz3++) {
+ var pxZ2 = axC.toX(sw.zT[iz3]), pyZ2 = axC.toY(sw.zI[iz3]);
+ if (iz3 === 0) cC.moveTo(pxZ2, pyZ2); else cC.lineTo(pxZ2, pyZ2);
+ }
+ cC.stroke(); cC.restore();
+ } else {
+ // ===== MODE B: STATIC FIXED DETUNING / ACOUSTIC SOLITON =====
+ document.getElementById('om-lbl-4').textContent = '透射光波动幅 ΔT';
+ document.getElementById('om-val-4').textContent = (R.tFluct * 100).toFixed(1) + '%';
+ document.getElementById('om-lbl-5').textContent = '调制深度 ξ = GA/Ω_m';
+ document.getElementById('om-val-5').textContent = R.xiAmp.toFixed(2);
+ document.getElementById('om-lbl-6').textContent = '当前微球特征态';
+ document.getElementById('om-val-6').textContent = R.stateTxt;
+
+ document.getElementById('om-eq-bar').textContent =
+ '固定失谐微球仿真 · D=' + S.D_um.toFixed(0) + ' μm · Q_opt=' + S.Qopt_e8.toFixed(2) + '×10⁸ · δ_eff=' +
+ (S.detOm > 0 ? '+' : '') + S.detOm.toFixed(2) + ' Ω_m · P_in=' + fmtW(R.PinW) + ' · P_th(δ_eff)=' + fmtW(R.PthCurW);
+
+ document.getElementById('ot-21a').innerHTML = '<span class="om-badge">21A</span>时域机械位移 ξ(t) 与透射光脉冲 T(t)';
+ document.getElementById('oleg-21a').textContent = '紫：归一化位移 ξ(t) · 红：微腔透射光强 T(t)';
+ document.getElementById('ot-21c').innerHTML = '<span class="om-badge" style="background:var(--c-teal-50);color:var(--c-teal-600);">21C</span>光机械射频频率梳频谱（FFT, dB）';
+ document.getElementById('oleg-21c').textContent = '紫：透射光拍频射频谱 (0 ~ 16 f_m) · 关注谐波与 f_m/2 次谐波';
+
+ if (S.detOm >= 0.0) {
+ tip.innerHTML = '<strong>红失谐边带冷却区（δ_eff = +' + S.detOm.toFixed(2) + ' Ω_m ≥ 0）：</strong>辐射压力光致阻尼 <code>Γ_rad &gt; 0</code> 彻底抑制光机械振荡；当输入功率越过 <code>P_th^Kerr = ' + fmtW(ph.PthKerr_W) + '</code>（图 21D 右侧红色标注区）时，系统进入 <strong>Kerr 光梳 / 亮孤子工作区</strong>。';
+ } else if (S.solView) {
+ tip.innerHTML = R.solOn
+ ? '<strong>大微球多模声学耗散孤子（已越过图 21D 橙色声孤子界线 ' + fmtW(R.PthSolCurW) + '）：</strong>图 21D 红点位于蓝边带（<code>δ_eff = ' + S.detOm.toFixed(2) + ' Ω_m</code>）橙色界线上方，图 21B 展示微球赤道角向局域 <code>sech²</code> 声学孤子包络，图 21C 呈现平滑宽带射频梳。'
+ : '<strong>未达当前失谐下的声学孤子界线（需 P_in ≥ ' + fmtW(R.PthSolCurW) + ' 且 D ≥ 100 μm）：</strong>与图 21D 红点位置严格一致——将 <code>δ_eff/Ω_m</code> 调至蓝边带共振点 <code>−1.00</code> 或提高 <code>P_in</code> 越过橙色虚线即可激发声学孤子！';
+ } else {
+ tip.innerHTML = (R.Pratio >= 1.0)
+ ? '<strong>蓝失谐固定点光机械振荡（已越过图 21D 紫色 Hopf 曲线 ' + fmtW(R.PthCurW) + '）：</strong>图 21D 红点位于紫色曲线上方，图 21A/B/C 同步呈现稳态极限环、射频梳或混沌演化。'
+ : '<strong>蓝失谐阈值以下（低于图 21D 紫色 Hopf 曲线 ' + fmtW(R.PthCurW) + '）：</strong>红点位于紫色阈值线下方，机械振子衰减至静止不动点，无光场振荡。';
+ }
+
+ // 21A
+ var rA2 = setupCV('ocv-a'), cA2 = rA2.ctx;
+ var nShow = Math.min(R.tArr.length, 6 * 32), xAbsMax = 0.5;
+ for (var i = 0; i < nShow; i++) if (Math.abs(R.xArr[i]) > xAbsMax) xAbsMax = Math.abs(R.xArr[i]);
+ var axA2 = drawGrid(cA2, rA2.w, rA2.h, pad, 0, 6.0, -1.15, 2.25, '归一化时间 t · f_m（周期数）', '位移(紫) / 透射 T(红)', 0, 1);
+ cA2.save(); cA2.beginPath(); cA2.rect(pad.l, pad.t, axA2.pw, axA2.ph); cA2.clip();
+ cA2.strokeStyle = '#534AB7'; cA2.lineWidth = 2.0; cA2.beginPath();
+ for (var ia = 0; ia < nShow; ia++) {
+ var px = axA2.toX(R.tArr[ia]), py = axA2.toY(R.xArr[ia] / (xAbsMax + 1e-9));
+ if (ia === 0) cA2.moveTo(px, py); else cA2.lineTo(px, py);
+ }
+ cA2.stroke();
+ cA2.strokeStyle = '#dc2626'; cA2.lineWidth = 1.9; cA2.beginPath();
+ for (var ia2 = 0; ia2 < nShow; ia2++) {
+ var px2 = axA2.toX(R.tArr[ia2]), py2 = axA2.toY(R.TArr[ia2]);
+ if (ia2 === 0) cA2.moveTo(px2, py2); else cA2.lineTo(px2, py2);
+ }
+ cA2.stroke(); cA2.restore();
+
+ // 21B
+ var rB2 = setupCV('ocv-b'), cB2 = rB2.ctx;
+ if (!S.solView) {
+ document.getElementById('ot-21b').innerHTML = '<span class="om-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">21B</span>机械相空间吸引子轨迹 (ξ vs dξ/dτ)';
+ document.getElementById('oleg-21b').textContent = '青实：稳态相轨（不动点 / 单极限环 / 畸变环 / 奇异吸引子）';
+ var xLoB = 1e9, xHiB = -1e9, vAbs = 0.2;
+ for (var ib = 0; ib < R.xArr.length; ib++) {
+ if (R.xArr[ib] < xLoB) xLoB = R.xArr[ib]; if (R.xArr[ib] > xHiB) xHiB = R.xArr[ib];
+ if (Math.abs(R.vArr[ib]) > vAbs) vAbs = Math.abs(R.vArr[ib]);
+ }
+ var xMid = 0.5 * (xLoB + xHiB), xHalf = Math.max(0.4, 0.58 * (xHiB - xLoB));
+ var axB2 = drawGrid(cB2, rB2.w, rB2.h, pad, xMid - xHalf, xMid + xHalf, -vAbs * 1.15, vAbs * 1.15, '归一化位移 ξ', '归一化速度 dξ/dτ', 1, 1);
+ cB2.save(); cB2.beginPath(); cB2.rect(pad.l, pad.t, axB2.pw, axB2.ph); cB2.clip();
+ cB2.strokeStyle = R.isChaos ? '#dc2626' : '#0F6E56'; cB2.lineWidth = R.isChaos ? 0.95 : 1.7; cB2.beginPath();
+ for (var ib2 = 0; ib2 < R.xArr.length; ib2++) {
+ var pxB = axB2.toX(R.xArr[ib2]), pyB = axB2.toY(R.vArr[ib2]);
+ if (ib2 === 0) cB2.moveTo(pxB, pyB); else cB2.lineTo(pxB, pyB);
+ }
+ cB2.stroke(); cB2.restore();
+ } else {
+ document.getElementById('ot-21b').innerHTML = '<span class="om-badge" style="background:var(--c-blue-50);color:var(--c-blue-600);">21B</span>微球赤道角向声学孤子包络 |ψ(θ)|²';
+ document.getElementById('oleg-21b').textContent = '青实：等效声学 LLE 局域 sech² 机械波包（θ ∈ [−π, π]）';
+ var maxI = 0.2;
+ for (var is = 0; is < 32; is++) if (R.vArr[is] > maxI) maxI = R.vArr[is];
+ var axBs = drawGrid(cB2, rB2.w, rB2.h, pad, -1.0, 1.0, 0, maxI * 1.15, '微球赤道角坐标 θ / π', '声学孤子强度 |ψ|²', 1, 1);
+ cB2.save(); cB2.beginPath(); cB2.rect(pad.l, pad.t, axBs.pw, axBs.ph); cB2.clip();
+ cB2.fillStyle = 'rgba(15,110,86,0.18)'; cB2.beginPath();
+ cB2.moveTo(axBs.toX(-1.0), axBs.toY(0));
+ for (var is2 = 0; is2 < 32; is2++) cB2.lineTo(axBs.toX(-1.0 + (is2 / 31.0) * 2.0), axBs.toY(R.vArr[is2]));
+ cB2.lineTo(axBs.toX(1.0), axBs.toY(0)); cB2.closePath(); cB2.fill();
+ cB2.strokeStyle = '#0F6E56'; cB2.lineWidth = 2.2; cB2.beginPath();
+ for (var is3 = 0; is3 < 32; is3++) {
+ var pxS = axBs.toX(-1.0 + (is3 / 31.0) * 2.0), pyS = axBs.toY(R.vArr[is3]);
+ if (is3 === 0) cB2.moveTo(pxS, pyS); else cB2.lineTo(pxS, pyS);
+ }
+ cB2.stroke(); cB2.restore();
+ }
+
+ // 21C: RF Comb FFT
+ var rC2 = setupCV('ocv-c'), cC2 = rC2.ctx;
+ var axC2 = drawGrid(cC2, rC2.w, rC2.h, pad, 0, 16.0, -75, 5, S.solView ? '声学梳阶次 f / FSR_ac' : '谐波阶次 f / f_m', '归一化射频谱 (dB)', 0, 0);
+ cC2.save(); cC2.beginPath(); cC2.rect(pad.l, pad.t, axC2.pw, axC2.ph); cC2.clip();
+ cC2.strokeStyle = '#534AB7'; cC2.lineWidth = 1.4; cC2.beginPath();
+ for (var ic = 0; ic < R.rfFreq.length; ic++) {
+ if (R.rfFreq[ic] > 16.0) break;
+ var pxC = axC2.toX(R.rfFreq[ic]), pyC = axC2.toY(Math.max(-75, R.rfDb[ic]));
+ if (ic === 0) cC2.moveTo(pxC, pyC); else cC2.lineTo(pxC, pyC);
+ }
+ cC2.stroke(); cC2.restore();
+ }
+
+ // ===== 21D: Unified Parameter Phase Diagram on delta_eff / Omega_m in [-2.0, +2.0] =====
+ var rD = setupCV('ocv-d'), cD = rD.ctx;
+ var yLoD = -3.0, yHiD = 1.8;
+ var axD = drawGrid(cD, rD.w, rD.h, pad, -2.0, 2.0, yLoD, yHiD, '有效失谐 δ_eff/Ω_m（蓝边带 −1 ← 0 → 红失谐 +）', 'log₁₀(P_in / mW)', 1, 1);
+ cD.save(); cD.beginPath(); cD.rect(pad.l, pad.t, axD.pw, axD.ph); cD.clip();
+
+ var xZero = axD.toX(0.0);
+ var logKerr = Math.log10(Math.max(1e-6, ph.PthKerr_W * 1e3));
+ var yKerr = axD.toY(Math.min(yHiD, Math.max(yLoD, logKerr)));
+
+ // Right side (delta_eff > 0, Red-detuned): Kerr Comb / Bright Soliton annotated region
+ cD.fillStyle = 'rgba(220,38,38,0.13)';
+ cD.fillRect(xZero, pad.t, pad.l + axD.pw - xZero, Math.max(0, yKerr - pad.t));
+ cD.strokeStyle = '#dc2626'; cD.lineWidth = 1.5; cD.setLineDash([4, 3]);
+ cD.beginPath(); cD.moveTo(xZero, yKerr); cD.lineTo(pad.l + axD.pw, yKerr); cD.stroke(); cD.setLineDash([]);
+
+ // Left side (delta_eff < 0, Blue-detuned): Exact Hopf threshold curve showing sharp resolved-sideband dip at -1.0!
+ var nD = 160;
+ cD.fillStyle = 'rgba(83,74,183,0.13)'; cD.beginPath();
+ cD.moveTo(axD.toX(-2.0), pad.t);
+ for (var id = 0; id <= nD; id++) {
+ var dom = -2.0 + (id / nD) * 1.98;
+ var lp = Math.log10(Math.max(1e-6, ph.pthOMAtDetOm(dom) * 1e3));
+ cD.lineTo(axD.toX(dom), axD.toY(Math.min(yHiD + 0.5, Math.max(yLoD, lp))));
+ }
+ cD.lineTo(axD.toX(-0.02), pad.t); cD.closePath(); cD.fill();
+
+ // Hopf threshold curve (solid purple)
+ cD.strokeStyle = '#534AB7'; cD.lineWidth = 2.0; cD.beginPath();
+ for (var id2 = 0; id2 <= nD; id2++) {
+ var dom2 = -2.0 + (id2 / nD) * 1.98;
+ var lp2 = Math.log10(Math.max(1e-6, ph.pthOMAtDetOm(dom2) * 1e3));
+ var px2 = axD.toX(dom2), py2 = axD.toY(Math.min(yHiD + 0.5, Math.max(yLoD, lp2)));
+ if (id2 === 0) cD.moveTo(px2, py2); else cD.lineTo(px2, py2);
+ }
+ cD.stroke();
+
+ // Chaos / Multi-mode Soliton onset (EXACT SOLITON_MULT * P_th^OM, dashed amber)
+ cD.strokeStyle = '#d97706'; cD.lineWidth = 1.4; cD.setLineDash([4, 2]); cD.beginPath();
+ for (var id3 = 0; id3 <= nD; id3++) {
+ var dom3 = -2.0 + (id3 / nD) * 1.98;
+ var lp3 = Math.log10(Math.max(1e-6, ph.pthOMAtDetOm(dom3) * SOLITON_MULT * 1e3));
+ var px3 = axD.toX(dom3), py3 = axD.toY(Math.min(yHiD + 0.5, Math.max(yLoD, lp3)));
+ if (id3 === 0) cD.moveTo(px3, py3); else cD.lineTo(px3, py3);
+ }
+ cD.stroke(); cD.setLineDash([]);
+
+ // Zero detuning divider & -1 blue-sideband guide
+ cD.strokeStyle = '#64748b'; cD.lineWidth = 1.1; cD.setLineDash([3, 3]);
+ cD.beginPath(); cD.moveTo(xZero, pad.t); cD.lineTo(xZero, pad.t + axD.ph); cD.stroke();
+ cD.strokeStyle = 'rgba(83,74,183,0.30)';
+ cD.beginPath(); cD.moveTo(axD.toX(-1.0), pad.t); cD.lineTo(axD.toX(-1.0), pad.t + axD.ph); cD.stroke();
+ cD.setLineDash([]);
+
+ // Region annotations
+ cD.font = 'bold 8.0px -apple-system,sans-serif';
+ cD.fillStyle = '#534AB7'; cD.textAlign = 'left';
+ cD.fillText('蓝失谐：光机 / 射频梳 / 声孤子', pad.l + 4, pad.t + 12);
+ cD.fillStyle = '#b45309';
+ cD.fillText('声孤子 / 混沌界线 (25×P_th)', pad.l + 4, pad.t + 23);
+ cD.fillStyle = '#dc2626'; cD.textAlign = 'right';
+ cD.fillText('红失谐：Kerr 光梳/亮孤子区', pad.l + axD.pw - 4, pad.t + 12);
+ cD.fillStyle = '#64748b';
+ cD.fillText('边带冷却区', pad.l + axD.pw - 4, pad.t + axD.ph - 6);
+
+ // Current operating point / sweep trajectory (strictly in delta_eff / Omega_m!)
+ var curY = axD.toY(Math.min(yHiD, Math.max(yLoD, S.logPinMw)));
+ if (R.mode === 'sweep') {
+ var xL = axD.toX(Math.max(-2.0, R.sw.deffMinTraj));
+ var xR = axD.toX(Math.min(2.0, R.sw.deffMaxTraj));
+ cD.strokeStyle = '#dc2626'; cD.lineWidth = 2.6;
+ cD.beginPath(); cD.moveTo(xL, curY); cD.lineTo(xR, curY); cD.stroke();
+ cD.fillStyle = '#dc2626'; cD.strokeStyle = '#ffffff'; cD.lineWidth = 1.4;
+ cD.beginPath(); cD.arc(axD.toX(ph.optDetOm), curY, 4.0, 0, Math.PI * 2); cD.fill(); cD.stroke();
+ } else {
+ cD.fillStyle = '#dc2626'; cD.strokeStyle = '#ffffff'; cD.lineWidth = 1.6;
+ cD.beginPath(); cD.arc(axD.toX(S.detOm), curY, 4.6, 0, Math.PI * 2); cD.fill(); cD.stroke();
+ }
+ cD.restore();
+ }
+
+ function syncUI() {
+ document.getElementById('oplat-sweep').classList.toggle('active', S.mode === 'sweep');
+ document.getElementById('oplat-static').classList.toggle('active', S.mode === 'static');
+ document.getElementById('ogrp-cth').style.display = (S.mode === 'sweep') ? 'flex' : 'none';
+ document.getElementById('ogrp-vsweep').style.display = (S.mode === 'sweep') ? 'flex' : 'none';
+ document.getElementById('ogrp-det').style.display = (S.mode === 'static') ? 'flex' : 'none';
+
+ document.getElementById('os-d').value = S.D_um; document.getElementById('ov-d').textContent = S.D_um.toFixed(0) + ' μm';
+ document.getElementById('os-qopt').value = S.Qopt_e8; document.getElementById('ov-qopt').textContent = S.Qopt_e8.toFixed(2) + ' ×10⁸';
+ document.getElementById('os-qm').value = S.Qm; document.getElementById('ov-qm').textContent = S.Qm.toFixed(0);
+ document.getElementById('os-pin').value = S.logPinMw; document.getElementById('ov-pin').textContent = fmtW(Math.pow(10.0, S.logPinMw) * 1e-3);
+ document.getElementById('os-cth').value = S.cTh; document.getElementById('ov-cth').textContent = S.cTh.toFixed(1);
+ document.getElementById('os-vs').value = S.vSweep; document.getElementById('ov-vs').textContent = S.vSweep.toFixed(3);
+ document.getElementById('os-det').value = S.detOm;
+ document.getElementById('ov-det').textContent = (S.detOm > 0 ? '+' : '') + S.detOm.toFixed(2) + ' Ω_m (' + (S.detOm < -0.02 ? '蓝' : (S.detOm > 0.02 ? '红' : '零')) + ')';
+ document.getElementById('os-duff').value = S.betaDuff; document.getElementById('ov-duff').textContent = S.betaDuff.toFixed(3);
+ }
+
+ function refresh() { recompute(); renderAll(); }
+
+ window.omSetMode = function(m) { S.mode = m; if (m === 'sweep') S.solView = false; syncUI(); refresh(); };
+
+ window.omPreset = function(name) {
+ var cfgs = {
+ below: { mode: 'sweep', solView: false, D_um: 60, Qopt_e8: 1.50, Qm: 8000, logPinMw: -2.35, cTh: 2.2, vSweep: 0.005, detOm: -1.00, betaDuff: 0.008 },
+ fluct: { mode: 'sweep', solView: false, D_um: 60, Qopt_e8: 1.50, Qm: 8000, logPinMw: -1.20, cTh: 2.2, vSweep: 0.005, detOm: -1.00, betaDuff: 0.008 },
+ chaos: { mode: 'sweep', solView: false, D_um: 60, Qopt_e8: 1.50, Qm: 8000, logPinMw: -0.50, cTh: 2.2, vSweep: 0.005, detOm: -1.00, betaDuff: 0.008 },
+ acsol: { mode: 'static', solView: true, D_um: 260, Qopt_e8: 3.50, Qm: 5000, logPinMw: 0.40, cTh: 2.0, vSweep: 0.005, detOm: -1.00, betaDuff: 0.006 },
+ kerr_win: { mode: 'sweep', solView: false, D_um: 140, Qopt_e8: 2.50, Qm: 120, logPinMw: -0.30, cTh: 1.8, vSweep: 0.008, detOm: +0.80, betaDuff: 0.008 }
+ };
+ Object.assign(S, cfgs[name]);
+ Object.keys(cfgs).forEach(function(id) {
+ var el = document.getElementById('opre-' + id);
+ if (el) el.classList.toggle('active', id === name);
+ });
+ syncUI(); refresh();
+ };
+
+ function bind(id, key) {
+ document.getElementById('os-' + id).addEventListener('input', function(e) {
+ S[key] = parseFloat(e.target.value);
+ syncUI(); refresh();
+ });
+ }
+ bind('d', 'D_um'); bind('qopt', 'Qopt_e8'); bind('qm', 'Qm');
+ bind('pin', 'logPinMw'); bind('cth', 'cTh'); bind('vs', 'vSweep'); bind('det', 'detOm'); bind('duff', 'betaDuff');
+
+ function activateTab(targetName) {
+ document.querySelectorAll('.tab-switch button').forEach(function(b) {
+ b.classList.toggle('active', b.getAttribute('data-panel') === targetName);
+ });
+ document.querySelectorAll('.tab-panel').forEach(function(p) {
+ p.classList.toggle('active', p.id === 'panel-' + targetName);
+ });
+ isTabActive = (targetName === 'simulation');
+ if (isTabActive) {
+ syncUI();
+ if (!RES) recompute();
+ renderAll();
+ setTimeout(renderAll, 35);
+ setTimeout(renderAll, 140);
+ }
+ if (window.MathJax && MathJax.typesetPromise) {
+ MathJax.typesetPromise().catch(function() {});
+ }
+ }
+
+ document.querySelectorAll('.tab-switch button').forEach(function(btn) {
+ btn.addEventListener('click', function(e) {
+ e.preventDefault();
+ var target = this.getAttribute('data-panel');
+ if (target) activateTab(target);
+ });
+ });
+
+ function initOM() {
+ syncUI();
+ recompute();
+ if (isTabActive) renderAll();
+ }
+ initOM();
+ window.addEventListener('DOMContentLoaded', initOM);
+ window.addEventListener('load', initOM);
+ window.addEventListener('resize', function() { if (isTabActive) renderAll(); });
+})();
+</script>
+</body>
+</html>
